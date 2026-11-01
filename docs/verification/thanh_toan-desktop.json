@@ -1,0 +1,11 @@
+{
+  "scope": "original main-content; customized header/footer excluded; Home/Search covered separately",
+  "screen": "thanh_toan",
+  "viewport": "desktop",
+  "elements": 218,
+  "layoutDifferences": 0,
+  "differentPixels": 0,
+  "width": 1440,
+  "height": 1285,
+  "differences": []
+}

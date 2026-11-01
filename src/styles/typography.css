@@ -1,0 +1,33 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+html,
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 400;
+}
+
+body :is(b, strong) {
+  font-weight: 700;
+}
+
+:is(button, label, legend, nav a, [role='menuitem'])[class] {
+  font-weight: 600;
+}
+
+:is(h1, h2, h3, h4, h5, h6)[class] {
+  font-weight: 700;
+}
+
+:is(input, textarea, select)[class] {
+  font-weight: 400;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-auth-frame] input::placeholder {
+  font-size: 13px;
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "original main-content; customized header/footer excluded; Home/Search covered separately",
+  "screen": "dang_nhap",
+  "viewport": "desktop",
+  "elements": 131,
+  "layoutDifferences": 0,
+  "differentPixels": 0,
+  "width": 1440,
+  "height": 1000,
+  "differences": []
+}

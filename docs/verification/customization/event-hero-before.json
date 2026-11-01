@@ -1,0 +1,187 @@
+{
+  "backgrounds": [
+    "background-image: url(\"https://lh3.googleusercontent.com/aida-public/AB6AXuB-D7aYWcnCUW0xUZoODdhbVeQEhl1dlfFlhHMIBg2lQXYCjjjS-GMwL38K9fn5mUYbZg0hAXXoY7JKAW6ntT0wumwS6WDR7W80FmUGu2bNDBYhExSmo1cKbgiA593cJAzHUFHiZg_GnngTcgJ5q2GIyodf9wSv288AYKjwmBhozCb4vQJyZcP8ATAYYF10OsTeh4BVWtUU4u79u8X9eMAcXCHj4C6eX1RPBG285mNZCfR4fLSmX4Rl\");"
+  ],
+  "elements": [
+    {
+      "tag": "DIV",
+      "classes": "absolute inset-0 z-0 bg-cover bg-center opacity-35 scale-105 transform hover:scale-100 transition-transform duration-1000",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "absolute inset-0 bg-gradient-to-t from-[#0c1322] via-[#0c1322]/85 to-transparent z-10",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "absolute inset-0 bg-[#0c1322]/35 z-10",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "relative z-20 max-w-7xl mx-auto px-margin-sm lg:px-margin py-10 lg:py-16",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "max-w-4xl mx-auto text-center space-y-space-md",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "flex flex-wrap items-center justify-center gap-2",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#ff5733] text-white font-label-sm text-label-sm font-bold tracking-wide uppercase shadow-md shadow-[#ff5733]/30",
+      "text": "HOT CONCERT",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "10px",
+      "fontWeight": "700",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "material-symbols-outlined text-[14px]",
+      "text": "local_fire_department",
+      "href": null,
+      "fontFamily": "\"Material Symbols Outlined\"",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-fixed/20 border border-secondary/40 text-secondary font-label-sm text-label-sm font-bold",
+      "text": "Sắp cháy vé",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "10px",
+      "fontWeight": "700",
+      "color": "rgb(255, 180, 163)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "material-symbols-outlined text-[14px]",
+      "text": "timer",
+      "href": null,
+      "fontFamily": "\"Material Symbols Outlined\"",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(255, 180, 163)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-container/30 border border-primary/40 text-primary-fixed font-label-sm text-label-sm",
+      "text": "Vé chính thức NATFU Ticket",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "10px",
+      "fontWeight": "600",
+      "color": "rgb(216, 226, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "material-symbols-outlined text-[14px]",
+      "text": "verified",
+      "href": null,
+      "fontFamily": "\"Material Symbols Outlined\"",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "color": "rgb(216, 226, 255)"
+    },
+    {
+      "tag": "H1",
+      "classes": "font-display-hero text-display-hero md:text-5xl text-white tracking-tight leading-tight",
+      "text": "LIVE CONCERT \"ANH TRAI VƯỢT NGÀN CHÔNG GAI 2025\"",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "48px",
+      "fontWeight": "700",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "block text-secondary-container mt-1 font-extrabold text-3xl md:text-4xl drop-shadow-sm",
+      "text": "HÀNH TRÌNH RỰC RỠ • HÀ NỘI",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "36px",
+      "fontWeight": "700",
+      "color": "rgb(255, 87, 51)"
+    },
+    {
+      "tag": "DIV",
+      "classes": "flex justify-center pt-4",
+      "text": "",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "A",
+      "classes": "inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-secondary-container hover:bg-[#ea4a27] text-white font-label-lg text-label-lg font-bold shadow-lg shadow-[#ff5733]/40 transition-all duration-200 hover:-translate-y-0.5",
+      "text": "",
+      "href": "/thanh-toan",
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "material-symbols-outlined text-[20px]",
+      "text": "shopping_cart_checkout",
+      "href": null,
+      "fontFamily": "\"Material Symbols Outlined\"",
+      "fontSize": "20px",
+      "fontWeight": "400",
+      "color": "rgb(255, 255, 255)"
+    },
+    {
+      "tag": "SPAN",
+      "classes": "",
+      "text": "MUA VÉ NGAY",
+      "href": null,
+      "fontFamily": "\"Be Vietnam Pro\", sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "color": "rgb(255, 255, 255)"
+    }
+  ]
+}

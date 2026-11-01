@@ -1,0 +1,129 @@
+[
+  {
+    "id": "anh-trai",
+    "title": "ANH TRAI VƯỢT NGÀN CHÔNG GAI 2025",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB-3E8kG2TnLj7rvlWcw9v0FyOfkYvJbuJRuaEJS9ElYT5BvV_JYMvG-BhNBprCzL0m48fidgHFlEl6KS7BhgC7mJzReT6fmxQGncR1o04g_5dNRRvennNCrqZX6ovH69dZ41eFfl9Oj7s5c7EFu0k8WAvQvLCisLpXSuoCuFu4Lv-enOn03kDrcoltSS-69PI2rsV58maNpGPZqPgbDW-rxohIoGf_x1UjfIoFEnQGxrFiE9xPn9Ne",
+    "date": "2025-04-15",
+    "time": "19:30",
+    "price": 800000,
+    "venue": "SVĐ Quốc gia Mỹ Đình, Hà Nội",
+    "city": "hn",
+    "categories": ["music"],
+    "headline": "Live Mega Tour",
+    "badge": "Sự Kiện Hot Nhất 2025"
+  },
+  {
+    "id": "ha-anh-tuan",
+    "title": "HÀ ANH TUẤN - SKETCH A ROSE TOUR",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBMwpTJ4Ih6Yk3IM4-P9mcyT4DRQcOCjQ6sHGybZpjm4Ln_kU46G-SqKKIKZH5Ft40TdEDRGIVsipy_uYx-IP1jt7RQwfPR7GzXIeU8VI-KHv9-ikCduxmfPBs05MKHuoicdLJIXfNyasEMIbohJlVTlmOQ-mhAXfroSTXT6SPrz7l4hdcu-rerd_j01Hx2YE6fIY4PY_stowhsdqkryw1Wehd7_Pgf8yGy8xCuAnIiJrlYgPBn0Grh",
+    "date": "2025-04-28",
+    "time": "19:30",
+    "price": 1200000,
+    "venue": "Nhà hát Hòa Bình, TP. Hồ Chí Minh",
+    "city": "hcm",
+    "categories": ["music", "acoustic"],
+    "headline": "Tour Âm Nhạc",
+    "badge": "Live Concert"
+  },
+  {
+    "id": "vietnamese-concert",
+    "title": "VIETNAMESE CONCERT 2025",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB8Q7Bv2q37YL-Ut0Kv2aVzy1HVeulhFLysVLe0NfzbadLMITUha0OngHP-T7NN7H6msYlszTsfCj-ntsSzNQXswvB2YkXMfgXnkTtrpMjAagV8mV3MJbVvG2Rmvo7XmvG6pRBFc0VQIDT95ZUhuMOeqhXcMWW1sGFxwwQ0oxite-cC0j1HwTwpytZz-bTauxf-v6SX_YaVx_g88-8ftzHB9f2c47S2IaVMNeN-mNM-6jE7zyUUD1qO",
+    "date": "2025-05-05",
+    "time": "19:30",
+    "price": 690000,
+    "venue": "Trung tâm Hội chợ SECC, TP. Hồ Chí Minh",
+    "city": "hcm",
+    "categories": ["music"],
+    "headline": "Đại Nhạc Hội",
+    "badge": "Sự Kiện Nổi Bật"
+  },
+  {
+    "id": "monsoon",
+    "title": "MONSOON MUSIC FESTIVAL 2025",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuD7bW1cZV28Zzgg19f2uGFPfBUeKSI4hdEbyPoFzBIfUelGZXSTiMTafyn_jX67dkaF1j6VhLMLDXMDUpWkyKAysG3ip0CcL_RO6SFx51PUapejdu--6Qm8qVvU-Rf6qBjOEwanrc-mHQOw7kYYpg1bnlsyEYmYIye03LR5o3PkYCJVwTLcTLDU4EY7RXMqUB0NFwqjwZaqOMJi3A4RjhX81DnpUNk2GmZRNHpOxt6p599QkM00ryBq",
+    "date": "2025-10-18",
+    "time": "19:30",
+    "price": 650000,
+    "venue": "Hoàng Thành Thăng Long, Hà Nội",
+    "city": "hn",
+    "categories": ["music", "festival"]
+  },
+  {
+    "id": "hanoi-vleague",
+    "title": "GIẢI BÓNG ĐÁ V-LEAGUE: HÀ NỘI FC vs CAHN",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAbaII7q6cnaiDMcypIozOkttVlTDDGoGoKcynxq2HVkL3Cq8bzo79afEZ21oRxG5c0aytk61CjYLZKLbEE-Vhb6lO5Lrz7fDZs_I8sORBQObLOLqpPYGOQrUNT_WwAuI96t49ZquJiS8Pgtfp7Vgw3DFhf0WD8zPDP4Tr1KfvCz0cKWR-HOXkkXOE8RtRDUWqZwft_BMFyuKsB_UUY-_toRfwB3drtxzuZDbE80Mn6lkRIUxaxNVa-",
+    "date": "2025-04-22",
+    "time": "19:30",
+    "price": 100000,
+    "venue": "Sân vận động Hàng Đẫy, Hà Nội",
+    "city": "hn",
+    "categories": ["sports"]
+  },
+  {
+    "id": "vu-kich",
+    "title": "VỞ KỊCH KINH ĐIỂN: NGƯỜI VỢ CUỐI CÙNG",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDo03i6nTeh1hb4QM7Kcm0CFmSQFWLnrL3VevlQgN7tKM-3deyPjSTM2ImjMktY9DIwueXYmUbhnUazsNZihyX2tKzmmEIPefoC3Mls4a2LsIH1P93pF3_WNLKiNqT4c3zAaJLU6gkBlIiwaCrxOh0LKCBEvyxOfhLVhBiIJ8DXkqqU3Rco2Uum6xMuYd-WXDwBa4VOaQmWqqQ_t1TvuICmgIWxb9V7zDz4mBxXMnUJdLwri7xNiPpi",
+    "date": "2025-04-30",
+    "time": "19:30",
+    "price": 350000,
+    "venue": "Nhà Hát Lớn TP. Hồ Chí Minh",
+    "city": "hcm",
+    "categories": ["stage"]
+  },
+  {
+    "id": "tech-expo",
+    "title": "VIETNAM TECH SUMMIT & AI EXPO 2025",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAr5Wil6at53w7IQjBqZpsfpFgz4TMLIgWvi6p72iHQxU2WZ-pqXZcaXQZ-vWW9vq8AyPQh1xDMeDqpOow3UlgXNv5p-YVggUnhcZwsAgUhuNDDFdb9ssjCOTq9S5O9aDayxTcq6qE7_01CScZ4bUSOPjmo0No-YbPTUvZSvh9j6kUimEW9zq0MPPWIK1l9BOMIWK-lF2EgmuyZ1rT8HgKpY5tkB1JNTFb7VhYDgU1d1Hv3pOAdjqbB",
+    "date": "2025-05-12",
+    "time": "19:30",
+    "price": 0,
+    "venue": "SECC Quận 7, TP. HCM",
+    "city": "hcm",
+    "categories": ["workshop"]
+  },
+  {
+    "id": "chillies",
+    "title": "CHILLIES CONCERT TOUR: TRÊN NHỮNG ĐÁM MÂY",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuANBssLGNFG1hE2B3bLR6nohT0WLh1qnkXQA68gPuat94hwQ5fJ7dVcaBDgyZtBph6GWCRpz4v_ufgXB_jl_gNBJwvZ3095nkFr6Oco0GBAQHFvShqPqI0k7IoPFzxfuvzKmV9Z5dzO8iXYekaJJyZ5czeQm40mwxrsr8ax35khv7316aZHo51OTzx6nMAqEyoxHmZVDKfNQxVZmuKX_R8-HNeAYgw0gjz6vLGsbFlrdGnbKd1rx2Ev",
+    "date": "2025-04-19",
+    "time": "19:30",
+    "price": 450000,
+    "venue": "Cung Thể thao Tiên Sơn",
+    "city": "dn",
+    "categories": ["music"]
+  },
+  {
+    "id": "saigon-teu",
+    "title": "STAND-UP COMEDY: SÀI GÒN TẾU LIVE SPECIAL",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDaeE497TOQXBTJduGAZzp4YnNfodrxtJpuUDfENljFHzBN1oA_qqYQV13NtI6kgoU6DqYhkj4X8E6SeGYaHzG1WMI7tvxmSiNy33BCu79e3gzubfaHceJewou0aW6DuXnbIwgJwvbcHezAt7ojYtmZJT1mEAP5T_sk2PJAesc-XWrLvaELA348fTtwp-82tf3B6iVO9t4S2IheXciuTkRnfDgoqDNyIWIQo8cvkaBdsghI4vRSgdj6",
+    "date": "2025-04-21",
+    "time": "19:30",
+    "price": 250000,
+    "venue": "Nhà hát Thanh Niên",
+    "city": "hcm",
+    "categories": ["stage"]
+  },
+  {
+    "id": "van-gogh",
+    "title": "TRIỂN LÃM ÁNH SÁNG & DIGITAL ART: VAN GOGH",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCwQWVzFUKCgPIlyL1ACSHwf6FYJHbbjhrXb6gRdEs2pvzsdDxMucjasZrv1q8_QACiEtnZUEr6fOz2AtTyf1FiIZujSqRIOVPWLImaRmmuYEiYT5S_v4K82tnrak19_afTB_LpdEEwCatJxOf2x-4fAJEDD07ToPqeVX4iMwxsS-gl8ct8dD8dKAkQH5ALI0wZqvpdGsBNEHg2b38AdErE1zemIL90HkssYFdxct-8PQbtChgSWGcE",
+    "date": "2025-04-23",
+    "time": "19:30",
+    "price": 300000,
+    "venue": "Gigamall Phạm Văn Đồng",
+    "city": "hcm",
+    "categories": ["exhibition"]
+  },
+  {
+    "id": "book-fair",
+    "title": "HỘI CHỢ SÁCH & VĂN HÓA ĐỌC QUỐC TẾ 2025",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDdxGpCzS1wAyGgUBWrwXpzQ_3pUV_sPjkBVIq-2Vv6qF_TLSwyQZFgfNwv4_TMCl1b79cAbZvFO4brd-NZptHicO6Nw6RffTuF015gYz7V_SAa2DcIulOKxUAvu4HT0ouLqYKQ3dMjsIdUiGKFKzpd8Mhusl_dKqQyYTx0wqR99KUXc1myqkkM75gBHRlWeVfDjM3eviwehdtm2cTyTiXGjjhEtUG1FPmuSjIwwDbdXMJjaDVG1F2Q",
+    "date": "2025-04-26",
+    "time": "19:30",
+    "price": 0,
+    "venue": "Công viên 23/9, Quận 1",
+    "city": "hcm",
+    "categories": ["exhibition", "festival"]
+  }
+]

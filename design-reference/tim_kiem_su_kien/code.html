@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "surface-dim": "#0c1322",
+        "tertiary-fixed": "#6ffbbe",
+        "primary-fixed-dim": "#adc6ff",
+        "on-tertiary": "#003824",
+        "tertiary-fixed-dim": "#4edea3",
+        "on-surface": "#dce2f7",
+        "primary": "#adc6ff",
+        "on-primary-fixed": "#001a42",
+        "tertiary": "#4edea3",
+        "on-tertiary-fixed-variant": "#005236",
+        "secondary": "#ffb4a3",
+        "surface-tint": "#adc6ff",
+        "on-background": "#dce2f7",
+        "surface-bright": "#323949",
+        "on-secondary-container": "#ffbeaf",
+        "outline-variant": "#424754",
+        "surface-variant": "#2e3545",
+        "error-container": "#93000a",
+        "surface-container": "#191f2f",
+        "on-secondary-fixed": "#3d0600",
+        "on-surface-variant": "#94a3b8",
+        "primary-container": "#2563eb",
+        "secondary-fixed-dim": "#ffb4a3",
+        "surface": "#0c1322",
+        "on-error": "#690005",
+        "surface-container-lowest": "#070e1d",
+        "surface-container-highest": "#2e3545",
+        "inverse-surface": "#dce2f7",
+        "secondary-container": "#fe5d39",
+        "on-error-container": "#ffdad6",
+        "inverse-on-surface": "#293040",
+        "background": "#0c1322",
+        "on-primary": "#ffffff",
+        "tertiary-container": "#00a572",
+        "on-primary-fixed-variant": "#004395",
+        "secondary-fixed": "#ffdad2",
+        "primary-fixed": "#d8e2ff",
+        "on-secondary": "#630f00",
+        "on-tertiary-fixed": "#002113",
+        "inverse-primary": "#005ac2",
+        "surface-container-low": "#141b2b",
+        "on-primary-container": "#ffffff",
+        "on-secondary-fixed-variant": "#8b1a00",
+        "on-tertiary-container": "#00311f",
+        "error": "#ffb4ab",
+        "outline": "#64748b",
+        "surface-container-high": "#232a3a"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "gutter": "1.5rem",
+        "space-sm": "0.5rem",
+        "space-lg": "1.5rem",
+        "space-md": "1rem",
+        "margin": "2rem",
+        "gutter-sm": "1rem",
+        "margin-sm": "1rem",
+        "space-xs": "0.25rem",
+        "space-xl": "2.5rem"
+      },
+      "fontFamily": {
+        "display-hero": ["Inter", "sans-serif"],
+        "label-md": ["Inter", "sans-serif"],
+        "headline-lg-mobile": ["Inter", "sans-serif"],
+        "label-lg": ["Inter", "sans-serif"],
+        "body-sm": ["Inter", "sans-serif"],
+        "label-sm": ["Inter", "sans-serif"],
+        "body-lg": ["Inter", "sans-serif"],
+        "headline-sm": ["Inter", "sans-serif"],
+        "headline-lg": ["Inter", "sans-serif"],
+        "body-md": ["Inter", "sans-serif"],
+        "headline-md": ["Inter", "sans-serif"],
+        "display-hero-mobile": ["Inter", "sans-serif"]
+      },
+      "fontSize": {
+        "display-hero": ["44px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+        "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+        "label-sm": ["10px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700"}],
+        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+        "headline-sm": ["18px", {"lineHeight": "26px", "fontWeight": "600"}],
+        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700"}],
+        "body-md": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+        "display-hero-mobile": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "800"}]
+      }
+    }
+  }
+};
+</script>
+</head>
+<body class="bg-[#0c1322] font-body-md text-on-surface antialiased selection:bg-blue-600 selection:text-white">
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#0c1322]/90 backdrop-blur-xl border-b border-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+<div class="h-16 max-w-7xl mx-auto px-margin-sm lg:px-margin flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm shrink-0">
+<a class="flex items-center gap-space-xs" data-path="kham-pha" href="#">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight font-extrabold text-blue-400">VéViệt</span>
+</a>
+</div>
+<div class="hidden md:flex flex-1 max-w-xl items-center bg-[#141b2b] border border-slate-700/70 rounded-xl px-space-sm py-1.5 focus-within:ring-2 focus-within:ring-blue-500/40 focus-within:border-blue-500 transition-all">
+<div class="relative flex items-center shrink-0 pr-space-xs">
+<span class="material-symbols-outlined text-blue-400 text-[18px] mr-1">location_on</span>
+<select class="bg-transparent font-label-md text-label-md text-slate-200 font-semibold focus:outline-none cursor-pointer pr-space-xs">
+<option class="bg-[#141b2b] text-slate-200" value="hcm">TP. Hồ Chí Minh</option>
+<option class="bg-[#141b2b] text-slate-200" value="hn">Hà Nội</option>
+<option class="bg-[#141b2b] text-slate-200" value="dn">Đà Nẵng</option>
+</select>
+</div>
+<div class="h-4 w-[1px] bg-slate-700 mx-space-xs"></div>
+<div class="relative flex items-center flex-1">
+<span class="material-symbols-outlined text-slate-400 text-[20px] mr-space-xs">search</span>
+<input class="w-full bg-transparent font-body-sm text-body-sm text-slate-200 placeholder:text-slate-400 focus:outline-none" placeholder="Tìm kiếm sự kiện, concert, thể thao..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<nav class="hidden lg:flex items-center gap-space-lg" data-active-classes="text-blue-400 font-semibold">
+<a aria-current="page" class="transition-colors text-blue-400 font-semibold" data-path="kham-pha" href="#">Khám phá</a>
+<a class="font-label-lg text-label-lg text-slate-300 hover:text-white transition-colors" data-path="tao-su-kien" href="#">Tạo sự kiện</a>
+<a class="font-label-lg text-label-lg text-slate-300 hover:text-white transition-colors" data-path="ve-cua-toi" href="#">Vé của tôi</a>
+<a class="font-label-lg text-label-lg text-slate-300 hover:text-white transition-colors" data-path="lien-he" href="#">Liên hệ</a>
+</nav>
+<div class="flex items-center gap-space-sm pl-space-xs">
+<button aria-label="Thông báo" class="relative p-2 rounded-full text-slate-300 hover:bg-[#1e293b] hover:text-white transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-orange-500 shadow-sm shadow-orange-500/50"></span>
+</button>
+<div class="relative group">
+<button aria-expanded="false" class="flex items-center gap-space-xs p-1 rounded-full hover:bg-[#1e293b] transition-colors focus:outline-none ring-1 ring-slate-700" type="button">
+<img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04tj1n9lqUC29ugF9pswzKjfRB3kVUTf1qK_MwyyLZpLXCi_xgLIkcWDpEacWo7FUfLIAxtNsgzNcQO0goUssVhkdfm2igIaSmmDEIFbbkZqdnruimGeL5WuO3DRWks2wgSb32yoJVZZgOYcZmo2cII4AXc6P-NlAxn1zzXxczhYGxHtPz-NAn6DGj_I1kc2ThjpdFw88aNn3UEDE6WpOk-6VvVGFT-iqP92Al3XI2xbJMLJezE6F"/>
+<span class="material-symbols-outlined text-slate-400 text-[18px]">expand_more</span>
+</button>
+<div class="absolute right-0 top-full mt-2 w-60 bg-[#141b2b] rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.5)] border border-slate-700/80 py-space-xs opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50">
+<div class="px-space-md py-2 border-b border-slate-800">
+<p class="font-label-md text-label-md text-white font-semibold">Nguyễn Văn A</p>
+<p class="font-body-sm text-body-sm text-slate-400 truncate">user@veviet.vn</p>
+</div>
+<div class="py-1">
+<a class="flex items-center gap-space-sm px-space-md py-2 font-body-md text-body-md text-slate-300 hover:bg-[#1e293b] hover:text-white transition-colors" data-path="ho-so" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">account_circle</span>
+<span>Hồ sơ cá nhân</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-2 font-body-md text-body-md text-slate-300 hover:bg-[#1e293b] hover:text-white transition-colors" data-path="ve-cua-toi" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">confirmation_number</span>
+<span>Vé của tôi</span>
+</a>
+</div>
+<div class="border-t border-slate-800 my-1"></div>
+<div class="py-1">
+<a class="flex items-center gap-space-sm px-space-md py-2 font-body-md text-body-md text-blue-400 hover:bg-[#1e293b] transition-colors" data-path="tong-quan-ban-to-chuc" href="#">
+<span class="material-symbols-outlined text-[20px]">domain</span>
+<span>Chuyển sang Ban tổ chức</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-md py-2 font-body-md text-body-md text-slate-300 hover:bg-[#1e293b] hover:text-white transition-colors" data-path="quan-tri-he-thong" href="#">
+<span class="material-symbols-outlined text-[20px] text-slate-400">admin_panel_settings</span>
+<span>Quản trị hệ thống</span>
+</a>
+</div>
+<div class="border-t border-slate-800 my-1"></div>
+<a class="flex items-center gap-space-sm px-space-md py-2 font-body-md text-body-md text-red-400 hover:bg-red-950/40 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Đăng xuất</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="w-full pt-16 bg-[#0c1322] min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Command Discovery Bar -->
+<section class="w-full bg-[#101726] border-b border-slate-800 py-space-lg">
+<div class="max-w-7xl mx-auto px-margin-sm lg:px-margin">
+<!-- Breadcrumb & Page Micro-Header -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-slate-400">
+<a class="hover:text-blue-400 transition-colors" href="#">Trang chủ</a>
+<span class="material-symbols-outlined text-[16px] text-slate-600">chevron_right</span>
+<span class="text-white font-semibold">Khám phá &amp; Tìm kiếm sự kiện</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-sm shadow-orange-500/50"></span>
+<span class="font-label-sm text-label-sm text-slate-300 uppercase tracking-wider font-semibold">Cập nhật trực tiếp: 2.450+ vé mới</span>
+</div>
+</div>
+<!-- Main Unified Search Panel -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-sm shadow-xl">
+<form class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center" id="search-form">
+<!-- Keyword input -->
+<div class="md:col-span-4 flex items-center bg-[#1e293b]/70 border border-slate-700/60 rounded-lg px-space-md py-2.5 focus-within:border-blue-500 transition-colors">
+<span class="material-symbols-outlined text-blue-400 text-[22px] mr-space-sm shrink-0">search</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-white placeholder:text-slate-400 focus:outline-none" placeholder="Tìm concert, ca sĩ, giải đấu, lễ hội..." type="text" value="Monsoon Music Festival"/>
+</div>
+<!-- Location Selector -->
+<div class="md:col-span-3 flex items-center bg-[#1e293b]/70 border border-slate-700/60 rounded-lg px-space-md py-2.5 focus-within:border-blue-500 transition-colors">
+<span class="material-symbols-outlined text-orange-400 text-[20px] mr-space-sm shrink-0">location_on</span>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase">Khu vực</span>
+<select class="bg-transparent font-label-md text-label-md text-white font-semibold focus:outline-none cursor-pointer p-0 -mt-0.5">
+<option class="bg-[#1e293b] text-white" value="all">Toàn quốc (Tất cả)</option>
+<option class="bg-[#1e293b] text-white" selected="" value="hcm">TP. Hồ Chí Minh</option>
+<option class="bg-[#1e293b] text-white" value="hn">Hà Nội</option>
+<option class="bg-[#1e293b] text-white" value="dn">Đà Nẵng &amp; Miền Trung</option>
+<option class="bg-[#1e293b] text-white" value="dl">Đà Lạt</option>
+</select>
+</div>
+</div>
+<!-- Date Filter Dropdown / Range -->
+<div class="md:col-span-3 flex items-center bg-[#1e293b]/70 border border-slate-700/60 rounded-lg px-space-md py-2.5 focus-within:border-blue-500 transition-colors">
+<span class="material-symbols-outlined text-emerald-400 text-[20px] mr-space-sm shrink-0">calendar_month</span>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase">Thời gian</span>
+<select class="bg-transparent font-label-md text-label-md text-white font-semibold focus:outline-none cursor-pointer p-0 -mt-0.5">
+<option class="bg-[#1e293b] text-white" value="all">Mọi thời điểm</option>
+<option class="bg-[#1e293b] text-white" selected="" value="this-weekend">Cuối tuần này (T7, CN)</option>
+<option class="bg-[#1e293b] text-white" value="this-month">Trong tháng này</option>
+<option class="bg-[#1e293b] text-white" value="next-month">Tháng sau</option>
+<option class="bg-[#1e293b] text-white" value="custom">Tùy chọn khoảng ngày...</option>
+</select>
+</div>
+</div>
+<!-- Action Button -->
+<div class="md:col-span-2">
+<button class="w-full h-11 bg-orange-600 hover:bg-orange-500 text-white font-label-lg text-label-lg rounded-lg flex items-center justify-center gap-space-xs shadow-lg shadow-orange-950/40 hover:brightness-110 transition-all active:scale-[0.98]" type="submit">
+<span class="material-symbols-outlined text-[20px]">filter_alt</span>
+<span>Tìm kiếm</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Quick category suggestion tags -->
+<div class="flex flex-wrap items-center gap-space-xs mt-space-md font-body-sm text-body-sm text-slate-400">
+<span class="font-label-md text-label-md text-slate-300">Xu hướng hot:</span>
+<button class="px-3 py-1 rounded-full bg-[#141b2b] border border-slate-700/60 text-slate-300 font-label-sm text-label-sm hover:border-blue-500 hover:text-blue-400 hover:bg-[#1e293b] transition-all" type="button">#AnhTraiSayHi</button>
+<button class="px-3 py-1 rounded-full bg-[#141b2b] border border-slate-700/60 text-slate-300 font-label-sm text-label-sm hover:border-blue-500 hover:text-blue-400 hover:bg-[#1e293b] transition-all" type="button">#VBA2025</button>
+<button class="px-3 py-1 rounded-full bg-[#141b2b] border border-slate-700/60 text-slate-300 font-label-sm text-label-sm hover:border-blue-500 hover:text-blue-400 hover:bg-[#1e293b] transition-all" type="button">#MarathonHanoi</button>
+<button class="px-3 py-1 rounded-full bg-[#141b2b] border border-slate-700/60 text-slate-300 font-label-sm text-label-sm hover:border-blue-500 hover:text-blue-400 hover:bg-[#1e293b] transition-all" type="button">#StandupComedy</button>
+<button class="px-3 py-1 rounded-full bg-[#141b2b] border border-slate-700/60 text-slate-300 font-label-sm text-label-sm hover:border-blue-500 hover:text-blue-400 hover:bg-[#1e293b] transition-all" type="button">#SymphonyOrchestra</button>
+</div>
+</div>
+</section>
+<!-- Core Content Zone (2-Column SaaS Layout) -->
+<div class="max-w-7xl mx-auto px-margin-sm lg:px-margin py-space-xl w-full">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- ================= LEFT SIDEBAR (280px ~ 3.5 cols) ================= -->
+<aside class="lg:col-span-4 xl:col-span-3 space-y-space-md w-full">
+<!-- Active Filter Tokens Panel -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-sm bg-[#1e293b] px-space-sm py-2 rounded-lg border border-slate-700/50">
+<span class="font-headline-sm text-headline-sm text-white flex items-center gap-1.5">
+<span class="material-symbols-outlined text-blue-400 text-[20px]">tune</span>
+              Bộ lọc đã chọn
+            </span>
+<button class="font-label-sm text-label-sm text-orange-400 hover:text-orange-300 hover:underline font-bold" type="button">Xóa tất cả</button>
+</div>
+<!-- Active Pills -->
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/60 font-label-sm text-label-sm">
+              TP. Hồ Chí Minh
+              <button aria-label="Xóa bộ lọc TP. Hồ Chí Minh" class="hover:text-red-400 flex items-center">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/60 font-label-sm text-label-sm">
+              Âm nhạc &amp; Concert
+              <button aria-label="Xóa bộ lọc Âm nhạc" class="hover:text-red-400 flex items-center">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-950/70 text-orange-300 border border-orange-800/60 font-label-sm text-label-sm">
+              &lt; 1.000.000đ
+              <button aria-label="Xóa bộ lọc mức giá" class="hover:text-red-400 flex items-center">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</span>
+</div>
+</div>
+<!-- Filter Accordion 1: Categories -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg space-y-space-sm">
+<div class="flex items-center justify-between font-label-lg text-label-lg text-white">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-400 text-[18px]">category</span>
+              Danh mục sự kiện
+            </span>
+<span class="material-symbols-outlined text-slate-400 text-[18px]">expand_less</span>
+</div>
+<div class="space-y-2.5 pt-1">
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="font-body-md text-body-md text-slate-200 group-hover:text-blue-400 transition-colors">Âm nhạc &amp; Concert</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-400 border border-slate-700/60">124</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="font-body-md text-body-md text-slate-200 group-hover:text-blue-400 transition-colors">Thể thao &amp; Fitness</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-400 border border-slate-700/60">45</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="font-body-md text-body-md text-slate-200 group-hover:text-blue-400 transition-colors">Sân khấu &amp; Nghệ thuật</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-400 border border-slate-700/60">32</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="font-body-md text-body-md text-slate-200 group-hover:text-blue-400 transition-colors">Hội thảo &amp; Workshop</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-400 border border-slate-700/60">18</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="font-body-md text-body-md text-slate-200 group-hover:text-blue-400 transition-colors">Triển lãm &amp; Hội chợ</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-400 border border-slate-700/60">29</span>
+</label>
+</div>
+</div>
+<!-- Filter Accordion 2: Price Range Interactive Slider -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg space-y-space-md">
+<div class="flex items-center justify-between font-label-lg text-label-lg text-white">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-orange-400 text-[18px]">payments</span>
+              Khoảng giá (VNĐ)
+            </span>
+<span class="font-label-sm text-label-sm text-blue-400 font-bold">Linh hoạt</span>
+</div>
+<!-- Dual Slider Visual representation in dark mode -->
+<div class="relative pt-3 pb-1">
+<div class="h-2 bg-[#0c1322] rounded-full overflow-hidden border border-slate-800">
+<div class="h-full bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.6)] rounded-full" style="margin-left: 0%; width: 45%;"></div>
+</div>
+<div class="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-[#1e293b] border-2 border-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.5)] flex items-center justify-center cursor-pointer">
+<div class="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+</div>
+<div class="absolute left-[45%] top-1.5 w-4 h-4 rounded-full bg-[#1e293b] border-2 border-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.5)] flex items-center justify-center cursor-pointer">
+<div class="w-1.5 h-1.5 rounded-full bg-orange-400"></div>
+</div>
+</div>
+<!-- Input Min - Max boxes -->
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-[#1e293b] border border-slate-700/70 rounded-lg p-2">
+<span class="font-label-sm text-label-sm text-slate-400 block">Tối thiểu</span>
+<input class="bg-transparent font-label-md text-label-md font-bold text-white w-full focus:outline-none" type="text" value="0 đ"/>
+</div>
+<div class="bg-[#1e293b] border border-slate-700/70 rounded-lg p-2">
+<span class="font-label-sm text-label-sm text-slate-400 block">Tối đa</span>
+<input class="bg-transparent font-label-md text-label-md font-bold text-orange-400 w-full focus:outline-none" type="text" value="1.000.000 đ"/>
+</div>
+</div>
+<!-- Predefined fast price chips -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<button class="px-2 py-1 rounded bg-[#1e293b] border border-slate-700/60 font-label-sm text-label-sm text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors" type="button">Miễn phí</button>
+<button class="px-2 py-1 rounded bg-[#1e293b] border border-slate-700/60 font-label-sm text-label-sm text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors" type="button">&lt; 500k</button>
+<button class="px-2 py-1 rounded bg-blue-600 text-white font-label-sm text-label-sm font-bold shadow-[0_0_10px_rgba(37,99,235,0.4)]" type="button">500k - 1tr</button>
+<button class="px-2 py-1 rounded bg-[#1e293b] border border-slate-700/60 font-label-sm text-label-sm text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors" type="button">&gt; 2tr</button>
+</div>
+</div>
+<!-- Filter Accordion 3: Timeline Radios + Mini Calendar Anchor -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg space-y-space-sm">
+<div class="flex items-center justify-between font-label-lg text-label-lg text-white">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-400 text-[18px]">schedule</span>
+              Thời gian diễn ra
+            </span>
+<span class="material-symbols-outlined text-slate-400 text-[18px]">expand_less</span>
+</div>
+<div class="space-y-2 pt-1 font-body-md text-body-md">
+<label class="flex items-center gap-2.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+<input class="w-4 h-4 bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" name="timeline" type="radio"/>
+<span>Tất cả thời gian</span>
+</label>
+<label class="flex items-center gap-2.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+<input class="w-4 h-4 bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" name="timeline" type="radio"/>
+<span>Hôm nay (24 Giờ tới)</span>
+</label>
+<label class="flex items-center gap-2.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+<input class="w-4 h-4 bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" name="timeline" type="radio"/>
+<span>Ngày mai</span>
+</label>
+<label class="flex items-center gap-2.5 cursor-pointer text-blue-400 font-semibold">
+<input checked="" class="w-4 h-4 bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" name="timeline" type="radio"/>
+<span>Cuối tuần này (Thứ 7 - CN)</span>
+</label>
+<label class="flex items-center gap-2.5 cursor-pointer text-slate-300 hover:text-white transition-colors">
+<input class="w-4 h-4 bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" name="timeline" type="radio"/>
+<span>Trong tháng này</span>
+</label>
+</div>
+<!-- Mini Inline Interactive Calendar representation in Dark Mode -->
+<div class="mt-space-md p-space-sm bg-[#0c1322] border border-slate-800 rounded-xl">
+<div class="flex items-center justify-between mb-2 px-1">
+<span class="font-label-md text-label-md font-bold text-white">Tháng 4, 2025</span>
+<div class="flex items-center gap-1">
+<button aria-label="Tháng trước" class="p-1 rounded hover:bg-[#1e293b] text-slate-400 hover:text-white"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
+<button aria-label="Tháng sau" class="p-1 rounded hover:bg-[#1e293b] text-slate-400 hover:text-white"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+</div>
+</div>
+<!-- Calendar Days Header -->
+<div class="grid grid-cols-7 text-center font-label-sm text-label-sm text-slate-400 mb-1">
+<span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span class="text-orange-400 font-semibold">T7</span><span class="text-orange-400 font-semibold">CN</span>
+</div>
+<!-- Calendar Days Matrix -->
+<div class="grid grid-cols-7 gap-1 text-center font-body-sm text-body-sm text-slate-300">
+<span class="text-slate-600 py-1">29</span>
+<span class="text-slate-600 py-1">30</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">1</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">2</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">3</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer font-semibold text-white">4</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer font-semibold text-white">5</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">6</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">7</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">8</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">9</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">10</span>
+<span class="py-1 rounded bg-orange-950/70 border border-orange-700/60 text-orange-300 font-bold">11</span>
+<span class="py-1 rounded bg-orange-600 text-white font-bold shadow-[0_0_8px_rgba(249,115,22,0.5)]">12</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">13</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">14</span>
+<span class="py-1 rounded bg-blue-600 text-white font-bold shadow-[0_0_8px_rgba(37,99,235,0.6)]">15</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">16</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">17</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">18</span>
+<span class="py-1 rounded hover:bg-[#1e293b] cursor-pointer">19</span>
+</div>
+</div>
+</div>
+<!-- Filter Accordion 4: Venue & Convention Centers -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg space-y-space-sm">
+<div class="flex items-center justify-between font-label-lg text-label-lg text-white">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-blue-400 text-[18px]">stadium</span>
+              Địa điểm &amp; Sân vận động
+            </span>
+<span class="material-symbols-outlined text-slate-400 text-[18px]">expand_less</span>
+</div>
+<div class="space-y-2 pt-1 font-body-md text-body-md">
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="text-slate-200 group-hover:text-blue-400 transition-colors">Trung tâm SECC (Quận 7)</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">14</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="text-slate-200 group-hover:text-blue-400 transition-colors">Nhà thi đấu Quân Khu 7</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">8</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="text-slate-200 group-hover:text-blue-400 transition-colors">Nhà Hát Thành Phố (Q.1)</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">6</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="text-slate-200 group-hover:text-blue-400 transition-colors">Sân Vận Động Mỹ Đình (HN)</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">12</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 rounded bg-[#0c1322] border-slate-600 text-blue-500 focus:ring-blue-500 focus:ring-offset-[#141b2b] accent-blue-500" type="checkbox"/>
+<span class="text-slate-200 group-hover:text-blue-400 transition-colors">Cung Điền Kinh Hà Nội</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-400">5</span>
+</label>
+</div>
+</div>
+<!-- Banner Promo for Organizers -->
+<div class="rounded-xl p-space-md bg-gradient-to-br from-blue-900/90 via-slate-900 to-emerald-950/80 text-white border border-blue-500/30 shadow-lg space-y-space-xs relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+<span class="font-label-sm text-label-sm uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30 px-2 py-0.5 rounded-full inline-block">Dành cho Nhà Tổ Chức</span>
+<p class="font-headline-sm text-headline-sm font-bold text-white">Tạo sự kiện &amp; Bán vé miễn phí</p>
+<p class="font-body-sm text-body-sm text-slate-300">Tiếp cận 3.000.000+ khán giả cuồng nhiệt trên VéViệt chỉ trong 5 phút đăng tải.</p>
+<button class="mt-2 w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg shadow-md hover:shadow-blue-600/30 transition-all" type="button">Tạo sự kiện ngay</button>
+</div>
+</aside>
+<!-- ================= RIGHT CONTENT AREA (8.5 ~ 9 cols) ================= -->
+<main class="lg:col-span-8 xl:col-span-9 space-y-space-lg w-full">
+<!-- Result Bar & Sorting Controls -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-baseline gap-2">
+<h2 class="font-headline-md text-headline-md text-white font-bold">Kết quả tìm kiếm</h2>
+<span class="font-label-md text-label-md text-slate-400">
+              Tìm thấy <strong class="text-blue-400 font-bold">48</strong> sự kiện phù hợp
+            </span>
+</div>
+<div class="flex items-center gap-space-sm self-end sm:self-auto">
+<span class="font-body-sm text-body-sm text-slate-400 whitespace-nowrap">Sắp xếp theo:</span>
+<div class="relative">
+<select class="bg-[#1e293b] border border-slate-700/70 rounded-lg px-3 py-2 font-label-md text-label-md text-white font-semibold focus:outline-none cursor-pointer pr-8 focus:border-blue-500">
+<option class="bg-[#1e293b] text-white" value="popular">Phổ biến nhất</option>
+<option class="bg-[#1e293b] text-white" value="newest">Mới nhất vừa mở bán</option>
+<option class="bg-[#1e293b] text-white" value="price-asc">Giá: Thấp đến Cao</option>
+<option class="bg-[#1e293b] text-white" value="price-desc">Giá: Cao đến Thấp</option>
+<option class="bg-[#1e293b] text-white" value="date-asc">Ngày diễn ra gần nhất</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- View Mode Switcher -->
+<div class="hidden md:flex items-center bg-[#1e293b] border border-slate-700/70 rounded-lg p-1 gap-1">
+<button aria-label="Xem dạng lưới" class="p-1 rounded bg-blue-600 text-white shadow-sm"><span class="material-symbols-outlined text-[18px]">grid_view</span></button>
+<button aria-label="Xem dạng danh sách" class="p-1 rounded text-slate-400 hover:text-white"><span class="material-symbols-outlined text-[18px]">view_list</span></button>
+</div>
+</div>
+</div>
+<!-- 3-Column Rich Event Card Grid (6 Cards shown) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+<!-- Event Card 1 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Monsoon Music Festival in Ho Chi Minh City vibrant concert stage at night with lasers, massive crowd cheering with light sticks under purple and electric blue illumination, wide-angle cinematic shot, high production value." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLggyV81M1E0Y7fQuWmfPk1NN1kuunImZ5g8QbxEpdYo3RPUTDtbxP5Cq0Czakf8dyemY5w_KfVe2tVOC5-0RCtKpaLlDcXBs_Kmlqjm3c2apxkl4wdgIBTU5z800nbRkdzka2rH2koHoQmw5FNQXWgsOk2hl4oRGh4i9MyZMpHarCZKm7koD2U_nxpWV7GYk-iXo56I7ViYuSxcP7ttPpvUdGppk2QnboCe8sXX-KSD1yKetMnUxZ"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">15</span>
+</div>
+<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-orange-600 text-white font-label-sm text-label-sm font-bold shadow-md shadow-orange-950/50">
+                Bán chạy nhất
+              </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800/60 font-label-sm text-label-sm font-semibold">Âm nhạc</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 19:30 Thứ 7</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  Monsoon Music Festival 2025: Vũ Điệu Đại Ngàn Saigon
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Trung tâm SECC, Quận 7, TP.HCM</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-orange-400 font-extrabold drop-shadow-[0_0_6px_rgba(249,115,22,0.3)]">650.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-blue-900/40" type="button">
+                  Đặt Vé Ngay
+                </button>
+</div>
+</div>
+</article>
+<!-- Event Card 2 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Vietnam Basketball Association VBA Championship Finals action photograph, basketball players jumping near the rim, bright arena floodlights, passionate fans cheering in bleachers with vivid red and blue team banners." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMeJjdra3h0yi4u9blJZHrdp0HL0lIwNkDCLsII7x-7jz8DFN3pXbZgVat31AhiF4b8CX22Mrf1XqeZiY1M7xoAAmfn7ewgudV6QJR9xGKPhH9ULTvQXeEBGOfLNK9doBEylsJsmm73DOn2xyh-eGiiZ3aUbB3__6AsaHmmQE6IVzqFFrN87hiwQgojZKZ0RLxjksR5_-HJQeLu6uuI1XBVUap9qROdZtjQLcHDnwNcZJgjRiLk14f"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">16</span>
+</div>
+<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-blue-600 text-white font-label-sm text-label-sm font-bold shadow-md shadow-blue-950/50">
+                Sắp diễn ra
+              </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-300 border border-slate-700/60 font-label-sm text-label-sm font-semibold">Thể thao</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 18:00 Chủ Nhật</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  VBA Finals 2025: Trận Chung Kết Kịch Tính Saigon Heat vs Buffaloes
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Nhà thi đấu Quân Khu 7, Phú Nhuận</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-blue-400 font-extrabold drop-shadow-[0_0_6px_rgba(96,165,250,0.3)]">250.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-blue-900/40" type="button">
+                  Xem Chi Tiết
+                </button>
+</div>
+</div>
+</article>
+<!-- Event Card 3 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Classical orchestra performance inside Saigon Opera House, grand chandeliers hanging from opulent ceiling, violinists in formal attire playing symphonic music under warm dramatic spotlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAu0L60DDCS7w92Tnvbd7xjzLV1XTP4TSZnZJzSRE0sXuabIcI64nYhBhpjm0dSAWqPvOyXU1pt9EmGqsfTbVJVs-ux0iphTzyO7UGHH2PImu0Pa3RJP7zJvfAHuMLmNvZS7eaTekC-5vgFvn_uLk0aE49trB_-V42u3ls5EfR-J71Kxkgwgb1QQCjiubeEHSbXexY86RCG_7vAXHVS5zi-pQuVeOBaeyPCNXSORGtHsnCHaKNRQLXS"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">20</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-label-sm text-label-sm font-semibold">Sân khấu</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 20:00 Thứ Sáu</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  Đêm Hòa Nhạc Cổ Điển: Bản Giao Hưởng Bốn Mùa Vivaldi
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Nhà hát Thành Phố, Đồng Khởi, Q.1</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-orange-400 font-extrabold drop-shadow-[0_0_6px_rgba(249,115,22,0.3)]">450.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-blue-900/40" type="button">
+                  Đặt Vé Ngay
+                </button>
+</div>
+</div>
+</article>
+<!-- Event Card 4 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Tech innovation conference keynote speaker presenting artificial intelligence roadmap on huge LED digital wall, sleek modern auditorium filled with professional attendees holding laptops and tablets." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo6FlH_HdOjBxylvwvcc-hr-JK-ey2J9XOzVs1nDfPLb9ROgZPIEvSk1KBxVgv9BUNNxvdGRo2CcE_dmJkb4Jajdxh8oudYuQ8vJU3Bx0DPzOB3aug0NmmLC6ltXmBJpc-S_obMdNJ8Ps_C7eySSe6lgPtNLNvTsi4_TsuslFloHuZAxtF8H74gdaTqyWqDOViN6pSF2LcNnPmBaCNgCQCOs-aW80JNVmATPq8B4jIFdHDLi3AzT38"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">22</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-300 border border-slate-700/60 font-label-sm text-label-sm font-semibold">Hội thảo</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 08:30 Thứ Ba</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  Vietnam Tech Summit 2025: Làn Sóng GenAI &amp; Chuyển Đổi Số
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Khách sạn Vinpearl Landmark 81</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-orange-400 font-extrabold drop-shadow-[0_0_6px_rgba(249,115,22,0.3)]">890.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-blue-900/40" type="button">
+                  Xem Chi Tiết
+                </button>
+</div>
+</div>
+</article>
+<!-- Event Card 5 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Standup comedy club show in Saigon, humorous comedian on illuminated stage holding retro microphone, intimate audience laughing with cocktail glasses on round tables, warm amber atmospheric lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_dWB9bPLrIHria1OcLLyk3lttEGac_HAHgdzHxw51WM3K2nyF96q9M81Y9ODIVFPvxVDgOKsHI3Ee_FBDfz-fv1xAziEqoXjygoVTYPNq7Ur_f7k0gaIK-p-AbxUbPGUjdkkfyQBNsF5C-PizEddfqwWwq7N4B4saKbHKFhiEcbaq2uFARziGk3mAu_7GkbvVhsMDzG0BmCyzr_uCjUqgz-afkSh71mNhwgiyik4RcslzNPE9wZsY"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">25</span>
+</div>
+<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-700/80 text-red-200 font-label-sm text-label-sm font-bold shadow-md">
+                Sắp hết vé (Còn 12 vé)
+              </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-[#1e293b] text-slate-300 border border-slate-700/60 font-label-sm text-label-sm font-semibold">Hài Độc Thoại</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 20:30 Thứ Sáu</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  Sài Gòn Tếu Live: Đêm Hài Kịch Thả Ga - Cười Xuyên Màn Đêm
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Sân khấu Soul Live Project, Q.3</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-blue-400 font-extrabold drop-shadow-[0_0_6px_rgba(96,165,250,0.3)]">200.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-orange-950/40" type="button">
+                  Đặt Vé Ngay
+                </button>
+</div>
+</div>
+</article>
+<!-- Event Card 6 -->
+<article class="bg-[#141b2b] border border-slate-700/80 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-slate-600 transition-all duration-300 flex flex-col group">
+<div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Outdoor indie rock and acoustic festival on lush green hill under sunset golden hour, string lights illuminate bohemian food stalls and youths sitting on picnic mats enjoying live guitar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCxIGm2Ta9eeV_r0SN310Xjj3o_PgEeeDaAq_mRZL_1gAJfdohyvp2araUF4m0GS1DI7rhe6mq3i51p15l8NzRS5btryPZ7ST6ijX46_eMBV1Ns85IbmyA3AUeMqnP9dgOm6LSn00HI-VPldBdiujLxw-uTfQ39MUvuhleSMgCYAp7MSiY4_lRyRLffS8dG7lxfz0dr_UtyGr01HxHrhIaSx4Pe3Zm7TJMKkXgxhVlr7k9QK674Nu4"/>
+<div class="absolute top-3 left-3 flex flex-col items-center justify-center bg-[#0c1322]/90 border border-slate-700 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-lg text-center">
+<span class="font-label-sm text-label-sm text-orange-400 uppercase font-extrabold leading-none">TH4</span>
+<span class="font-headline-md text-headline-md text-white font-extrabold leading-tight">28</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800/60 font-label-sm text-label-sm font-semibold">Âm nhạc</span>
+<span class="font-body-sm text-body-sm text-slate-400">• 16:00 Thứ Hai</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  Những Thành Phố Mơ Màng: Tour Đà Lạt - Chiều Hoàng Hôn Yên Bình
+                </h3>
+<div class="flex items-center gap-1.5 text-slate-400 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-orange-400 shrink-0">location_on</span>
+<span class="truncate">Đồi Thông Thung Lũng Vàng, Đà Lạt</span>
+</div>
+</div>
+<div class="pt-space-sm border-t border-slate-800/80 bg-[#101726] -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between mt-auto">
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 block leading-none">Giá vé từ</span>
+<span class="font-headline-sm text-headline-sm text-orange-400 font-extrabold drop-shadow-[0_0_6px_rgba(249,115,22,0.3)]">520.000 đ</span>
+</div>
+<button class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-blue-900/40" type="button">
+                  Đặt Vé Ngay
+                </button>
+</div>
+</div>
+</article>
+</div>
+<!-- Interactive Map Preview Callout (Data-Rich Strip) -->
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md shadow-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-blue-950/80 border border-blue-800/60 flex items-center justify-center text-blue-400 shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[28px]">explore</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-white font-bold">Khám phá sự kiện trên Bản Đồ Trực Quan</h4>
+<p class="font-body-sm text-body-sm text-slate-400">Xem các buổi biểu diễn và địa điểm tổ chức quanh khu vực bạn sinh sống trong bán kính 10km.</p>
+</div>
+</div>
+<button class="shrink-0 px-4 py-2.5 rounded-lg bg-[#1e293b] border border-slate-700/80 hover:bg-slate-700 hover:border-slate-600 text-white font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-blue-400">map</span>
+<span>Mở Chế Độ Bản Đồ</span>
+</button>
+</div>
+<!-- Pagination Bar -->
+<div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<span class="font-body-sm text-body-sm text-slate-400">
+            Hiển thị <strong class="text-white">1 - 6</strong> trong tổng số <strong class="text-white">48</strong> sự kiện
+          </span>
+<nav aria-label="Phân trang kết quả" class="flex items-center gap-1.5 font-label-md text-label-md">
+<!-- Prev Button -->
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-800 text-slate-600 flex items-center justify-center cursor-not-allowed" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<!-- Page Numbers -->
+<button class="w-9 h-9 rounded-lg bg-blue-600 border border-blue-500 text-white font-bold shadow-[0_0_12px_rgba(37,99,235,0.5)] flex items-center justify-center">1</button>
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-700/80 text-slate-300 hover:bg-[#1e293b] hover:text-white flex items-center justify-center transition-colors">2</button>
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-700/80 text-slate-300 hover:bg-[#1e293b] hover:text-white flex items-center justify-center transition-colors">3</button>
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-700/80 text-slate-300 hover:bg-[#1e293b] hover:text-white flex items-center justify-center transition-colors">4</button>
+<span class="w-7 text-center text-slate-500">...</span>
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-700/80 text-slate-300 hover:bg-[#1e293b] hover:text-white flex items-center justify-center transition-colors">12</button>
+<!-- Next Button -->
+<button class="w-9 h-9 rounded-lg bg-[#141b2b] border border-slate-700/80 text-slate-300 hover:bg-[#1e293b] hover:text-white flex items-center justify-center shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</nav>
+</div>
+<!-- FAQ & Ticket Guarantee Trust Badges -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter pt-space-md">
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md flex items-start gap-space-sm shadow-md">
+<span class="material-symbols-outlined text-blue-400 text-[24px] shrink-0 mt-0.5">verified_user</span>
+<div>
+<p class="font-label-md text-label-md text-white font-bold">100% Vé Thật &amp; Bảo Mật</p>
+<p class="font-body-sm text-body-sm text-slate-400 mt-0.5">Vé điện tử mã QR mã hóa trực tiếp từ ban tổ chức chính thức.</p>
+</div>
+</div>
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md flex items-start gap-space-sm shadow-md">
+<span class="material-symbols-outlined text-orange-400 text-[24px] shrink-0 mt-0.5">bolt</span>
+<div>
+<p class="font-label-md text-label-md text-white font-bold">Nhận Vé Tức Thì</p>
+<p class="font-body-sm text-body-sm text-slate-400 mt-0.5">Xác nhận đơn hàng và gửi file vé qua SMS, Email và App trong 30 giây.</p>
+</div>
+</div>
+<div class="bg-[#141b2b] border border-slate-700/80 rounded-xl p-space-md flex items-start gap-space-sm shadow-md">
+<span class="material-symbols-outlined text-emerald-400 text-[24px] shrink-0 mt-0.5">support_agent</span>
+<div>
+<p class="font-label-md text-label-md text-white font-bold">Hỗ Trợ 24/7</p>
+<p class="font-body-sm text-body-sm text-slate-400 mt-0.5">Đội ngũ hỗ trợ sự cố check-in cổng tại mọi sự kiện thực tế.</p>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive client-side handler for tag deletion micro-interaction
+  document.addEventListener('DOMContentLoaded', () => {
+    const deleteButtons = document.querySelectorAll('button[aria-label^="Xóa bộ lọc"]');
+    deleteButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const badge = e.target.closest('span');
+        if (badge) {
+          badge.style.opacity = '0';
+          badge.style.transform = 'scale(0.9)';
+          setTimeout(() => badge.remove(), 150);
+        }
+      });
+    });
+  });
+</script></main>
+<footer class="w-full bg-[#0a0f1d] text-slate-300 border-t border-slate-800">
+<div class="max-w-7xl mx-auto px-margin-sm lg:px-margin py-space-xl">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter mb-space-xl">
+<div class="lg:col-span-2 space-y-space-md">
+<div class="flex items-center gap-space-xs">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-headline-sm text-blue-400 font-bold">VéViệt</span>
+</div>
+<p class="font-body-md text-body-md text-slate-400 max-w-sm">Nền tảng đặt vé và phân phối sự kiện âm nhạc, giải trí, văn hóa và hội thảo hàng đầu Việt Nam. Tốc độ, bảo mật, minh bạch.</p>
+<div class="space-y-space-xs">
+<p class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider font-semibold">Phương thức thanh toán bảo mật</p>
+<div class="flex items-center flex-wrap gap-space-xs text-slate-300">
+<span class="px-2 py-1 bg-[#141b2b] border border-slate-700/60 rounded font-label-sm text-label-sm font-semibold">MoMo</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-slate-700/60 rounded font-label-sm text-label-sm font-semibold">ZaloPay</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-slate-700/60 rounded font-label-sm text-label-sm font-semibold">VNPay-QR</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-slate-700/60 rounded font-label-sm text-label-sm font-semibold">Visa/Mastercard</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-slate-700/60 rounded font-label-sm text-label-sm font-semibold">Napas 247</span>
+</div>
+</div>
+</div>
+<div class="space-y-space-sm">
+<div class="font-headline-sm text-headline-sm text-white">Về VéViệt</div>
+<ul class="space-y-space-xs">
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Giới thiệu công ty</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Cơ hội nghề nghiệp</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Báo chí &amp; Truyền thông</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a data-path="tong-quan-ban-to-chuc" href="#">Dành cho Ban tổ chức</a></li>
+</ul>
+</div>
+<div class="space-y-space-sm">
+<div class="font-headline-sm text-headline-sm text-white">Hỗ trợ &amp; Pháp lý</div>
+<ul class="space-y-space-xs">
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Hướng dẫn mua vé</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Điều khoản &amp; Chính sách</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a href="#">Chính sách hoàn tiền</a></li>
+<li class="font-body-md text-body-md text-slate-400 hover:text-blue-400 transition-colors"><a data-path="lien-he" href="#">Trung tâm trợ giúp 24/7</a></li>
+</ul>
+</div>
+<div class="space-y-space-sm">
+<div class="font-headline-sm text-headline-sm text-white">Tải ứng dụng VéViệt</div>
+<p class="font-body-sm text-body-sm text-slate-400">Nhận vé điện tử và quét mã QR siêu tốc tại cổng soát vé.</p>
+<div class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl bg-[#141b2b] border border-slate-700/70 hover:bg-[#1e293b] hover:border-slate-600 transition-colors" href="#">
+<span class="material-symbols-outlined text-blue-400 text-[24px]">file_download</span>
+<div class="text-left">
+<div class="font-label-sm text-label-sm text-slate-400 leading-none">Tải về trên</div>
+<div class="font-label-md text-label-md text-white font-bold leading-none mt-1">App Store</div>
+</div>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl bg-[#141b2b] border border-slate-700/70 hover:bg-[#1e293b] hover:border-slate-600 transition-colors" href="#">
+<span class="material-symbols-outlined text-blue-400 text-[24px]">play_arrow</span>
+<div class="text-left">
+<div class="font-label-sm text-label-sm text-slate-400 leading-none">Nhận trên</div>
+<div class="font-label-md text-label-md text-white font-bold leading-none mt-1">Google Play</div>
+</div>
+</a>
+</div>
+</div>
+</div>
+<div class="pt-space-lg border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-space-md text-slate-400">
+<p class="font-body-sm text-body-sm">Bản quyền © 2025 VéViệt Ticketbox Vietnam. Tất cả quyền được bảo lưu.</p>
+<div class="flex items-center gap-space-lg font-body-sm text-body-sm">
+<a class="hover:text-blue-400 transition-colors" href="#">Bảo mật thông tin</a>
+<a class="hover:text-blue-400 transition-colors" href="#">Quy chế hoạt động</a>
+<a class="hover:text-blue-400 transition-colors" href="#">Giải quyết tranh chấp</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

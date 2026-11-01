@@ -1,0 +1,192 @@
+import Button from '../../components/common/Button.jsx';
+import Icon from '../../components/common/Icon.jsx';
+import FormField from './FormField.jsx';
+import FormPanel from './FormPanel.jsx';
+
+function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket }) {
+  const prefix = `shows.${show.id}.tickets.${ticket.id}`;
+  const field = (key) => ({
+    id: `${prefix}.${key}`,
+    value: ticket[key],
+    error: errors[`${prefix}.${key}`],
+    onChange: (event) => updateTicket(show.id, ticket.id, key, event.target.value),
+  });
+
+  return (
+    <fieldset className="min-w-0 space-y-5 rounded-2xl border border-[#E7E2D8] bg-[#FCFBF9] p-4 sm:p-5">
+      <legend className="px-2 text-sm font-bold text-[#20252B]">Loại vé {number}</legend>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-[#20252B]">Thông tin loại vé</p>
+          <p className="mt-1 text-xs leading-5 text-[#68727C]">Giá, số lượng phát hành và giới hạn mỗi đơn.</p>
+        </div>
+        {show.tickets.length > 1 && (
+          <Button
+            type="button"
+            className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-[#A93624] hover:bg-[#FAE8E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A93624]"
+            aria-label={`Xóa loại vé ${number}`}
+            onClick={() => removeTicket(show.id, ticket.id)}
+          >
+            Xóa
+          </Button>
+        )}
+      </div>
+
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <FormField
+            label="Tên loại vé"
+            required
+            maxLength={80}
+            placeholder="Ví dụ: Vé tiêu chuẩn, Vé VIP"
+            {...field('name')}
+          />
+        </div>
+        <FormField
+          label="Giá vé (VNĐ)"
+          type="number"
+          min={0}
+          max={1000000000}
+          step={1}
+          required
+          placeholder="0"
+          hint="Nhập 0 nếu vé miễn phí."
+          {...field('price')}
+        />
+        <FormField
+          label="Tổng số vé"
+          type="number"
+          min={1}
+          max={1000000}
+          step={1}
+          required
+          placeholder="Số lượng phát hành"
+          {...field('totalQuantity')}
+        />
+        <FormField
+          label="Số vé tối đa / đơn"
+          type="number"
+          min={1}
+          max={1000000}
+          step={1}
+          required
+          placeholder="Ví dụ: 8"
+          {...field('maxPerOrder')}
+        />
+        <FormField
+          as="textarea"
+          label="Mô tả loại vé (không bắt buộc)"
+          rows={2}
+          maxLength={2000}
+          placeholder="Thông tin về loại vé…"
+          {...field('description')}
+        />
+      </div>
+
+      <div className="border-t border-[#E7E2D8] pt-4">
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#20252B]">
+          <Icon className="material-symbols-outlined text-[18px] text-[#A93624]" aria-hidden="true">schedule</Icon>
+          Thời gian mở bán của loại vé
+        </p>
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            label="Mở bán lúc"
+            type="datetime-local"
+            required
+            {...field('saleStart')}
+          />
+          <FormField
+            label="Đóng bán lúc"
+            type="datetime-local"
+            required
+            {...field('saleEnd')}
+          />
+        </div>
+      </div>
+    </fieldset>
+  );
+}
+
+export default function ScheduleStep({
+  draft,
+  errors,
+  updateShow,
+  updateTicket,
+  addShow,
+  removeShow,
+  addTicket,
+  removeTicket,
+}) {
+  return (
+    <div className="space-y-5">
+      <div className="flex items-start gap-3 rounded-2xl border border-[#DDD8CA] bg-[#F6F4EF] px-4 py-3.5 text-sm leading-6 text-[#4F5B60]">
+        <Icon className="mt-0.5 shrink-0 text-[20px] text-[#A93624]" aria-hidden="true">info</Icon>
+        <p>Thời gian được nhập theo múi giờ Việt Nam (UTC+7). Mỗi suất diễn có ít nhất một loại vé; thời gian mở bán được thiết lập riêng cho từng loại vé.</p>
+      </div>
+
+      {draft.shows.map((show, index) => {
+        const key = `shows.${show.id}`;
+        const dateField = (field) => ({
+          id: `${key}.${field}`,
+          type: 'datetime-local',
+          required: true,
+          value: show[field],
+          error: errors[`${key}.${field}`],
+          onChange: (event) => updateShow(show.id, field, event.target.value),
+        });
+
+        return (
+          <FormPanel
+            key={show.id}
+            title={`Suất diễn ${index + 1}`}
+            description="Thời gian bắt đầu và kết thúc của suất diễn."
+            action={draft.shows.length > 1 && (
+              <Button
+                type="button"
+                className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-[#A93624] hover:bg-[#FAE8E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A93624]"
+                aria-label={`Xóa suất diễn ${index + 1}`}
+                onClick={() => removeShow(show.id)}
+              >
+                Xóa suất diễn
+              </Button>
+            )}
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <FormField label="Bắt đầu suất diễn" {...dateField('start')} />
+              <FormField label="Kết thúc suất diễn" {...dateField('end')} />
+            </div>
+            {errors[`${key}.tickets`] && <p className="text-xs text-[#A93624]" role="alert">{errors[`${key}.tickets`]}</p>}
+            <div className="space-y-4 border-t border-[#EEEAE2] pt-5">
+              {show.tickets.map((ticket, ticketIndex) => (
+                <TicketEditor
+                  key={ticket.id}
+                  show={show}
+                  ticket={ticket}
+                  number={ticketIndex + 1}
+                  errors={errors}
+                  updateTicket={updateTicket}
+                  removeTicket={removeTicket}
+                />
+              ))}
+              <Button
+                type="button"
+                className="creation-secondary min-h-11 w-full border-dashed"
+                onClick={() => addTicket(show.id)}
+              >
+                + Thêm loại vé
+              </Button>
+            </div>
+          </FormPanel>
+        );
+      })}
+
+      <Button
+        type="button"
+        className="creation-secondary min-h-11 w-full"
+        onClick={addShow}
+      >
+        + Thêm suất diễn
+      </Button>
+    </div>
+  );
+}

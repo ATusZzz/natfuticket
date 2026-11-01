@@ -1,0 +1,11 @@
+{
+  "scope": "main-content; header/footer customized; home newsletter and trust cards removed by request",
+  "screen": "trang_chu",
+  "viewport": "desktop",
+  "elements": 271,
+  "layoutDifferences": 0,
+  "differentPixels": 0,
+  "width": 1440,
+  "height": 1779,
+  "differences": []
+}

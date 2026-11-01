@@ -1,0 +1,216 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "empty": {
+        "cover": {
+          "x": 37,
+          "y": 680.5,
+          "width": 246,
+          "height": 138.375
+        },
+        "logo": {
+          "x": 50,
+          "y": 914.375,
+          "width": 220,
+          "height": 220
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 390,
+      "empty": {
+        "cover": {
+          "x": 37,
+          "y": 680.5,
+          "width": 316,
+          "height": 177.75
+        },
+        "logo": {
+          "x": 85,
+          "y": 953.75,
+          "width": 220,
+          "height": 220
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      },
+      "uploaded": {
+        "cover": {
+          "x": 37,
+          "y": 461.5,
+          "width": 316,
+          "height": 177.75
+        },
+        "logo": {
+          "x": 85,
+          "y": 782.75,
+          "width": 220,
+          "height": 220
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 640,
+      "empty": {
+        "cover": {
+          "x": 41,
+          "y": 542.5,
+          "width": 558,
+          "height": 313.875
+        },
+        "logo": {
+          "x": 210,
+          "y": 951.875,
+          "width": 220,
+          "height": 220
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 767,
+      "empty": {
+        "cover": {
+          "x": 41,
+          "y": 542.5,
+          "width": 685,
+          "height": 385.3125
+        },
+        "logo": {
+          "x": 273.5,
+          "y": 1023.3125,
+          "width": 220,
+          "height": 220
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 768,
+      "empty": {
+        "cover": {
+          "x": 41,
+          "y": 542.5,
+          "width": 423.671875,
+          "height": 238.3125
+        },
+        "logo": {
+          "x": 488.671875,
+          "y": 542.5,
+          "width": 238.3125,
+          "height": 238.3125
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      },
+      "uploaded": {
+        "cover": {
+          "x": 41,
+          "y": 542.5,
+          "width": 423.671875,
+          "height": 238.3125
+        },
+        "logo": {
+          "x": 488.671875,
+          "y": 542.5,
+          "width": 238.3125,
+          "height": 238.3125
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 1024,
+      "empty": {
+        "cover": {
+          "x": 64,
+          "y": 526.5,
+          "width": 558.078125,
+          "height": 313.90625
+        },
+        "logo": {
+          "x": 646.078125,
+          "y": 526.5,
+          "width": 313.921875,
+          "height": 313.921875
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "empty": {
+        "cover": {
+          "x": 272,
+          "y": 526.5,
+          "width": 558.078125,
+          "height": 313.90625
+        },
+        "logo": {
+          "x": 854.078125,
+          "y": 526.5,
+          "width": 313.921875,
+          "height": 313.921875
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      },
+      "uploaded": {
+        "cover": {
+          "x": 272,
+          "y": 526.5,
+          "width": 558.078125,
+          "height": 313.90625
+        },
+        "logo": {
+          "x": 854.078125,
+          "y": 526.5,
+          "width": 313.921875,
+          "height": 313.921875
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    },
+    {
+      "width": 1920,
+      "empty": {
+        "cover": {
+          "x": 512,
+          "y": 526.5,
+          "width": 558.078125,
+          "height": 313.90625
+        },
+        "logo": {
+          "x": 1094.078125,
+          "y": 526.5,
+          "width": 313.921875,
+          "height": 313.921875
+        },
+        "groupCenterDelta": 0,
+        "mapCenterDelta": 0,
+        "overflow": false
+      }
+    }
+  ],
+  "errors": []
+}

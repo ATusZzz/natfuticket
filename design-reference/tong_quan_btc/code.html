@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-secondary-fixed-variant": "#8b1a00",
+        "primary": "#adc6ff",
+        "inverse-on-surface": "#293040",
+        "surface-bright": "#323949",
+        "on-secondary": "#630f00",
+        "on-background": "#dce2f7",
+        "primary-fixed-dim": "#adc6ff",
+        "on-primary": "#002e6a",
+        "on-primary-container": "#00285d",
+        "on-tertiary": "#003824",
+        "outline": "#8c909f",
+        "on-secondary-container": "#ffbeaf",
+        "outline-variant": "#424754",
+        "surface-tint": "#adc6ff",
+        "tertiary-fixed": "#6ffbbe",
+        "surface-container-high": "#232a3a",
+        "surface-container-highest": "#2e3545",
+        "on-tertiary-fixed-variant": "#005236",
+        "surface-dim": "#0c1322",
+        "on-error-container": "#ffdad6",
+        "surface": "#0c1322",
+        "on-primary-fixed-variant": "#004395",
+        "error": "#ffb4ab",
+        "secondary-fixed": "#ffdad2",
+        "on-surface": "#dce2f7",
+        "tertiary-container": "#00a572",
+        "surface-container-low": "#141b2b",
+        "on-tertiary-container": "#00311f",
+        "inverse-surface": "#dce2f7",
+        "tertiary": "#4edea3",
+        "primary-fixed": "#d8e2ff",
+        "primary-container": "#4d8eff",
+        "tertiary-fixed-dim": "#4edea3",
+        "on-tertiary-fixed": "#002113",
+        "on-error": "#690005",
+        "surface-container": "#191f2f",
+        "background": "#0c1322",
+        "on-secondary-fixed": "#3d0600",
+        "surface-variant": "#2e3545",
+        "secondary-container": "#a92100",
+        "on-primary-fixed": "#001a42",
+        "secondary": "#ffb4a3",
+        "inverse-primary": "#005ac2",
+        "error-container": "#93000a",
+        "surface-container-lowest": "#070e1d",
+        "secondary-fixed-dim": "#ffb4a3",
+        "on-surface-variant": "#c2c6d6",
+        "obsidian-border": "#232f45",
+        "obsidian-card": "#141b2b",
+        "obsidian-card-hover": "#1a2438"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-sm": "0.5rem",
+        "space-xl": "2.5rem",
+        "space-md": "1rem",
+        "gutter-mobile": "1rem",
+        "space-xs": "0.25rem",
+        "margin": "2rem",
+        "gutter": "1.5rem",
+        "margin-mobile": "1rem",
+        "space-lg": "1.5rem"
+      },
+      "fontFamily": {
+        "body-md": ["Plus Jakarta Sans"],
+        "label-lg": ["Space Grotesk"],
+        "body-lg": ["Plus Jakarta Sans"],
+        "headline-xl": ["Space Grotesk"],
+        "headline-xl-mobile": ["Space Grotesk"],
+        "headline-md": ["Space Grotesk"],
+        "headline-lg": ["Space Grotesk"],
+        "headline-sm": ["Space Grotesk"],
+        "label-md": ["Space Grotesk"],
+        "headline-lg-mobile": ["Space Grotesk"],
+        "body-sm": ["Plus Jakarta Sans"],
+        "label-sm": ["Space Grotesk"]
+      },
+      "fontSize": {
+        "body-md": ["1rem", {"lineHeight": "1.5rem", "fontWeight": "400"}],
+        "label-lg": ["0.875rem", {"lineHeight": "1.25rem", "letterSpacing": "0.05em", "fontWeight": "600"}],
+        "body-lg": ["1.125rem", {"lineHeight": "1.75rem", "fontWeight": "400"}],
+        "headline-xl": ["3.5rem", {"lineHeight": "4rem", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+        "headline-xl-mobile": ["2.25rem", {"lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+        "headline-md": ["1.5rem", {"lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "headline-lg": ["2.5rem", {"lineHeight": "3rem", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+        "headline-sm": ["1.25rem", {"lineHeight": "1.75rem", "fontWeight": "600"}],
+        "label-md": ["0.75rem", {"lineHeight": "1rem", "letterSpacing": "0.08em", "fontWeight": "600"}],
+        "headline-lg-mobile": ["1.75rem", {"lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "body-sm": ["0.875rem", {"lineHeight": "1.25rem", "fontWeight": "400"}],
+        "label-sm": ["0.625rem", {"lineHeight": "0.875rem", "letterSpacing": "0.1em", "fontWeight": "700"}]
+      }
+    }
+  }
+};
+</script>
+</head>
+<body class="bg-[#070e1d] font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white">
+<!-- TOP APP BAR -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#070e1d]/95 backdrop-blur border-b border-[#232f45] shadow-lg shadow-black/20">
+<div class="h-16 px-gutter-mobile lg:px-margin flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-xs shrink-0" data-path="kham-pha" href="#">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-125" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight font-extrabold">VéViệt</span>
+</a>
+<span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">Bàn Làm Việc</span>
+</div>
+<div class="flex items-center gap-space-md">
+<a class="hidden sm:flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" data-path="kham-pha" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Về trang chủ VéViệt</span>
+</a>
+<button aria-label="Thông báo hệ thống" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-white transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-[#070e1d]"></span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-xs border-l border-[#232f45]">
+<img alt="Admin / Organizer Avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04tj1n9lqUC29ugF9pswzKjfRB3kVUTf1qK_MwyyLZpLXCi_xgLIkcWDpEacWo7FUfLIAxtNsgzNcQO0goUssVhkdfm2igIaSmmDEIFbbkZqdnruimGeL5WuO3DRWks2wgSb32yoJVZZgOYcZmo2cII4AXc6P-NlAxn1zzXxczhYGxHtPz-NAn6DGj_I1kc2ThjpdFw88aNn3UEDE6WpOk-6VvVGFT-iqP92Al3XI2xbJMLJezE6F"/>
+<div class="hidden md:block text-left">
+<p class="font-label-md text-label-md text-white leading-tight font-semibold">Quản Trị Viên</p>
+<p class="font-label-sm text-label-sm text-outline leading-tight">admin@veviet.vn</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- GLOBAL SHELL SIDEBAR -->
+<aside class="fixed top-16 left-0 bottom-0 w-64 bg-[#0c1322] border-r border-[#232f45] p-space-md overflow-y-auto z-40 hidden lg:block">
+<div class="space-y-space-lg">
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Ban Tổ Chức</p>
+<nav class="space-y-1">
+<a aria-current="page" class="flex items-center px-space-sm py-2 rounded-xl transition-colors bg-primary/10 border border-primary/25 text-primary font-semibold" data-path="tong-quan-ban-to-chuc" href="#">Tổng quan số liệu</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="quan-ly-su-kien" href="#">Quản lý sự kiện</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="tao-su-kien-moi" href="#">Tạo sự kiện mới</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="soat-ve-checkin" href="#">Soát vé &amp; Check-in</a>
+</nav>
+</div>
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Quản Trị Hệ Thống</p>
+<nav class="space-y-1">
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="quan-tri-he-thong" href="#">Duyệt sự kiện &amp; Đối tác</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="quan-ly-nguoi-dung" href="#">Quản lý người dùng</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#141b2b] hover:text-white transition-colors" data-path="bao-cao-tai-chinh" href="#">Báo cáo tài chính</a>
+</nav>
+</div>
+</div>
+</aside>
+<main class="w-full pt-16 lg:pl-64 bg-[#070e1d] min-h-screen">
+<div class="flex flex-col w-full">
+<!-- TOP SUB-BAR: ORGANIZER PROFILE IDENTITY -->
+<div class="w-full bg-[#0c1322] border-b border-[#232f45] px-space-md lg:px-margin py-space-sm shadow-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm bg-[#141b2b] border border-[#232f45]" data-alt="Official verified partner badge SpaceSpeakers Live Group company logo modern vibrant minimalist typography branding on dark gradient" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMY81prshingI-qweuB86vgE3g1Mvrt5inVTnT_A5RQ8_dNRrLqI1gY1WRs50087OE0qTQ2vT7DJjtu5icD__T3CMYYvn8Sehny7OFZJqDpSYjolIsW-5qOdbM_5w3EiL1JDoqh8vidDH_ZsOAvB6IlEt36y5_jO3212jash3tV2FpJ45E-jd4LslG5tDwrf98Oowy78Yj_DzdYQOSzf_wJQZGEt8b7vGqt_qmD72gEDeRssMDlL4-"/>
+<span class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary-container text-white shadow-sm" title="Doanh nghiệp uy tín đã xác minh">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-white font-bold">SpaceSpeakers Live Group</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/20 border border-primary/30 text-primary font-label-sm text-label-sm uppercase font-bold tracking-wider">Đối tác Premium</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#4edea3]"></span>
+          Cổng ban tổ chức • Mã định danh: <span class="text-primary font-mono font-medium">#ORG-8849-VN</span>
+</p>
+</div>
+</div>
+<!-- Quick action status pills -->
+<div class="flex items-center gap-space-sm">
+<div class="hidden sm:flex items-center gap-2 bg-[#141b2b] border border-[#232f45] px-3 py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">notifications_active</span>
+<span>Đơn hàng mới: <strong class="text-white font-semibold">+38 vé</strong> (10 phút trước)</span>
+</div>
+<a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-container hover:bg-primary-container/90 text-white font-label-lg text-label-lg shadow-sm shadow-blue-500/20 transition-all font-semibold" href="#">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Tạo sự kiện mới</span>
+</a>
+</div>
+</div>
+<!-- WORKSPACE BODY WITH INTERNAL 240px SIDEBAR -->
+<div class="w-full max-w-[1440px] mx-auto px-space-md lg:px-margin py-space-lg flex flex-col lg:flex-row gap-space-lg">
+<!-- LEFT NAVIGATION SIDEBAR (240px) -->
+<aside class="w-full lg:w-60 shrink-0 space-y-space-md">
+<div class="bg-[#141b2b] border border-[#232f45] rounded-xl p-space-md shadow-lg space-y-space-md">
+<!-- New Event CTA inside sidebar -->
+<a class="w-full py-2.5 px-3.5 bg-gradient-to-r from-primary-container to-blue-600 text-white rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 hover:brightness-110 transition-all font-bold" href="#">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Tạo Sự Kiện Mới</span>
+</a>
+<!-- Main Menus -->
+<div class="space-y-1">
+<p class="px-space-sm font-label-sm text-label-sm text-outline uppercase font-bold tracking-wider mb-2">Bàn Làm Việc</p>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-[#1a2438] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Tổng Quan</span>
+</a>
+<!-- Active Menu Item: Sự Kiện Của Tôi -->
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-primary/10 border border-primary/25 text-primary font-label-lg text-label-lg font-semibold transition-colors" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+<span>Sự Kiện Của Tôi</span>
+</div>
+<span class="bg-primary-container text-white font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">3</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-[#1a2438] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Báo Cáo Doanh Thu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-[#1a2438] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+<span>Quản Lý Soát Vé</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-[#1a2438] hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>Cài Đặt Nhận Tiền</span>
+</a>
+</div>
+<!-- Help & Logout -->
+<div class="pt-space-sm mt-space-sm bg-[#0c1322] border border-[#232f45] rounded-lg p-3 space-y-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-tertiary">support_agent</span>
+<span class="font-label-sm text-label-sm font-semibold text-white">CSKH Sự Kiện 24/7</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hotline ưu tiên: <span class="font-semibold text-primary font-mono">1900 6886</span></p>
+</div>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-error hover:bg-error-container/20 font-label-md text-label-md transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Đăng Xuất</span>
+</a>
+</div>
+<!-- Quick Organizer Stat Card -->
+<div class="bg-gradient-to-br from-[#141b2b] via-[#102347] to-[#0d3460] border border-primary/30 text-white rounded-xl p-space-md shadow-lg space-y-2">
+<p class="font-label-sm text-label-sm tracking-wider uppercase text-primary font-bold">Hạn mức rút tiền tức thì</p>
+<p class="font-headline-md text-headline-md font-bold text-white tracking-tight">2.500.000.000đ</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tự động đối soát vào 23:59 mỗi thứ Sáu hàng tuần.</p>
+</div>
+</aside>
+<!-- RIGHT MAIN CONTENT WORKSPACE -->
+<main class="flex-1 min-w-0 space-y-space-lg">
+<!-- PAGE HEADER -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-white font-bold tracking-tight">Quản Lý Sự Kiện Của Tôi</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Theo dõi tốc độ tiêu thụ vé theo thời gian thực và vận hành luồng check-in các concert.</p>
+</div>
+<div class="flex items-center gap-space-sm self-start sm:self-auto">
+<button class="px-3.5 py-2 rounded-xl bg-[#141b2b] hover:bg-[#1a2438] border border-[#232f45] text-white font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">file_download</span>
+<span>Xuất Excel</span>
+</button>
+<a class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fe5d39] to-[#d63f1f] text-white font-label-lg text-label-lg font-semibold flex items-center gap-2 shadow-lg shadow-orange-950/40 hover:brightness-110 transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Tạo sự kiện mới</span>
+</a>
+</div>
+</div>
+<!-- 4 FAST METRIC CARDS (KPIs) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Metric 1 -->
+<div class="bg-[#141b2b] border border-[#232f45] hover:border-primary/40 rounded-xl p-space-md shadow-md relative overflow-hidden flex flex-col justify-between transition-colors">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm uppercase font-bold text-outline tracking-wider">Tổng Doanh Thu</p>
+<h3 class="font-headline-md text-headline-md font-bold text-white mt-1">4.850.000.000đ</h3>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">payments</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-md text-tertiary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span class="font-semibold">+18%</span>
+<span class="text-on-surface-variant font-normal">so với tháng trước</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="bg-[#141b2b] border border-[#232f45] hover:border-secondary/40 rounded-xl p-space-md shadow-md flex flex-col justify-between transition-colors">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm uppercase font-bold text-outline tracking-wider">Tổng Vé Đã Bán</p>
+<h3 class="font-headline-md text-headline-md font-bold text-white mt-1">8.420 <span class="font-body-md text-body-md text-outline font-normal">/ 10.000</span></h3>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+</div>
+</div>
+<div class="mt-space-md space-y-1.5">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Tỷ lệ lấp đầy</span>
+<span class="font-bold text-primary">84.2%</span>
+</div>
+<div class="w-full bg-[#070e1d] border border-[#232f45] h-2 rounded-full overflow-hidden">
+<div class="bg-gradient-to-r from-primary to-primary-container h-full rounded-full" style="width: 84.2%;"></div>
+</div>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="bg-[#141b2b] border border-[#232f45] hover:border-tertiary/40 rounded-xl p-space-md shadow-md flex flex-col justify-between transition-colors">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm uppercase font-bold text-outline tracking-wider">Sự Kiện Đang Chạy</p>
+<h3 class="font-headline-md text-headline-md font-bold text-white mt-1">3 <span class="font-body-md text-body-md text-outline font-normal">sự kiện</span></h3>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary/10 border border-tertiary/25 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">event_available</span>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-space-md font-label-md text-label-md text-on-surface-variant">
+<span class="inline-block w-2.5 h-2.5 rounded-full bg-tertiary shadow-[0_0_6px_#4edea3]"></span>
+<span class="text-on-surface">2 Đang mở bán • <span class="text-outline">1 Bản nháp</span></span>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="bg-[#141b2b] border border-[#232f45] hover:border-tertiary/40 rounded-xl p-space-md shadow-md flex flex-col justify-between transition-colors">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-sm text-label-sm uppercase font-bold text-outline tracking-wider">Lượt Check-in Hôm Nay</p>
+<h3 class="font-headline-md text-headline-md font-bold text-white mt-1">1.250 <span class="font-body-md text-body-md text-outline font-normal">lượt</span></h3>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary/10 border border-tertiary/25 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">qr_code_scanner</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-md text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-primary">sensors</span>
+<span>12 máy quét đang trực tuyến</span>
+</div>
+</div>
+</div>
+<!-- CHARTS SECTION: 2 COLUMNS (LINE + DONUT) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- LINE CHART: BÁN VÉ 14 NGÀY QUA (8 Cols) -->
+<div class="xl:col-span-8 bg-[#141b2b] border border-[#232f45] rounded-xl p-space-md shadow-lg space-y-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold">Diễn Biến Doanh Số Bán Vé</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Thống kê doanh thu theo ngày trong 14 ngày vừa qua (đơn vị: triệu VNĐ)</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded-lg bg-primary-container text-white font-label-sm text-label-sm font-semibold">14 Ngày</button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-[#1a2438] text-on-surface-variant font-label-sm text-label-sm transition-colors">30 Ngày</button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-[#1a2438] text-on-surface-variant font-label-sm text-label-sm transition-colors">Toàn chiến dịch</button>
+</div>
+</div>
+<!-- Inline Line Chart SVG -->
+<div class="w-full h-56 pt-2">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 680 180">
+<defs>
+<lineargradient id="obsidianGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4d8eff" stop-opacity="0.45"></stop>
+<stop offset="100%" stop-color="#4d8eff" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid lines -->
+<line stroke="#232f45" stroke-dasharray="3 3" x1="0" x2="680" y1="30" y2="30"></line>
+<line stroke="#232f45" stroke-dasharray="3 3" x1="0" x2="680" y1="75" y2="75"></line>
+<line stroke="#232f45" stroke-dasharray="3 3" x1="0" x2="680" y1="120" y2="120"></line>
+<line stroke="#232f45" x1="0" x2="680" y1="165" y2="165"></line>
+<!-- Filled Area -->
+<path d="M 0,140 Q 50,130 100,105 T 200,90 T 300,115 T 400,60 T 500,45 T 600,25 L 680,20 L 680,165 L 0,165 Z" fill="url(#obsidianGradient)"></path>
+<!-- Stroke Path -->
+<path d="M 0,140 Q 50,130 100,105 T 200,90 T 300,115 T 400,60 T 500,45 T 600,25 L 680,20" fill="none" stroke="#adc6ff" stroke-linecap="round" stroke-width="3"></path>
+<!-- Highlighted peak nodes -->
+<circle cx="400" cy="60" fill="#070e1d" r="5" stroke="#adc6ff" stroke-width="3"></circle>
+<circle cx="600" cy="25" fill="#070e1d" r="5" stroke="#fe5d39" stroke-width="3"></circle>
+<circle cx="680" cy="20" fill="#fe5d39" r="6" stroke="#ffffff" stroke-width="2"></circle>
+</svg>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm pt-2">
+<span>01/04</span>
+<span>03/04</span>
+<span>05/04</span>
+<span>07/04 (Đợt 2)</span>
+<span>09/04</span>
+<span>11/04</span>
+<span class="text-primary font-bold">14/04 (Đỉnh 680tr)</span>
+</div>
+</div>
+<!-- DONUT CHART: CƠ CẤU HẠNG VÉ (4 Cols) -->
+<div class="xl:col-span-4 bg-[#141b2b] border border-[#232f45] rounded-xl p-space-md shadow-lg space-y-space-md flex flex-col justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold">Cơ Cấu Hạng Vé</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tỷ trọng doanh thu theo từng nhóm vé</p>
+</div>
+<!-- Donut Graphic Container -->
+<div class="relative flex items-center justify-center py-2">
+<svg class="w-40 h-40 transform -rotate-90" viewbox="0 0 120 120">
+<!-- Background ring -->
+<circle cx="60" cy="60" fill="none" r="48" stroke="#1f293d" stroke-width="16"></circle>
+<!-- GA 20% (#4edea3 / tertiary) -->
+<circle class="transition-all duration-700" cx="60" cy="60" fill="none" r="48" stroke="#4edea3" stroke-dasharray="301.59" stroke-dashoffset="60.3" stroke-width="16"></circle>
+<!-- VIP 35% (#4d8eff / primary-container) -->
+<circle class="transition-all duration-700" cx="60" cy="60" fill="none" r="48" stroke="#4d8eff" stroke-dasharray="301.59" stroke-dashoffset="165.8" stroke-width="16"></circle>
+<!-- VVIP 45% (#fe5d39 / coral) -->
+<circle class="transition-all duration-700" cx="60" cy="60" fill="none" r="48" stroke="#fe5d39" stroke-dasharray="301.59" stroke-dashoffset="165.87" stroke-width="16"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+<span class="font-label-sm text-label-sm text-outline font-bold uppercase tracking-wider">Tổng thu</span>
+<span class="font-headline-sm text-headline-sm font-extrabold text-white">4.85 Tỷ</span>
+</div>
+</div>
+<!-- Breakdown list -->
+<div class="space-y-2 pt-2">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-[#fe5d39]"></span>
+<span class="text-white font-medium">VVIP Lounge</span>
+</span>
+<span class="font-bold text-white">45% <span class="text-outline font-normal text-body-sm">(2.18 Tỷ)</span></span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="text-white font-medium">VIP Fanzone</span>
+</span>
+<span class="font-bold text-white">35% <span class="text-outline font-normal text-body-sm">(1.70 Tỷ)</span></span>
+</div>
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-tertiary"></span>
+<span class="text-white font-medium">General Admission</span>
+</span>
+<span class="font-bold text-white">20% <span class="text-outline font-normal text-body-sm">(0.97 Tỷ)</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- DATA TABLE: DANH SÁCH SỰ KIỆN -->
+<div class="bg-[#141b2b] border border-[#232f45] rounded-xl shadow-lg overflow-hidden">
+<!-- Table Top Controls -->
+<div class="p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md border-b border-[#232f45]">
+<div class="flex items-center gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-white font-bold">Danh Sách Sự Kiện</h3>
+<span class="px-2.5 py-0.5 rounded-full bg-[#1a2438] border border-[#232f45] text-primary font-label-sm text-label-sm font-bold">3 Đang quản lý</span>
+</div>
+<!-- Search & Filter Controls -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-2.5">search</span>
+<input class="w-full pl-9 pr-3 py-2 bg-[#0c1322] border border-[#232f45] rounded-lg font-body-sm text-body-sm text-white placeholder:text-outline outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Tìm kiếm sự kiện, địa điểm..." type="text"/>
+</div>
+<button class="px-3 py-2 bg-[#1a2438] hover:bg-[#232f45] border border-[#232f45] rounded-lg text-white font-label-md text-label-md flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+<span>Bộ lọc</span>
+</button>
+</div>
+</div>
+<!-- Table Element -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-[#0c1322] text-outline font-label-sm text-label-sm uppercase tracking-wider border-b border-[#232f45]">
+<th class="py-3.5 px-space-md">Tên Sự Kiện</th>
+<th class="py-3.5 px-space-md">Ngày Diễn Ra</th>
+<th class="py-3.5 px-space-md">Địa Điểm</th>
+<th class="py-3.5 px-space-md">Trạng Thái</th>
+<th class="py-3.5 px-space-md">Số Vé Đã Bán</th>
+<th class="py-3.5 px-space-md">Doanh Thu</th>
+<th class="py-3.5 px-space-md text-right">Thao Tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#232f45] font-body-md text-body-md text-on-surface">
+<!-- Row 1: Concert Anh Trai -->
+<tr class="hover:bg-[#1a2438]/80 transition-colors">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover bg-surface-container shrink-0 shadow-sm border border-[#232f45]" data-alt="Concert stage lights with pyrotechnics and massive audience crowd cheering Vietnamese live music festival" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxk8kDypfOe_OBaCdTe5n-BK3pWBg3UAw6D-QXNJ-jVK3axbztlwSMYw3RnePtMnMzaod-x-bfiKm4a8qdoBPEfHhPpgNO9_GGA6_ALu7BJP64Rhu11o0-ia0oSr5U7lyjOYC6mpgdqb__puviXl7fNjVoETJaOHb_n8GWH_aLXCYQOJ1qnK35tDLOEVQGUgJgT3fz9BdUVARnyS1YqvVZhcrikcSt1w7x3b_qNgSRKV0GWJdxPjjG"/>
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg font-bold text-white truncate">Live Concert Anh Trai Vượt Ngàn Chông Gai 2025</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">confirmation_number</span>
+<span>Mã sự kiện: <span class="font-mono text-outline">#ATVNCG-MD25</span></span>
+</p>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-label-md text-label-md text-white whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>15/04/2025</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">19:30 - 23:30</span>
+</td>
+<td class="py-4 px-space-md font-body-md text-body-md text-on-surface whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span>SVĐ Mỹ Đình, Hà Nội</span>
+</div>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] animate-pulse"></span>
+                    Đang Bán
+                  </span>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap">
+<div class="space-y-1">
+<p class="font-label-md text-label-md font-bold text-white">5.200 <span class="font-normal text-outline">/ 6.000 vé</span></p>
+<div class="w-28 bg-[#070e1d] border border-[#232f45] h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 86.6%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap font-label-lg text-label-lg font-bold text-secondary">
+                  3.420.000.000đ
+                </td>
+<td class="py-4 px-space-md whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-primary transition-colors" title="Soát vé &amp; Check-in">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</button>
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-on-surface-variant hover:text-white transition-colors" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-on-surface-variant hover:text-white transition-colors" title="Báo cáo chi tiết">
+<span class="material-symbols-outlined text-[20px]">monitoring</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Đêm Nhạc Indie Sài Gòn Lofi -->
+<tr class="hover:bg-[#1a2438]/80 transition-colors">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover bg-surface-container shrink-0 shadow-sm border border-[#232f45]" data-alt="Cozy intimate indie concert acoustic guitar performance neon ambient stage Saigon theater" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDc2ZkcdLtjzkxvrriMPP85R4BNzl_yFVoi4AOHoxJJGPpOttTxEO-RgHEobfgWYWHwoKX9w3OoqmDTs8pC6cXU-6pPykNZzLSqlNujVFWg4G0U72idJTLD2WYxdyxCoqzpQITms2KdC6pzIzpBmm1YCmyCZ-CVXouS1oHHTaCP5LA-I5DvOJ6WIyUaC99iLZC3PTzXtDIlMMlkDj82PrTk5hnbqpalp9AtACyXN5sebBabSINXLRId"/>
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg font-bold text-white truncate">Đêm Nhạc Indie Sài Gòn Lofi: Những Kẻ Mộng Mơ</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">confirmation_number</span>
+<span>Mã sự kiện: <span class="font-mono text-outline">#INDIE-SGN25</span></span>
+</p>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-label-md text-label-md text-white whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>28/04/2025</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">20:00 - 22:30</span>
+</td>
+<td class="py-4 px-space-md font-body-md text-body-md text-on-surface whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span>Nhà Hát Cung Đình, TP.HCM</span>
+</div>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] animate-pulse"></span>
+                    Đang Bán
+                  </span>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap">
+<div class="space-y-1">
+<p class="font-label-md text-label-md font-bold text-white">1.800 <span class="font-normal text-outline">/ 2.000 vé</span></p>
+<div class="w-28 bg-[#070e1d] border border-[#232f45] h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 90%;"></div>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap font-label-lg text-label-lg font-bold text-secondary">
+                  720.000.000đ
+                </td>
+<td class="py-4 px-space-md whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-primary transition-colors" title="Soát vé &amp; Check-in">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</button>
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-on-surface-variant hover:text-white transition-colors" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-on-surface-variant hover:text-white transition-colors" title="Báo cáo chi tiết">
+<span class="material-symbols-outlined text-[20px]">monitoring</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Workshop AI -->
+<tr class="hover:bg-[#1a2438]/80 transition-colors">
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-lg object-cover bg-surface-container shrink-0 shadow-sm opacity-80 border border-[#232f45]" data-alt="Futuristic modern conference room presentation AI technology and UI UX design screens presentation in modern glass skyscraper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7R04B8J60w4-YLfLHQxHua2sJhDhsqZwdzUPN3LUeD46b3IwmyYOKFpDOGMc_AY7za5a90p8ym1Mm5AGNAUxPsWaYMatKvswFsUNnQ03qU6TwmoWR-8rmRVU9FiHNgV5qDeaY8lqqxu-kNnqFLqiKeX4X-QUowOC0rdhdw0Y0BYFVI_tjo6trYODaw82hQqfh0Rlv_imnMpmru9L7jjk0RkCxgrmE_FNlk0dV4AbzigZRUzQbHsUu"/>
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg font-bold text-white truncate">Workshop AI &amp; Thiết Kế Giao Diện Trải Nghiệm 2025</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">confirmation_number</span>
+<span>Mã sự kiện: <span class="font-mono text-outline">#AI-DES-2025</span></span>
+</p>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md font-label-md text-label-md text-white whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>05/05/2025</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">08:30 - 17:00</span>
+</td>
+<td class="py-4 px-space-md font-body-md text-body-md text-on-surface whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span>Tòa nhà Landmark 81, TP.HCM</span>
+</div>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1a2438] border border-[#232f45] text-outline font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Bản Nháp
+                  </span>
+</td>
+<td class="py-4 px-space-md whitespace-nowrap text-outline font-label-md text-label-md">
+                  Chưa công bố vé
+                </td>
+<td class="py-4 px-space-md whitespace-nowrap font-label-lg text-label-lg font-bold text-outline">
+                  0đ
+                </td>
+<td class="py-4 px-space-md whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1">
+<button class="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary rounded-lg font-label-md text-label-md font-semibold transition-colors">
+                      Tiếp tục tạo
+                    </button>
+<button class="p-2 hover:bg-[#232f45] rounded-lg text-on-surface-variant hover:text-white transition-colors" title="Tùy chọn">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Footer -->
+<div class="p-space-md bg-[#0c1322] border-t border-[#232f45] flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-md text-label-md text-outline">
+<span>Hiển thị 3 trên tổng số 3 sự kiện của SpaceSpeakers Live Group</span>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-lg hover:bg-[#1a2438] text-outline disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-3 py-1 rounded-md bg-primary-container text-white font-bold">1</span>
+<button class="p-1.5 rounded-lg hover:bg-[#1a2438] text-outline disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BOTTOM OPERATIONAL HIGHLIGHT CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pb-space-lg">
+<div class="bg-[#141b2b] border border-[#232f45] rounded-xl p-space-md shadow-lg flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">download_for_offline</span>
+</div>
+<div class="space-y-1">
+<h4 class="font-headline-sm text-headline-sm text-white font-bold">Ứng Dụng Soát Vé VéViệt Scanner</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tải app chuyên dụng cho nhân sự tại cổng kiểm soát. Hỗ trợ quét offline khi mất mạng SVĐ.</p>
+<div class="pt-2 flex items-center gap-3">
+<a class="font-label-md text-label-md font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                Tải iOS (App Store) <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-outline-variant">•</span>
+<a class="font-label-md text-label-md font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                Tải Android (APK) <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+<div class="bg-[#141b2b] border border-[#232f45] rounded-xl p-space-md shadow-lg flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/25 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">campaign</span>
+</div>
+<div class="space-y-1">
+<h4 class="font-headline-sm text-headline-sm text-white font-bold">Chiến Dịch Quảng Bá VéViệt Boost</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tiếp cận 3.200.000 khán giả yêu âm nhạc trên hệ sinh thái VéViệt và mạng lưới Zalo Pay, MoMo.</p>
+<div class="pt-2">
+<button class="px-3.5 py-1.5 rounded-lg bg-[#1a2438] hover:bg-[#232f45] border border-[#232f45] text-white font-label-md text-label-md font-semibold transition-colors">
+                Kích hoạt chiến dịch marketing
+              </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div></main>
+</body></html>

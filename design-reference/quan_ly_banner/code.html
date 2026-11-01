@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-secondary-fixed-variant": "#8b1a00",
+        "primary": "#adc6ff",
+        "inverse-on-surface": "#293040",
+        "surface-bright": "#323949",
+        "on-secondary": "#630f00",
+        "on-background": "#dce2f7",
+        "primary-fixed-dim": "#adc6ff",
+        "on-primary": "#002e6a",
+        "on-primary-container": "#d8e2ff",
+        "on-tertiary": "#003824",
+        "outline": "#8c909f",
+        "on-secondary-container": "#ffbeaf",
+        "outline-variant": "#222f43",
+        "surface-tint": "#adc6ff",
+        "tertiary-fixed": "#6ffbbe",
+        "surface-container-high": "#232a3a",
+        "surface-container-highest": "#2e3545",
+        "on-tertiary-fixed-variant": "#005236",
+        "surface-dim": "#0c1322",
+        "on-error-container": "#ffdad6",
+        "surface": "#0c1322",
+        "on-primary-fixed-variant": "#004395",
+        "error": "#ffb4ab",
+        "secondary-fixed": "#ffdad2",
+        "on-surface": "#dce2f7",
+        "tertiary-container": "#005236",
+        "surface-container-low": "#141b2b",
+        "on-tertiary-container": "#6ffbbe",
+        "inverse-surface": "#dce2f7",
+        "tertiary": "#4edea3",
+        "primary-fixed": "#d8e2ff",
+        "primary-container": "#1e3a6e",
+        "tertiary-fixed-dim": "#4edea3",
+        "on-tertiary-fixed": "#002113",
+        "on-error": "#690005",
+        "surface-container": "#191f2f",
+        "background": "#070e1d",
+        "on-secondary-fixed": "#3d0600",
+        "surface-variant": "#1a2438",
+        "secondary-container": "#52140a",
+        "on-primary-fixed": "#001a42",
+        "secondary": "#ffb4a3",
+        "inverse-primary": "#005ac2",
+        "error-container": "#93000a",
+        "surface-container-lowest": "#070e1d",
+        "secondary-fixed-dim": "#ffb4a3",
+        "on-surface-variant": "#94a3b8"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "gutter": "1.5rem",
+        "space-sm": "0.5rem",
+        "space-lg": "1.5rem",
+        "space-md": "1rem",
+        "margin": "2rem",
+        "gutter-sm": "1rem",
+        "margin-sm": "1rem",
+        "space-xs": "0.25rem",
+        "space-xl": "2.5rem"
+      },
+      "fontFamily": {
+        "body-md": ["Plus Jakarta Sans"],
+        "label-lg": ["Space Grotesk"],
+        "body-lg": ["Plus Jakarta Sans"],
+        "headline-xl": ["Space Grotesk"],
+        "headline-md": ["Space Grotesk"],
+        "headline-lg": ["Space Grotesk"],
+        "headline-sm": ["Space Grotesk"],
+        "label-md": ["Space Grotesk"],
+        "body-sm": ["Plus Jakarta Sans"],
+        "label-sm": ["Space Grotesk"]
+      },
+      "fontSize": {
+        "body-sm": ["0.875rem", {"lineHeight": "1.25rem", "fontWeight": "400"}],
+        "body-md": ["0.875rem", {"lineHeight": "1.375rem", "fontWeight": "400"}],
+        "body-lg": ["1.125rem", {"lineHeight": "1.75rem", "fontWeight": "400"}],
+        "label-sm": ["0.6875rem", {"lineHeight": "0.875rem", "letterSpacing": "0.08em", "fontWeight": "700"}],
+        "label-md": ["0.75rem", {"lineHeight": "1rem", "letterSpacing": "0.05em", "fontWeight": "600"}],
+        "label-lg": ["0.875rem", {"lineHeight": "1.25rem", "letterSpacing": "0.03em", "fontWeight": "600"}],
+        "headline-sm": ["1.25rem", {"lineHeight": "1.75rem", "fontWeight": "600"}],
+        "headline-md": ["1.5rem", {"lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "headline-lg": ["2rem", {"lineHeight": "2.5rem", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+      }
+    }
+  }
+};
+</script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased">
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-low/95 backdrop-blur-md border-b border-[#222F43]">
+<div class="h-16 px-margin-sm lg:px-margin flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-xs shrink-0" data-path="kham-pha" href="#">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight font-bold">VéViệt</span>
+</a>
+<span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-label-sm uppercase tracking-wider">Bàn Làm Việc</span>
+</div>
+<div class="flex items-center gap-space-md">
+<a class="hidden sm:flex items-center gap-1 font-label-md text-on-surface-variant hover:text-primary transition-colors" data-path="kham-pha" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Về trang chủ VéViệt</span>
+</a>
+<button aria-label="Thông báo hệ thống" class="relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-xs border-l border-[#222F43]">
+<img alt="Admin / Organizer Avatar" class="w-8 h-8 rounded-full object-cover border border-[#222F43]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04tj1n9lqUC29ugF9pswzKjfRB3kVUTf1qK_MwyyLZpLXCi_xgLIkcWDpEacWo7FUfLIAxtNsgzNcQO0goUssVhkdfm2igIaSmmDEIFbbkZqdnruimGeL5WuO3DRWks2wgSb32yoJVZZgOYcZmo2cII4AXc6P-NlAxn1zzXxczhYGxHtPz-NAn6DGj_I1kc2ThjpdFw88aNn3UEDE6WpOk-6VvVGFT-iqP92Al3XI2xbJMLJezE6F"/>
+<div class="hidden md:block text-left">
+<p class="font-label-md text-on-surface leading-tight font-semibold">Quản Trị Viên</p>
+<p class="font-label-sm text-on-surface-variant leading-tight">admin@veviet.vn</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<aside class="fixed top-16 left-0 bottom-0 w-64 bg-surface-container-low border-r border-[#222F43] p-space-md overflow-y-auto z-40 hidden lg:block">
+<div class="space-y-space-lg">
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Ban Tổ Chức</p>
+<nav class="space-y-1">
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tong-quan-ban-to-chuc" href="#">Tổng quan số liệu</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="quan-ly-su-kien" href="#">Quản lý sự kiện</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tao-su-kien-moi" href="#">Tạo sự kiện mới</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="soat-ve-checkin" href="#">Soát vé &amp; Check-in</a>
+</nav>
+</div>
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Quản Trị Hệ Thống</p>
+<nav class="space-y-1">
+<a aria-current="page" class="flex items-center px-space-sm py-2 rounded-xl transition-colors bg-primary/10 border border-primary/20 text-primary font-semibold" data-path="quan-tri-he-thong" href="#">Duyệt sự kiện &amp; Đối tác</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="quan-ly-nguoi-dung" href="#">Quản lý người dùng</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="bao-cao-tai-chinh" href="#">Báo cáo tài chính</a>
+</nav>
+</div>
+</div>
+</aside>
+<main class="w-full pt-16 lg:pl-64 bg-background min-h-screen">
+<div class="flex flex-col w-full">
+<div class="p-margin-sm lg:p-margin space-y-space-lg">
+<!-- Top Action & Performance Metric Hub -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs mb-1">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-label-sm uppercase font-bold tracking-wider">Hệ Thống Phân Phối Banner</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-on-surface-variant font-medium">Phiên bản CMS v3.4 (Obsidian Pulse)</span>
+</div>
+<h1 class="font-headline-lg text-on-surface tracking-tight font-extrabold">Quản Lý Banner Quảng Cáo &amp; Khuyến Mãi</h1>
+<p class="font-body-md text-on-surface-variant mt-0.5">Tối ưu hóa vị trí tiếp thị thị giác, điều phối luồng người dùng và tăng tỷ lệ chuyển đổi bán vé toàn hệ thống.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-low border border-[#222F43] text-on-surface hover:bg-surface-container-high transition-colors font-label-lg font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">analytics</span>
+<span>Báo cáo CTR chi tiết</span>
+</button>
+<button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg font-bold shadow-lg shadow-primary/20 hover:bg-primary-fixed-dim hover:text-[#001a42] transition-all duration-200" id="btn-open-drawer" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>+ Thêm Banner Mới</span>
+</button>
+</div>
+</div>
+<!-- Quick Stat KPI Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low border border-[#222F43] shadow-md flex items-center justify-between">
+<div>
+<p class="font-label-md text-on-surface-variant">Tổng Lượt Hiển Thị (30N)</p>
+<p class="font-headline-md text-on-surface font-extrabold mt-1">1.842.500</p>
+<span class="inline-flex items-center gap-1 font-label-sm text-primary font-bold mt-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +14.6% so kỳ trước
+</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">visibility</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-[#222F43] shadow-md flex items-center justify-between">
+<div>
+<p class="font-label-md text-on-surface-variant">Tổng Lượt Click Điều Hướng</p>
+<p class="font-headline-md text-on-surface font-extrabold mt-1">214.930</p>
+<span class="inline-flex items-center gap-1 font-label-sm text-tertiary font-bold mt-1">
+<span class="material-symbols-outlined text-[14px]">ads_click</span> CTR trung bình 11.6%
+</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-[#52140a]/40 border border-[#8b1a00]/30 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">touch_app</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-[#222F43] shadow-md flex items-center justify-between">
+<div>
+<p class="font-label-md text-on-surface-variant">Vị Trí Đang Kích Hoạt</p>
+<p class="font-headline-md text-on-surface font-extrabold mt-1">9 / 12 Vị Trí</p>
+<span class="inline-flex items-center gap-1 font-label-sm text-on-surface-variant font-medium mt-1">
+75% lưu lượng được khai thác
+</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-container/40 border border-tertiary/20 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">view_carousel</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-[#222F43] shadow-md flex items-center justify-between">
+<div>
+<p class="font-label-md text-on-surface-variant">Chiến Dịch Lên Lịch Sắp Tới</p>
+<p class="font-headline-md text-on-surface font-extrabold mt-1">03 Chiến Dịch</p>
+<span class="inline-flex items-center gap-1 font-label-sm text-secondary font-bold mt-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> Sắp chạy lúc 20:00
+</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-error-container/40 border border-error/30 text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[26px]">pending_actions</span>
+</div>
+</div>
+</div>
+<!-- Filter Bar & Search Tools -->
+<div class="p-space-md rounded-xl bg-surface-container-low border border-[#222F43] shadow-md flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<!-- Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0" id="filter-container">
+<button class="filter-chip active shrink-0 px-4 py-1.5 rounded-full font-label-md bg-primary text-on-primary font-bold shadow-sm transition-all" data-filter="all">
+Tất cả vị trí (8)
+</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md bg-surface-variant/70 border border-[#222F43] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium transition-all" data-filter="hero">
+Hero Banner Trang Chủ (1920x600)
+</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md bg-surface-variant/70 border border-[#222F43] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium transition-all" data-filter="category">
+Banner Nổi Bật Danh Mục
+</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md bg-surface-variant/70 border border-[#222F43] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium transition-all" data-filter="popup">
+Popup Khuyến Mãi
+</button>
+<button class="filter-chip shrink-0 px-4 py-1.5 rounded-full font-label-md bg-surface-variant/70 border border-[#222F43] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium transition-all" data-filter="sidebar">
+Banner Sidebar
+</button>
+</div>
+<!-- Quick Search & Sorting -->
+<div class="flex items-center gap-space-sm shrink-0">
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[20px] text-on-surface-variant">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-lowest border border-[#222F43] text-on-surface placeholder:text-outline text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="Tìm kiếm chiến dịch..." type="text"/>
+</div>
+<button class="p-2.5 rounded-lg bg-surface-variant/70 border border-[#222F43] hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Lọc sắp xếp" type="button">
+<span class="material-symbols-outlined text-[20px]">sort</span>
+</button>
+</div>
+</div>
+<!-- Banner Slots Management Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-space-lg">
+<!-- Card 1: Hero Slider #1 (Concert Anh Trai Vượt Ngàn Chông Gai) -->
+<div class="banner-card group rounded-2xl bg-surface-container-low border border-[#222F43] shadow-lg overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-primary/50" data-category="hero">
+<div>
+<!-- Banner Media Preview Container -->
+<div class="relative aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-[#222F43]">
+<img alt="Anh Trai Vượt Ngàn Chông Gai Banner" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Concert stage photography of Anh Trai Vuot Ngan Chong Gai 2025 mega music show in Ho Chi Minh City, spectacular laser lighting in royal tech blue and fiery coral orange colors, cheering audience silhouette, modern cinematic promotional concert poster style with crisp graphic overlays and professional stage depth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjXbRjzI2Gm-Ul9hoiCCP0TzS6QomnNHyhYCGFYONyl9W7AoNeVOIRhgjD0H_3Q2hcM7bpOMJKpVU0uxezTdJqedAZCTrcs0-sFHfbrLDLGTEiWaM9vc4pcBjiEJ_EEPynm-__KuVCeJvg0r3z8d_8DoO5YdU2sTKfiVRIyY3LRZA21Fbh3ibvo4noBrASWASY4PIfJfQ3REDcrZKRMqze2P7HhiPUMK1LQqmmpORwNM_78p_fWazh"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#070e1d] via-[#070e1d]/40 to-transparent"></div>
+<!-- Badges Layer -->
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-[#070e1d]/80 border border-primary/30 backdrop-blur-md text-primary font-label-sm font-extrabold uppercase shadow-sm">
+Hero Slider #1
+</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container/90 border border-secondary/30 text-secondary font-label-sm font-bold shadow-sm">
+Ưu Tiên Cao Nhất
+</span>
+</div>
+<!-- Position Specs Pill -->
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#070e1d]/80 border border-white/10 backdrop-blur-md text-on-surface font-label-sm">
+1920 × 600 px
+</div>
+<!-- Banner Headline overlay -->
+<div class="absolute bottom-3 left-3 right-3 text-white">
+<p class="font-label-sm uppercase tracking-wider text-secondary font-bold">Chiến dịch trọng điểm quý 2</p>
+<h3 class="font-headline-sm font-extrabold text-on-surface line-clamp-1 drop-shadow-sm">Live Mega Tour - Anh Trai Vượt Ngàn Chông Gai 2025</h3>
+</div>
+</div>
+<!-- Metadata & Metric Body -->
+<div class="p-space-md space-y-space-md">
+<!-- URL Path & Schedule -->
+<div class="space-y-1.5 bg-surface-container-lowest/80 border border-[#222F43] p-space-sm rounded-xl">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">link</span>
+<span class="font-label-md text-on-surface font-semibold">URL Đích:</span>
+<code class="px-2 py-0.5 rounded bg-surface-variant/80 text-primary font-mono text-label-sm truncate max-w-[260px]">/su-kien/anh-trai-vuot-ngan-chong-gai</code>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">date_range</span>
+<span class="font-label-md text-on-surface font-semibold">Lịch chạy:</span>
+<span>01/04/2025 - 16/04/2025 (Còn 11 ngày)</span>
+</div>
+</div>
+<!-- Performance KPIs (Impressions, Clicks, CTR) -->
+<div class="grid grid-cols-3 gap-2 py-1">
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt xem</p>
+<p class="font-headline-sm font-bold text-on-surface mt-0.5">145.200</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt click</p>
+<p class="font-headline-sm font-bold text-primary mt-0.5">18.640</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Tỷ lệ CTR</p>
+<p class="font-headline-sm font-extrabold text-tertiary mt-0.5">12.8%</p>
+</div>
+</div>
+<!-- Active Toggle & Status Indicator -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+</span>
+<span class="font-label-lg font-bold text-on-surface">Đang Hoạt Động</span>
+<span class="font-body-sm text-on-surface-variant">(Tự động xoay sau 5s)</span>
+</div>
+<!-- Switch component -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#002e6a] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-[#002e6a] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Action Control Buttons footer -->
+<div class="p-space-md pt-0 flex items-center justify-between gap-2 border-t border-[#222F43]/60 mt-3 pt-3">
+<div class="flex items-center gap-2">
+<button class="btn-edit-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Chỉnh Sửa</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>Xem Trước</span>
+</button>
+</div>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 hover:text-error transition-colors" title="Xóa banner" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Hero Slider #2 (Hà Anh Tuấn - Sketch A Rose Tour 2025) -->
+<div class="banner-card group rounded-2xl bg-surface-container-low border border-[#222F43] shadow-lg overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-primary/50" data-category="hero">
+<div>
+<!-- Banner Media Preview Container -->
+<div class="relative aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-[#222F43]">
+<img alt="Hà Anh Tuấn Sketch A Rose Banner" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Artistic concert promotional banner for Ha Anh Tuan Sketch A Rose Live Tour in Dalat Vietnam, emotional acoustic music vibe, soft ambient rose pink and deep evening indigo blue twilight hues, elegant typography layout with silhouette of the singer and acoustic stage setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBuvdPvorAlZ1OjdMT_WjxWM-vWTBWlPP0fM281GjXXhrTzXYj3olKv-bDZH7cX0RLizdZoddYBGaqXfQECp9sgS97og24nYNfX6bH-TZLUvV5kYHwSmpOD-1K0PXr4wIMQjPiThJprR4DQLpmSnTzTlGilLR0clgixKTs7aMWqcZC9IE3LFGNUugz2TYQPZ5WJaQTOnVTT_Wjr1znbi84vNwBK1xAHSpPCV20pAsrVikmYw5uM53P"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#070e1d] via-[#070e1d]/40 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-[#070e1d]/80 border border-primary/30 backdrop-blur-md text-primary font-label-sm font-extrabold uppercase shadow-sm">
+Hero Slider #2
+</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-variant/90 border border-white/10 text-on-surface-variant font-label-sm font-bold shadow-sm">
+Thứ Tự: #2
+</span>
+</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#070e1d]/80 border border-white/10 backdrop-blur-md text-on-surface font-label-sm">
+1920 × 600 px
+</div>
+<div class="absolute bottom-3 left-3 right-3 text-white">
+<p class="font-label-sm uppercase tracking-wider text-secondary font-bold">Cháy vé trong 12 phút mở bán</p>
+<h3 class="font-headline-sm font-extrabold text-on-surface line-clamp-1 drop-shadow-sm">Hà Anh Tuấn - Sketch A Rose Tour 2025</h3>
+</div>
+</div>
+<!-- Metadata & Metric Body -->
+<div class="p-space-md space-y-space-md">
+<div class="space-y-1.5 bg-surface-container-lowest/80 border border-[#222F43] p-space-sm rounded-xl">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">link</span>
+<span class="font-label-md text-on-surface font-semibold">URL Đích:</span>
+<code class="px-2 py-0.5 rounded bg-surface-variant/80 text-primary font-mono text-label-sm truncate max-w-[260px]">/su-kien/ha-anh-tuan-sketch-a-rose</code>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">date_range</span>
+<span class="font-label-md text-on-surface font-semibold">Lịch chạy:</span>
+<span>20/03/2025 - 28/04/2025 (Còn 23 ngày)</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 py-1">
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt xem</p>
+<p class="font-headline-sm font-bold text-on-surface mt-0.5">98.400</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt click</p>
+<p class="font-headline-sm font-bold text-primary mt-0.5">10.036</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Tỷ lệ CTR</p>
+<p class="font-headline-sm font-extrabold text-tertiary mt-0.5">10.2%</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-label-lg font-bold text-on-surface">Đang Hoạt Động</span>
+<span class="font-body-sm text-on-surface-variant">(Xoay vòng bình thường)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#002e6a] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-[#002e6a] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="p-space-md pt-0 flex items-center justify-between gap-2 border-t border-[#222F43]/60 mt-3 pt-3">
+<div class="flex items-center gap-2">
+<button class="btn-edit-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Chỉnh Sửa</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>Xem Trước</span>
+</button>
+</div>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 hover:text-error transition-colors" title="Xóa banner" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Banner Danh Mục Thể Thao (Giải Bóng Đá V-League 2025) -->
+<div class="banner-card group rounded-2xl bg-surface-container-low border border-[#222F43] shadow-lg overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-primary/50" data-category="category">
+<div>
+<!-- Banner Media Preview Container -->
+<div class="relative aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-[#222F43]">
+<img alt="V-League 2025 Banner" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Dynamic sports promotional banner for Vietnam national football championship V-League 2025, action shot of professional football player striking a match ball under modern stadium floodlights, green turf, vibrant energetic graphics in primary blue and gold accents, crisp ticket booking call-to-action typography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp-KSj7Usb6EK_0vsRv3X0MLoM0Hyh8d6ZvPA3HlrnRKoLcxiB5CL0ZRRiB1xnXakCbfYERN_PCBhI_N4u0CU-mSVzCKiNCHqFHrPbk8H7XBx9cp1axpoahuJnnycYb-Jz4JiIPAWJFPhKvi4LDXjMSZzm0fYWAfLopbHsWutJPqSTVD4S9HLnuQdaRKF40xeBJSE2jA_wR_67ZzaNVrv6flUwJ4RwfC-gJvO6QB2zJp0hcQp9oyKi"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#070e1d] via-[#070e1d]/40 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-[#070e1d]/80 border border-tertiary/30 backdrop-blur-md text-tertiary font-label-sm font-extrabold uppercase shadow-sm">
+Danh Mục Thể Thao
+</span>
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container/90 border border-tertiary/20 text-on-tertiary-container font-label-sm font-bold shadow-sm">
+Slot Header
+</span>
+</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#070e1d]/80 border border-white/10 backdrop-blur-md text-on-surface font-label-sm">
+1200 × 400 px
+</div>
+<div class="absolute bottom-3 left-3 right-3 text-white">
+<p class="font-label-sm uppercase tracking-wider text-primary font-bold">Vòng đấu tranh cúp vô địch</p>
+<h3 class="font-headline-sm font-extrabold text-on-surface line-clamp-1 drop-shadow-sm">Giải Bóng Đá Chuyên Nghiệp V-League 2025</h3>
+</div>
+</div>
+<!-- Metadata & Metric Body -->
+<div class="p-space-md space-y-space-md">
+<div class="space-y-1.5 bg-surface-container-lowest/80 border border-[#222F43] p-space-sm rounded-xl">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">link</span>
+<span class="font-label-md text-on-surface font-semibold">URL Đích:</span>
+<code class="px-2 py-0.5 rounded bg-surface-variant/80 text-primary font-mono text-label-sm truncate max-w-[260px]">/the-thao/v-league-mua-giai-2025</code>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">date_range</span>
+<span class="font-label-md text-on-surface font-semibold">Lịch chạy:</span>
+<span>15/02/2025 - 30/06/2025 (Dài hạn)</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 py-1">
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt xem</p>
+<p class="font-headline-sm font-bold text-on-surface mt-0.5">62.800</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt click</p>
+<p class="font-headline-sm font-bold text-primary mt-0.5">5.210</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Tỷ lệ CTR</p>
+<p class="font-headline-sm font-extrabold text-tertiary mt-0.5">8.3%</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-label-lg font-bold text-on-surface">Đang Hoạt Động</span>
+<span class="font-body-sm text-on-surface-variant">(Cố định trang chủ danh mục)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#002e6a] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-[#002e6a] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="p-space-md pt-0 flex items-center justify-between gap-2 border-t border-[#222F43]/60 mt-3 pt-3">
+<div class="flex items-center gap-2">
+<button class="btn-edit-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Chỉnh Sửa</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>Xem Trước</span>
+</button>
+</div>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 hover:text-error transition-colors" title="Xóa banner" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Popup Flash Sale Giờ Vàng (Hẹn giờ chạy 20:00 tối nay) -->
+<div class="banner-card group rounded-2xl bg-surface-container-low border border-[#222F43] shadow-lg overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-primary/50" data-category="popup">
+<div>
+<!-- Banner Media Preview Container -->
+<div class="relative aspect-video w-full bg-surface-container-lowest overflow-hidden border-b border-[#222F43]">
+<img alt="Popup Flash Sale Banner" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Vibrant 3D promotional popup artwork for Flash Sale Golden Hour, glowing neon typography Giảm 15% vé sớm, floating digital ticket vouchers with sparkles and confetti in bright energetic orange and neon blue, high urgency modern marketing banner design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_1kMC647h6RBYPf3GuktkxIj5tbkfNE9Ie3zuXIpI__tjh80ajUqJw8QkVntxrBb71ogiZxvAdNwC23elDOZ9FUSewgPwtwWJ5FalbB_mRoXc5H35BSRyzRWYI15E39b_ljKTvsrgTQypTgl5R9lATm2w2SDZg6iQ4Ck61y8E7G7CB2rUd02ZOiGz7526UDNY9CBAMglP3FJOM_IVh_4VnTEg1eBw-g4gsZd7mvIJw5rXvGx_RbwR"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#070e1d] via-[#070e1d]/40 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-[#52140a]/90 border border-secondary/30 text-secondary font-label-sm font-extrabold uppercase shadow-sm">
+Popup Modal Khuyến Mãi
+</span>
+<span class="px-2.5 py-1 rounded-full bg-[#070e1d]/80 border border-secondary/30 backdrop-blur-md text-secondary font-label-sm font-bold shadow-sm">
+Flash Sale
+</span>
+</div>
+<div class="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#070e1d]/80 border border-white/10 backdrop-blur-md text-on-surface font-label-sm">
+800 × 800 px (Vuông)
+</div>
+<div class="absolute bottom-3 left-3 right-3 text-white">
+<p class="font-label-sm uppercase tracking-wider text-secondary font-bold">Giờ vàng săn deal số lượng giới hạn</p>
+<h3 class="font-headline-sm font-extrabold text-on-surface line-clamp-1 drop-shadow-sm">Popup Flash Sale - Giảm 15% Vé Sớm Toàn Sàn</h3>
+</div>
+</div>
+<!-- Metadata & Metric Body -->
+<div class="p-space-md space-y-space-md">
+<div class="space-y-1.5 bg-surface-container-lowest/80 border border-[#222F43] p-space-sm rounded-xl">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">link</span>
+<span class="font-label-md text-on-surface font-semibold">URL Đích:</span>
+<code class="px-2 py-0.5 rounded bg-surface-variant/80 text-primary font-mono text-label-sm truncate max-w-[260px]">/khuyen-mai/flash-sale-gio-vang</code>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">alarm</span>
+<span class="font-label-md text-on-surface font-semibold">Lịch hẹn giờ:</span>
+<span class="text-secondary font-semibold">Bắt đầu 20:00 tối nay (05/04/2025)</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 py-1">
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt xem</p>
+<p class="font-headline-sm font-bold text-on-surface-variant mt-0.5">--</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Lượt click</p>
+<p class="font-headline-sm font-bold text-on-surface-variant mt-0.5">--</p>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-variant/60 border border-[#222F43]/60 text-center">
+<p class="font-label-sm text-on-surface-variant">Tỷ lệ CTR</p>
+<p class="font-headline-sm font-extrabold text-tertiary mt-0.5">Dự kiến 18%</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-label-lg font-bold text-secondary">Đã Lên Lịch Hẹn Giờ</span>
+<span class="font-body-sm text-on-surface-variant">(Còn 2h 45m)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#3d0600] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-[#3d0600] after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</div>
+<div class="p-space-md pt-0 flex items-center justify-between gap-2 border-t border-[#222F43]/60 mt-3 pt-3">
+<div class="flex items-center gap-2">
+<button class="btn-edit-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Chỉnh Sửa</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-variant hover:bg-surface-container-high text-on-surface font-label-md font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+<span>Xem Trước</span>
+</button>
+</div>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 hover:text-error transition-colors" title="Xóa banner" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Placement Slot Status Overview Table -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low border border-[#222F43] shadow-md space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h2 class="font-headline-sm text-on-surface font-bold">Danh Sách Phân Phối Vị Trí Slot Toàn Sàn</h2>
+<p class="font-body-sm text-on-surface-variant">Kiểm tra tỷ lệ lấp đầy hiển thị và độ ưu tiên phân luồng.</p>
+</div>
+<span class="font-label-sm text-primary font-bold px-3 py-1 rounded-full bg-primary/10 border border-primary/20 self-start sm:self-auto">
+Hoạt Động Ổn Định
+</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-variant/80 border-b border-[#222F43] text-on-surface-variant font-label-md">
+<th class="py-3 px-4 rounded-l-lg font-bold">Tên Vị Trí Slot</th>
+<th class="py-3 px-4 font-bold">Kích Thước Đề Xuất</th>
+<th class="py-3 px-4 font-bold">Số Banner Đang Gán</th>
+<th class="py-3 px-4 font-bold">Cơ Chế Hiển Thị</th>
+<th class="py-3 px-4 font-bold">Trạng Thái Slot</th>
+<th class="py-3 px-4 rounded-r-lg text-right font-bold">Thao Tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#222F43]/80 font-body-md text-on-surface">
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">view_carousel</span>
+<span>Hero Slider Trang Chủ (Carousel)</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-mono text-body-sm">1920 × 600 px</td>
+<td class="py-3.5 px-4"><span class="font-bold text-primary">2</span> / 5 banner</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Tự động lướt vòng (5 giây)</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Đang phục vụ
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="text-primary hover:text-primary-fixed font-label-md font-semibold" type="button">Cấu hình slot</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">category</span>
+<span>Header Danh Mục (Âm Nhạc, Kịch, Thể Thao)</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-mono text-body-sm">1200 × 400 px</td>
+<td class="py-3.5 px-4"><span class="font-bold text-on-surface">3</span> / 6 banner</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Gán cố định theo Tag</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary font-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Đang phục vụ
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="text-primary hover:text-primary-fixed font-label-md font-semibold" type="button">Cấu hình slot</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3.5 px-4 font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">featured_video</span>
+<span>Popup Flash Sale Vào Trang (Entrance Modal)</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-mono text-body-sm">800 × 800 px</td>
+<td class="py-3.5 px-4"><span class="font-bold text-secondary">1</span> / 1 banner</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Kích hoạt 1 lần / Phiên truy cập</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#52140a]/60 border border-secondary/30 text-secondary font-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Đã lên lịch hẹn
+</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="text-primary hover:text-primary-fixed font-label-md font-semibold" type="button">Cấu hình slot</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Slide-Over Panel / Drawer Backdrop & Form Modal -->
+<div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" id="drawer-backdrop"></div>
+<div class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-2xl bg-surface-container-low border-l border-[#222F43] shadow-2xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between overflow-hidden" id="banner-drawer">
+<!-- Drawer Header -->
+<div class="px-space-lg py-space-md bg-surface-container-low border-b border-[#222F43] flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[28px]">add_photo_alternate</span>
+<div>
+<h2 class="font-headline-sm font-extrabold text-on-surface" id="drawer-title">Thêm / Chỉnh Sửa Banner Mới</h2>
+<p class="font-body-sm text-on-surface-variant">Thiết lập tài nguyên quảng cáo và lịch phân phối tự động.</p>
+</div>
+</div>
+<button aria-label="Đóng bảng" class="p-2 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" id="btn-close-drawer" type="button">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+</div>
+<!-- Drawer Scrollable Form Area -->
+<div class="flex-1 overflow-y-auto p-space-lg space-y-space-lg">
+<!-- Drag & Drop Image Uploader -->
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface flex items-center justify-between">
+<span>Tệp Hình Ảnh Banner <span class="text-error">*</span></span>
+<span class="font-label-sm text-on-surface-variant font-normal">Tỉ lệ khuyến nghị 1920×600 (Khung 16:9)</span>
+</label>
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest border-2 border-dashed border-[#222F43] hover:border-primary/50 hover:bg-surface-variant/40 transition-colors flex flex-col items-center justify-center text-center cursor-pointer group" id="drop-zone">
+<div class="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[32px]">cloud_upload</span>
+</div>
+<p class="font-label-lg text-on-surface font-semibold">Kéo và thả hình ảnh vào đây, hoặc <span class="text-primary underline">chọn tệp từ máy tính</span></p>
+<p class="font-body-sm text-on-surface-variant mt-1">Định dạng hỗ trợ: JPG, PNG, WebP sắc nét cao. Dung lượng tối đa: 5MB.</p>
+<input accept="image/png, image/jpeg, image/webp" class="hidden" id="file-input" type="file"/>
+</div>
+</div>
+<!-- Campaign Name -->
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface" for="campaign-name">
+Tên Chiến Dịch / Tiêu Đề Banner <span class="text-error">*</span>
+</label>
+<input class="w-full h-11 px-4 rounded-xl bg-surface-container-lowest border border-[#222F43] text-on-surface placeholder:text-outline font-body-md focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="campaign-name" placeholder="Ví dụ: Mega Concert Anh Trai Vượt Ngàn Chông Gai 2025" type="text" value="Concert Anh Trai Vượt Ngàn Chông Gai - Mở Bán Đợt 2"/>
+</div>
+<!-- Placement Slot Dropdown Selection -->
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface" for="slot-select">
+Vị Trí Phân Bổ Hiển Thị (Slot) <span class="text-error">*</span>
+</label>
+<select class="w-full h-11 px-4 rounded-xl bg-surface-container-lowest border border-[#222F43] text-on-surface font-body-md focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="slot-select">
+<option class="bg-surface-container-low text-on-surface" value="hero_1">Hero Slider Trang Chủ (1920x600) - Vị trí #1</option>
+<option class="bg-surface-container-low text-on-surface" value="hero_2">Hero Slider Trang Chủ (1920x600) - Vị trí #2</option>
+<option class="bg-surface-container-low text-on-surface" value="hero_3">Hero Slider Trang Chủ (1920x600) - Vị trí #3</option>
+<option class="bg-surface-container-low text-on-surface" value="cat_music">Banner Danh Mục Âm Nhạc (1200x400)</option>
+<option class="bg-surface-container-low text-on-surface" value="cat_sports">Banner Danh Mục Thể Thao (1200x400)</option>
+<option class="bg-surface-container-low text-on-surface" value="popup_flash">Popup Modal Flash Sale (800x800)</option>
+<option class="bg-surface-container-low text-on-surface" value="sidebar">Banner Sidebar Cạnh Phải Trang Đặt Vé</option>
+</select>
+</div>
+<!-- Target CTA URL Destination -->
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface" for="target-url">
+Đường Dẫn Liên Kết Đích (Target CTA URL) <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="absolute left-3 top-3 text-on-surface-variant font-label-md font-mono select-none">https://veviet.vn</span>
+<input class="w-full h-11 pl-36 pr-4 rounded-xl bg-surface-container-lowest border border-[#222F43] text-on-surface font-body-md focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="target-url" placeholder="/su-kien/ten-su-kien-chi-tiet" type="text" value="/su-kien/anh-trai-vuot-ngan-chong-gai"/>
+</div>
+<p class="font-body-sm text-on-surface-variant">Hỗ trợ gắn thêm tham số UTM tracking tự động: <code class="text-primary font-mono text-label-sm">?utm_source=hero_banner&amp;utm_campaign=atvncg</code></p>
+</div>
+<!-- Schedule Date & Time Selectors -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface" for="start-date">
+Ngày Giờ Bắt Đầu <span class="text-error">*</span>
+</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-[#222F43] text-on-surface font-body-md focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [color-scheme:dark]" id="start-date" type="datetime-local" value="2025-04-01T08:00"/>
+</div>
+<div class="space-y-space-xs">
+<label class="font-label-lg font-bold text-on-surface" for="end-date">
+Ngày Giờ Kết Thúc <span class="text-error">*</span>
+</label>
+<input class="w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-[#222F43] text-on-surface font-body-md focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary [color-scheme:dark]" id="end-date" type="datetime-local" value="2025-04-16T23:59"/>
+</div>
+</div>
+<!-- Advanced Display Rules & Prioritization -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest border border-[#222F43] space-y-space-sm">
+<p class="font-label-lg font-bold text-on-surface">Tùy Chọn Phân Phối Nâng Cao</p>
+<div class="space-y-2">
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary bg-surface-container-low border-[#222F43]" type="checkbox"/>
+<span class="font-body-md text-on-surface">Mở liên kết trong tab mới (Target: _blank)</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary bg-surface-container-low border-[#222F43]" type="checkbox"/>
+<span class="font-body-md text-on-surface">Bật bộ đếm phân tích lượt Click &amp; Chuyển đổi Real-time</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary bg-surface-container-low border-[#222F43]" type="checkbox"/>
+<span class="font-body-md text-on-surface">Chỉ hiển thị cho người dùng ứng dụng di động (Mobile App First)</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Drawer Footer Actions -->
+<div class="p-space-md bg-surface-container-low border-t border-[#222F43] shadow-md flex items-center justify-between gap-space-sm">
+<button class="px-5 py-2.5 rounded-xl bg-surface-variant border border-[#222F43] text-on-surface hover:bg-surface-container-high transition-colors font-label-lg font-semibold" id="btn-save-draft" type="button">
+Lưu Bản Nháp
+</button>
+<div class="flex items-center gap-space-sm">
+<button class="px-4 py-2.5 rounded-xl text-on-surface-variant hover:text-on-surface font-label-lg font-semibold transition-colors" id="btn-cancel-drawer" type="button">
+Hủy Bỏ
+</button>
+<button class="px-6 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-fixed-dim hover:text-[#001a42] transition-all font-label-lg font-bold shadow-md hover:shadow-lg shadow-primary/20" id="btn-publish-banner" type="button">
+Lưu &amp; Xuất Bản Ngay
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast feedback -->
+<div class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none px-4 py-3 rounded-xl bg-surface-container-high border border-primary/30 text-on-surface shadow-2xl flex items-center gap-3" id="toast-message">
+<span class="material-symbols-outlined text-primary text-[24px]">check_circle</span>
+<div>
+<p class="font-label-lg font-bold" id="toast-title">Cập nhật thành công</p>
+<p class="font-body-sm text-on-surface-variant" id="toast-desc">Dữ liệu banner đã được đồng bộ lên toàn bộ hệ thống máy chủ VéViệt.</p>
+</div>
+</div>
+<!-- Inline Vanilla Interactions -->
+<script>
+(function() {
+  const drawer = document.getElementById('banner-drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const btnOpen = document.getElementById('btn-open-drawer');
+  const btnClose = document.getElementById('btn-close-drawer');
+  const btnCancel = document.getElementById('btn-cancel-drawer');
+  const btnPublish = document.getElementById('btn-publish-banner');
+  const btnDraft = document.getElementById('btn-save-draft');
+  const editButtons = document.querySelectorAll('.btn-edit-action');
+  const toast = document.getElementById('toast-message');
+  const toastTitle = document.getElementById('toast-title');
+  const toastDesc = document.getElementById('toast-desc');
+  const filterChips = document.querySelectorAll('.filter-chip');
+  const bannerCards = document.querySelectorAll('.banner-card');
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const drawerTitle = document.getElementById('drawer-title');
+
+  function openDrawer(isEdit = false, name = '') {
+    if (isEdit) {
+      drawerTitle.textContent = 'Chỉnh Sửa Banner & Tối Ưu Tần Suất';
+      if (name) {
+        document.getElementById('campaign-name').value = name;
+      }
+    } else {
+      drawerTitle.textContent = 'Thêm / Tạo Mới Banner Quảng Cáo';
+    }
+    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+    backdrop.classList.add('opacity-100', 'pointer-events-auto');
+    drawer.classList.remove('translate-x-full');
+    drawer.classList.add('translate-x-0');
+  }
+
+  function closeDrawer() {
+    backdrop.classList.add('opacity-0', 'pointer-events-none');
+    backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+    drawer.classList.add('translate-x-full');
+    drawer.classList.remove('translate-x-0');
+  }
+
+  function showToast(title, desc) {
+    toastTitle.textContent = title;
+    toastDesc.textContent = desc;
+    toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    setTimeout(() => {
+      toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3500);
+  }
+
+  if (btnOpen) btnOpen.addEventListener('click', () => openDrawer(false));
+  if (btnClose) btnClose.addEventListener('click', closeDrawer);
+  if (btnCancel) btnCancel.addEventListener('click', closeDrawer);
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+  editButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const card = e.target.closest('.banner-card');
+      const title = card ? card.querySelector('h3').textContent : '';
+      openDrawer(true, title);
+    });
+  });
+
+  if (btnPublish) {
+    btnPublish.addEventListener('click', () => {
+      closeDrawer();
+      showToast('Xuất bản thành công!', 'Chiến dịch banner đã được cập nhật và kích hoạt trên website.');
+    });
+  }
+
+  if (btnDraft) {
+    btnDraft.addEventListener('click', () => {
+      closeDrawer();
+      showToast('Đã lưu bản nháp', 'Nội dung banner đã được lưu an toàn trong danh sách nháp.');
+    });
+  }
+
+  // Filter handling
+  filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      filterChips.forEach(c => {
+        c.classList.remove('bg-primary', 'text-on-primary', 'font-bold', 'active');
+        c.classList.add('bg-surface-variant/70', 'text-on-surface-variant', 'font-medium');
+      });
+      chip.classList.add('bg-primary', 'text-on-primary', 'font-bold', 'active');
+      chip.classList.remove('bg-surface-variant/70', 'text-on-surface-variant', 'font-medium');
+
+      const filterVal = chip.getAttribute('data-filter');
+      bannerCards.forEach(card => {
+        if (filterVal === 'all' || card.getAttribute('data-category') === filterVal) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Uploader trigger
+  if (dropZone && fileInput) {
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        showToast('Tải ảnh hoàn tất', 'Đã tải lên tệp: ' + fileInput.files[0].name);
+      }
+    });
+  }
+})();
+</script>
+</div>
+</main>
+</body></html>

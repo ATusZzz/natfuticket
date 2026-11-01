@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-secondary-fixed-variant": "#8b1a00",
+        "primary": "#adc6ff",
+        "inverse-on-surface": "#293040",
+        "surface-bright": "#323949",
+        "on-secondary": "#630f00",
+        "on-background": "#dce2f7",
+        "primary-fixed-dim": "#adc6ff",
+        "on-primary": "#002e6a",
+        "on-primary-container": "#00285d",
+        "on-tertiary": "#003824",
+        "outline": "#8c909f",
+        "on-secondary-container": "#ffbeaf",
+        "outline-variant": "#424754",
+        "surface-tint": "#adc6ff",
+        "tertiary-fixed": "#6ffbbe",
+        "surface-container-high": "#232a3a",
+        "surface-container-highest": "#2e3545",
+        "on-tertiary-fixed-variant": "#005236",
+        "surface-dim": "#0c1322",
+        "on-error-container": "#ffdad6",
+        "surface": "#0c1322",
+        "on-primary-fixed-variant": "#004395",
+        "error": "#ffb4ab",
+        "secondary-fixed": "#ffdad2",
+        "on-surface": "#dce2f7",
+        "tertiary-container": "#00a572",
+        "surface-container-low": "#141b2b",
+        "on-tertiary-container": "#00311f",
+        "inverse-surface": "#dce2f7",
+        "tertiary": "#4edea3",
+        "primary-fixed": "#d8e2ff",
+        "primary-container": "#4d8eff",
+        "tertiary-fixed-dim": "#4edea3",
+        "on-tertiary-fixed": "#002113",
+        "on-error": "#690005",
+        "surface-container": "#191f2f",
+        "background": "#0c1322",
+        "on-secondary-fixed": "#3d0600",
+        "surface-variant": "#2e3545",
+        "secondary-container": "#a92100",
+        "on-primary-fixed": "#001a42",
+        "secondary": "#ffb4a3",
+        "inverse-primary": "#005ac2",
+        "error-container": "#93000a",
+        "surface-container-lowest": "#070e1d",
+        "secondary-fixed-dim": "#ffb4a3",
+        "on-surface-variant": "#c2c6d6"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "2xl": "1rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-sm": "0.5rem",
+        "space-xl": "2.5rem",
+        "space-md": "1rem",
+        "gutter-mobile": "1rem",
+        "space-xs": "0.25rem",
+        "margin": "2rem",
+        "gutter": "1.5rem",
+        "margin-mobile": "1rem",
+        "space-lg": "1.5rem"
+      },
+      "fontFamily": {
+        "body-md": ["Plus Jakarta Sans", "sans-serif"],
+        "label-lg": ["Space Grotesk", "sans-serif"],
+        "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-xl": ["Space Grotesk", "sans-serif"],
+        "headline-md": ["Space Grotesk", "sans-serif"],
+        "headline-lg": ["Space Grotesk", "sans-serif"],
+        "headline-sm": ["Space Grotesk", "sans-serif"],
+        "label-md": ["Space Grotesk", "sans-serif"],
+        "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+        "label-sm": ["Space Grotesk", "sans-serif"]
+      }
+    }
+  }
+};
+</script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary/30 selection:text-white">
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#070e1d]/90 backdrop-blur-xl border-b border-[#222f43]">
+<div class="h-16 max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 shrink-0">
+<a class="flex items-center gap-2" data-path="kham-pha" href="#">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-lg text-primary tracking-tight font-extrabold">VéViệt</span>
+</a>
+</div>
+<div class="hidden md:flex flex-1 max-w-xl items-center bg-[#141b2b] border border-[#222f43] rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/40 focus-within:border-primary/50 transition-all">
+<div class="relative flex items-center shrink-0 pr-2">
+<span class="material-symbols-outlined text-primary text-[18px] mr-1">location_on</span>
+<select class="bg-transparent font-label-md text-xs text-on-surface font-semibold focus:outline-none cursor-pointer pr-1">
+<option class="bg-[#141b2b] text-on-surface" value="hcm">TP. Hồ Chí Minh</option>
+<option class="bg-[#141b2b] text-on-surface" value="hn">Hà Nội</option>
+<option class="bg-[#141b2b] text-on-surface" value="dn">Đà Nẵng</option>
+</select>
+</div>
+<div class="h-4 w-[1px] bg-[#2e3545] mx-2"></div>
+<div class="relative flex items-center flex-1">
+<span class="material-symbols-outlined text-[#94a3b8] text-[20px] mr-2">search</span>
+<input class="w-full bg-transparent font-body-sm text-xs text-on-surface placeholder:text-[#94a3b8]/70 focus:outline-none" placeholder="Tìm kiếm sự kiện, concert, thể thao..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<nav class="hidden lg:flex items-center gap-6" data-active-classes="text-primary font-semibold">
+<a class="font-label-lg text-sm text-[#94a3b8] hover:text-white transition-colors" data-path="kham-pha" href="#">Khám phá</a>
+<a class="font-label-lg text-sm text-[#94a3b8] hover:text-white transition-colors" data-path="tao-su-kien" href="#">Tạo sự kiện</a>
+<a aria-current="page" class="transition-colors text-primary font-semibold text-sm" data-path="ve-cua-toi" href="#">Vé của tôi</a>
+<a class="font-label-lg text-sm text-[#94a3b8] hover:text-white transition-colors" data-path="lien-he" href="#">Liên hệ</a>
+</nav>
+<div class="flex items-center gap-2 pl-1">
+<button aria-label="Thông báo" class="relative p-2 rounded-full text-[#94a3b8] hover:bg-[#1e293b] hover:text-white transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-container"></span>
+</button>
+<div class="relative group">
+<button aria-expanded="false" class="flex items-center gap-1 p-1 rounded-full hover:bg-[#1e293b] transition-colors focus:outline-none" type="button">
+<img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-[#222f43]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04tj1n9lqUC29ugF9pswzKjfRB3kVUTf1qK_MwyyLZpLXCi_xgLIkcWDpEacWo7FUfLIAxtNsgzNcQO0goUssVhkdfm2igIaSmmDEIFbbkZqdnruimGeL5WuO3DRWks2wgSb32yoJVZZgOYcZmo2cII4AXc6P-NlAxn1zzXxczhYGxHtPz-NAn6DGj_I1kc2ThjpdFw88aNn3UEDE6WpOk-6VvVGFT-iqP92Al3XI2xbJMLJezE6F"/>
+<span class="material-symbols-outlined text-[#94a3b8] text-[18px]">expand_more</span>
+</button>
+<div class="absolute right-0 top-full mt-2 w-60 bg-[#0f172a] rounded-xl shadow-2xl border border-[#222f43] py-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50">
+<div class="px-4 py-2 border-b border-[#222f43]">
+<p class="font-label-md text-sm text-white font-semibold">Nguyễn Văn A</p>
+<p class="font-body-sm text-xs text-[#94a3b8] truncate">user@veviet.vn</p>
+</div>
+<div class="py-1">
+<a class="flex items-center gap-2.5 px-4 py-2 font-body-md text-sm text-[#94a3b8] hover:bg-[#1e293b] hover:text-white transition-colors" data-path="ho-so" href="#">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+<span>Hồ sơ cá nhân</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 font-body-md text-sm text-[#94a3b8] hover:bg-[#1e293b] hover:text-white transition-colors" data-path="ve-cua-toi" href="#">
+<span class="material-symbols-outlined text-[20px]">confirmation_number</span>
+<span>Vé của tôi</span>
+</a>
+</div>
+<div class="border-t border-[#222f43] my-1"></div>
+<div class="py-1">
+<a class="flex items-center gap-2.5 px-4 py-2 font-body-md text-sm text-primary hover:bg-[#1e293b] transition-colors" data-path="tong-quan-ban-to-chuc" href="#">
+<span class="material-symbols-outlined text-[20px]">domain</span>
+<span>Chuyển sang Ban tổ chức</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 font-body-md text-sm text-[#94a3b8] hover:bg-[#1e293b] hover:text-white transition-colors" data-path="quan-tri-he-thong" href="#">
+<span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+<span>Quản trị hệ thống</span>
+</a>
+</div>
+<div class="border-t border-[#222f43] my-1"></div>
+<a class="flex items-center gap-2.5 px-4 py-2 font-body-md text-sm text-error hover:bg-error-container/20 transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+<span>Đăng xuất</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="w-full pt-16 bg-[#0c1322] min-h-screen text-[#dce2f7]">
+<div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto px-4 lg:px-8 py-6">
+<!-- Wizard Progress Stepper -->
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl shadow-lg p-4 lg:p-6 mb-6">
+<div class="flex items-center justify-between max-w-3xl mx-auto relative">
+<div class="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 bg-[#1e293b] -z-0">
+<div class="h-full bg-primary-container transition-all duration-500 shadow-[0_0_12px_rgba(77,142,255,0.6)]" style="width: 100%;"></div>
+</div>
+<!-- Step 1 -->
+<div class="flex flex-col items-center relative z-10">
+<div class="w-10 h-10 rounded-full bg-primary-container text-white flex items-center justify-center font-label-lg text-sm shadow-md ring-4 ring-[#0f172a]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label-md text-xs sm:text-sm text-primary mt-2 font-bold whitespace-nowrap">Bước 1: Chọn Vé</span>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center relative z-10">
+<div class="w-10 h-10 rounded-full bg-primary-container text-white flex items-center justify-center font-label-lg text-sm shadow-md ring-4 ring-[#0f172a]">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="font-label-md text-xs sm:text-sm text-primary mt-2 font-bold whitespace-nowrap">Bước 2: Thông Tin Khách Hàng</span>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center relative z-10">
+<div class="w-10 h-10 rounded-full bg-primary text-[#002e6a] flex items-center justify-center font-headline-sm text-base font-extrabold shadow-lg shadow-primary/30 ring-4 ring-[#0f172a]">
+  3
+</div>
+<span class="font-label-md text-xs sm:text-sm text-white font-bold mt-2 whitespace-nowrap flex items-center gap-1.5">
+<span>Bước 3: Thanh Toán Online</span>
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+</span>
+</div>
+</div>
+</div>
+<!-- Countdown Timer Banner -->
+<div class="bg-gradient-to-r from-[#381005] via-[#241315] to-[#141b2b] border border-[#a92100]/40 rounded-2xl p-4 sm:p-5 mb-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3 sm:gap-4">
+<div class="w-12 h-12 rounded-xl bg-secondary-container text-white flex items-center justify-center shrink-0 shadow-md ring-1 ring-secondary/30">
+<span class="material-symbols-outlined text-[28px] animate-pulse text-[#ffbeaf]">hourglass_top</span>
+</div>
+<div>
+<div class="font-headline-sm text-base sm:text-lg text-white font-bold">Thời gian giữ vé đang đếm ngược!</div>
+<p class="font-body-sm text-xs sm:text-sm text-[#c2c6d6]">Vui lòng hoàn tất thanh toán trước khi hết giờ để không bị hủy đơn đặt vé tự động.</p>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-[#070e1d]/80 border border-[#424754]/50 px-4 py-2.5 rounded-xl shadow-inner">
+<span class="font-label-md text-xs text-[#94a3b8] font-semibold">Thời gian còn lại:</span>
+<span class="font-headline-md text-xl sm:text-2xl text-secondary font-black tracking-wider" id="countdown-display">08:45</span>
+</div>
+</div>
+<!-- Main Booking 2-Column Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column: Payment Methods & Card Input (8 cols) -->
+<div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
+<!-- Payment Method Selector -->
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl p-5 sm:p-6 shadow-md">
+<div class="flex items-center justify-between mb-5">
+<div>
+<h2 class="font-headline-md text-xl text-white font-bold">Phương Thức Thanh Toán</h2>
+<p class="font-body-sm text-xs sm:text-sm text-[#94a3b8] mt-0.5">Lựa chọn cổng giao dịch an toàn được chứng nhận PCI-DSS Quốc tế</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[28px]">verified_user</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Method 1: E-Wallet -->
+<div class="payment-method-card cursor-pointer p-4 rounded-xl bg-[#141b2b] border border-[#222f43] hover:border-primary/40 hover:bg-[#1a2234] transition-all flex flex-col justify-between h-32 relative overflow-hidden group" onclick="selectPaymentMethod(this, 'wallet')">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-sm font-bold text-white">Ví điện tử</span>
+<div class="w-5 h-5 rounded-full border border-[#424754] bg-[#1e293b] flex items-center justify-center check-radio"></div>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-white font-bold">MoMo</span>
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-primary font-bold">ZaloPay</span>
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-[#ff8070] font-bold">VNPay</span>
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-secondary font-bold">ShopeePay</span>
+</div>
+<p class="font-body-sm text-xs text-[#94a3b8]">Quét mã tiện lợi qua ứng dụng ví</p>
+</div>
+<!-- Method 2: International Card (ACTIVE) -->
+<div class="payment-method-card active cursor-pointer p-4 rounded-xl bg-[#1a253a] border-2 border-primary shadow-lg shadow-primary/10 transition-all flex flex-col justify-between h-32 relative overflow-hidden group" onclick="selectPaymentMethod(this, 'card')">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-sm font-bold text-primary">Thẻ Quốc Tế</span>
+<span class="bg-primary-container text-white font-label-sm text-[10px] px-2 py-0.5 rounded-full uppercase font-bold tracking-wider">Khuyên Dùng</span>
+</div>
+<div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center check-radio text-[#002e6a]">
+<span class="material-symbols-outlined text-[14px] font-bold">check</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 bg-[#141b2b] border border-[#2e3545] rounded font-label-sm text-[11px] text-primary font-bold">VISA</span>
+<span class="px-2 py-0.5 bg-[#141b2b] border border-[#2e3545] rounded font-label-sm text-[11px] text-secondary font-bold">MasterCard</span>
+<span class="px-2 py-0.5 bg-[#141b2b] border border-[#2e3545] rounded font-label-sm text-[11px] text-tertiary font-bold">JCB</span>
+</div>
+<p class="font-body-sm text-xs text-[#dce2f7]">Miễn phí thanh toán • Xử lý tức thì</p>
+</div>
+<!-- Method 3: VietQR -->
+<div class="payment-method-card cursor-pointer p-4 rounded-xl bg-[#141b2b] border border-[#222f43] hover:border-primary/40 hover:bg-[#1a2234] transition-all flex flex-col justify-between h-32 relative overflow-hidden group" onclick="selectPaymentMethod(this, 'vietqr')">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-sm font-bold text-white">Chuyển Khoản Ngân Hàng</span>
+<div class="w-5 h-5 rounded-full border border-[#424754] bg-[#1e293b] flex items-center justify-center check-radio"></div>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-tertiary font-bold">VietQR 247</span>
+<span class="font-label-sm text-xs text-[#94a3b8] font-medium">Tự động khớp lệnh 3 giây</span>
+</div>
+<p class="font-body-sm text-xs text-[#94a3b8]">Không cần nhập số tài khoản</p>
+</div>
+<!-- Method 4: Domestic ATM Napas -->
+<div class="payment-method-card cursor-pointer p-4 rounded-xl bg-[#141b2b] border border-[#222f43] hover:border-primary/40 hover:bg-[#1a2234] transition-all flex flex-col justify-between h-32 relative overflow-hidden group" onclick="selectPaymentMethod(this, 'napas')">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-sm font-bold text-white">Thẻ ATM Nội Địa</span>
+<div class="w-5 h-5 rounded-full border border-[#424754] bg-[#1e293b] flex items-center justify-center check-radio"></div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-1 bg-[#1e293b] border border-[#2e3545] rounded font-label-sm text-[11px] text-white font-bold">Napas</span>
+<span class="font-body-sm text-xs text-[#94a3b8]">40+ ngân hàng Việt Nam</span>
+</div>
+<p class="font-body-sm text-xs text-[#94a3b8]">Hỗ trợ Internet Banking / OTP</p>
+</div>
+</div>
+</div>
+<!-- Credit Card Live Interactive Form Panel -->
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl p-5 sm:p-6 shadow-md" id="card-form-container">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+<div>
+<h3 class="font-headline-sm text-lg text-white font-bold">Chi Tiết Thẻ Thanh Toán</h3>
+<p class="font-body-sm text-xs sm:text-sm text-[#94a3b8] mt-0.5">Dữ liệu thẻ được mã hóa end-to-end theo chuẩn bảo mật ngân hàng cao nhất</p>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-[#141b2b] border border-[#222f43] rounded-full self-start sm:self-auto">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-label-sm text-xs text-primary font-bold">PCI-DSS Level 1</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+<!-- Virtual Card Graphic -->
+<div class="lg:col-span-5 flex flex-col items-center">
+<div class="w-full max-w-[340px] aspect-[1.586] rounded-2xl p-5 text-white relative overflow-hidden shadow-2xl flex flex-col justify-between bg-gradient-to-tr from-[#002e6a] via-[#141b2b] to-[#4d8eff] border border-white/10 transition-transform duration-300 hover:scale-[1.02]">
+<!-- Ambient Card Shimmer -->
+<div class="absolute -right-12 -top-12 w-40 h-40 bg-primary/20 rounded-full blur-2xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-12 w-40 h-40 bg-secondary-container/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<div class="flex items-center gap-2">
+<!-- Virtual EMV Chip -->
+<div class="w-10 h-7 rounded-md bg-gradient-to-br from-yellow-200 via-yellow-400 to-yellow-600 shadow-inner flex items-center justify-center overflow-hidden">
+<div class="w-full h-[1px] bg-black/30 mb-1"></div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-primary">contactless</span>
+</div>
+<span class="font-headline-sm text-lg tracking-wider font-extrabold italic text-white drop-shadow">VISA</span>
+</div>
+<div class="my-auto relative z-10">
+<div class="font-headline-sm text-base sm:text-lg tracking-[0.2em] font-mono drop-shadow text-white" id="card-preview-number">
+•••• •••• •••• 8899
+</div>
+</div>
+<div class="flex items-end justify-between relative z-10 pt-2">
+<div>
+<div class="font-label-sm text-[9px] text-[#94a3b8] uppercase tracking-wider">Chủ thẻ / Card Holder</div>
+<div class="font-label-lg text-xs sm:text-sm font-bold tracking-wider uppercase truncate max-w-[170px] text-white" id="card-preview-name">
+NGUYEN VAN A
+</div>
+</div>
+<div class="text-right">
+<div class="font-label-sm text-[9px] text-[#94a3b8] uppercase tracking-wider">Hết hạn / Expires</div>
+<div class="font-label-lg text-xs sm:text-sm font-bold tracking-wider text-white" id="card-preview-expiry">
+12/28
+</div>
+</div>
+</div>
+</div>
+<p class="font-label-sm text-xs text-[#94a3b8] text-center mt-3 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">shield</span>
+Mô phỏng hiển thị thực thời dữ liệu mã hóa
+</p>
+</div>
+<!-- Form Inputs -->
+<div class="lg:col-span-7 flex flex-col gap-4">
+<div>
+<label class="block font-label-md text-xs text-[#dce2f7] font-semibold mb-1.5">Số thẻ thanh toán *</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[#94a3b8] text-[20px]">credit_card</span>
+<input class="w-full h-11 bg-[#141b2b] border border-[#222f43] rounded-xl pl-10 pr-12 font-body-md text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-inner" id="input-card-number" maxlength="19" oninput="formatCardNumber(this)" placeholder="4123 4567 8901 8899" type="text" value="4123 4567 8901 8899"/>
+<span class="material-symbols-outlined absolute right-3 text-primary text-[20px]">check_circle</span>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-xs text-[#dce2f7] font-semibold mb-1.5">Tên in trên thẻ (không dấu) *</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[#94a3b8] text-[20px]">person</span>
+<input class="w-full h-11 bg-[#141b2b] border border-[#222f43] rounded-xl pl-10 pr-4 font-body-md text-sm text-white uppercase focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-inner" id="input-card-name" oninput="updateCardName(this)" placeholder="NGUYEN VAN A" type="text" value="NGUYEN VAN A"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label-md text-xs text-[#dce2f7] font-semibold mb-1.5">Ngày hết hạn *</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[#94a3b8] text-[20px]">calendar_today</span>
+<input class="w-full h-11 bg-[#141b2b] border border-[#222f43] rounded-xl pl-10 pr-4 font-body-md text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-inner" id="input-card-expiry" maxlength="5" oninput="formatExpiry(this)" placeholder="MM/YY" type="text" value="12/28"/>
+</div>
+</div>
+<div>
+<label class="flex items-center justify-between font-label-md text-xs text-[#dce2f7] font-semibold mb-1.5">
+<span>Mã CVV / CVC *</span>
+<span class="text-[#94a3b8] text-[11px] font-normal cursor-pointer flex items-center gap-0.5" title="3 số bảo mật ở mặt sau thẻ">
+<span class="material-symbols-outlined text-[14px]">help</span> 3 chữ số
+</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[#94a3b8] text-[20px]">lock</span>
+<input class="w-full h-11 bg-[#141b2b] border border-[#222f43] rounded-xl pl-10 pr-10 font-body-md text-sm text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-inner" id="input-card-cvv" maxlength="4" placeholder="•••" type="password" value="888"/>
+<button class="absolute right-3 text-[#94a3b8] hover:text-white" onclick="toggleCvvVisibility()" type="button">
+<span class="material-symbols-outlined text-[18px]" id="cvv-icon">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Save Card Checkbox -->
+<label class="flex items-start gap-2.5 cursor-pointer mt-1 select-none">
+<input checked="" class="mt-1 w-4 h-4 rounded border-[#222f43] bg-[#141b2b] text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+<span class="font-body-sm text-xs text-[#94a3b8] leading-relaxed">
+Lưu thông tin thẻ an toàn cho lần thanh toán sau với tiêu chuẩn quốc tế <strong class="text-white font-semibold">PCI-DSS Tokenization</strong>. VéViệt tuyệt đối không lưu mã CVV.
+</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Security Badges Strip -->
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-around gap-4 text-[#94a3b8]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<div class="font-label-sm text-xs font-semibold text-[#dce2f7]">Mã hóa 256-Bit SSL</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">gpp_good</span>
+<div class="font-label-sm text-xs font-semibold text-[#dce2f7]">Xác thực 3D Secure OTP</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">policy</span>
+<div class="font-label-sm text-xs font-semibold text-[#dce2f7]">Bảo mật chuẩn ISO 27001</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">support_agent</span>
+<div class="font-label-sm text-xs font-semibold text-[#dce2f7]">Hỗ trợ khẩn cấp 24/7</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Order Summary & Action (4-5 cols) -->
+<div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5 sticky top-20">
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+<div class="flex items-center justify-between pb-2 border-b border-[#222f43]">
+<h3 class="font-headline-sm text-lg text-white font-bold">Tóm Tắt Đơn Hàng</h3>
+<span class="bg-primary/20 border border-primary/30 text-primary font-label-sm text-xs px-2.5 py-1 rounded-full font-bold">2 Vé Đang Giữ</span>
+</div>
+<!-- Event Brief Card -->
+<div class="p-3 bg-[#141b2b] border border-[#222f43] rounded-xl flex gap-3 items-center">
+<img class="w-16 h-16 rounded-lg object-cover shrink-0 ring-1 ring-[#222f43]" data-alt="Concert stage with vibrant lighting and smoke effects, high production concert in Hanoi My Dinh stadium with blue and coral ambient stage illumination" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBoYu7LNvFlep45J6GIw-Z3Kipxu40gaRU0bglGYlfEYUYVjL5g5Un1r4iVrszsO4DywVO1Ygdpv3HKvZWI6tm3BYSXmEJ3ThKty4NqKIWqRPAE1acnn0sDiTNVcHpJZmwJNPAd2G7t3rdNlDlUpkSBtPQbKqktyIvMn0U0WwVkckVFn4GjDAI5BpiV79ZSOqEiB-MKslaLD39Fm7nwfTZa4jh8lXosn5bvo28Ryh0Jv3YBBcvOY-i6"/>
+<div class="min-w-0 flex-1">
+<h4 class="font-label-lg text-sm font-bold text-white truncate">Anh Trai Vượt Ngàn Chông Gai 2025</h4>
+<p class="font-body-sm text-xs text-[#94a3b8] flex items-center gap-1 mt-0.5 truncate">
+<span class="material-symbols-outlined text-[15px] text-primary">calendar_clock</span>
+19:30 • 15/04/2025
+</p>
+<p class="font-body-sm text-xs text-[#94a3b8] flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[15px] text-secondary">location_on</span>
+SVĐ Quốc gia Mỹ Đình, Hà Nội
+</p>
+</div>
+</div>
+<!-- Ticket Items Breakdown -->
+<div class="flex flex-col gap-2 py-1">
+<div class="flex items-start justify-between">
+<div>
+<p class="font-label-md text-sm font-bold text-white">2x Hạng vé VIP Fanzone</p>
+<p class="font-body-sm text-xs text-[#94a3b8]">Khu vực: Khán Đài A1 • Ghế 12, 13</p>
+<span class="inline-block font-label-sm text-[11px] text-tertiary font-semibold mt-0.5">Kèm VIP Kit &amp; Lối vào riêng</span>
+</div>
+<span class="font-label-lg text-sm font-bold text-white">3.600.000đ</span>
+</div>
+<div class="flex items-center justify-between text-[#94a3b8] pt-2 border-t border-[#222f43]">
+<div class="flex items-center gap-1">
+<span class="font-body-sm text-xs">Phí tiện ích dịch vụ</span>
+<span class="material-symbols-outlined text-[15px]" title="Phí duy trì máy chủ &amp; phát hành vé QR an toàn">info</span>
+</div>
+<span class="font-body-sm text-xs font-semibold text-white">40.000đ</span>
+</div>
+<!-- Promo Code Applied -->
+<div class="flex items-center justify-between text-secondary pt-1" id="promo-applied-row">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[17px]">local_activity</span>
+<span class="font-label-md text-xs font-bold">Mã VEVIETEARLY (-200K)</span>
+</div>
+<span class="font-label-md text-xs font-bold">-200.000đ</span>
+</div>
+</div>
+<!-- Promo Code Input Form -->
+<div class="pt-1">
+<label class="block font-label-sm text-[11px] text-[#94a3b8] font-semibold uppercase mb-1.5 tracking-wider">Mã Ưu Đãi / Giftcode</label>
+<div class="flex gap-2">
+<input class="flex-1 h-10 bg-[#141b2b] border border-[#222f43] rounded-xl px-3 font-body-sm text-xs text-white uppercase font-semibold focus:outline-none focus:border-primary shadow-inner" id="input-promo" placeholder="Nhập mã ưu đãi" type="text" value="VEVIETEARLY"/>
+<button class="px-4 h-10 bg-primary-container hover:bg-primary-container/80 text-white rounded-xl font-label-md text-xs font-bold transition-colors shrink-0 shadow-sm" onclick="applyPromo()" type="button">
+Áp dụng
+</button>
+</div>
+</div>
+<!-- Total Calculation Box -->
+<div class="bg-[#141b2b] border border-[#222f43] p-4 rounded-xl mt-1 flex flex-col gap-1">
+<div class="flex items-baseline justify-between">
+<span class="font-label-lg text-sm text-white font-bold">Tổng thanh toán:</span>
+<span class="font-headline-lg text-2xl text-secondary font-black tracking-tight">3.440.000đ</span>
+</div>
+<p class="font-label-sm text-[11px] text-[#94a3b8] text-right">Đã bao gồm VAT và toàn bộ lệ phí</p>
+</div>
+<!-- Primary CTA Button -->
+<button class="w-full py-3.5 px-4 bg-gradient-to-r from-secondary-container to-[#b42907] hover:brightness-110 text-white rounded-xl font-headline-sm text-base font-bold shadow-lg shadow-secondary-container/30 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2 border border-secondary/30" id="btn-pay" onclick="handlePaymentSubmission()" type="button">
+<span class="material-symbols-outlined text-[22px]">lock</span>
+<span>Thanh Toán Ngay 3.440.000đ</span>
+</button>
+<!-- Customer Guarantee Note -->
+<div class="p-3 bg-[#141b2b] border border-primary/20 rounded-xl flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+<div class="text-[#dce2f7]">
+<p class="font-label-sm text-xs font-bold text-white">Cam kết quyền lợi khách hàng VéViệt:</p>
+<p class="font-body-sm text-[11px] text-[#94a3b8] leading-tight mt-0.5">
+Bảo đảm 100% vé thật • Mã QR nhận ngay lập tức qua Email &amp; Tin nhắn SMS • Hỗ trợ hoàn vé theo chính sách sự kiện.
+</p>
+</div>
+</div>
+<!-- Contact Hotline quick link -->
+<div class="text-center pt-1">
+<a class="font-body-sm text-xs text-[#94a3b8] hover:text-primary transition-colors flex items-center justify-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">call</span>
+Cần trợ giúp thanh toán? Gọi Hotline: <strong class="text-white ml-1">1900 6868</strong>
+</a>
+</div>
+</div>
+<!-- Order Customer Info Recap -->
+<div class="bg-[#0f172a] border border-[#222f43] rounded-2xl p-4 sm:p-5 shadow-md">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-[#222f43]">
+<span class="font-label-md text-sm font-bold text-white">Người Nhận Vé (E-Ticket)</span>
+<span class="font-label-sm text-xs text-primary cursor-pointer hover:underline">Chỉnh sửa</span>
+</div>
+<div class="space-y-1.5 font-body-sm text-xs text-[#94a3b8]">
+<div class="flex justify-between">
+<span>Họ và tên:</span>
+<strong class="text-white">Nguyễn Văn A</strong>
+</div>
+<div class="flex justify-between">
+<span>Số điện thoại:</span>
+<strong class="text-white">0987 *** 899</strong>
+</div>
+<div class="flex justify-between truncate">
+<span>Email nhận vé:</span>
+<strong class="text-white truncate ml-2">user@veviet.vn</strong>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Countdown Timer Logic
+  let totalSeconds = 8 * 60 + 45;
+  const displayElement = document.getElementById('countdown-display');
+
+  const timerInterval = setInterval(() => {
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      if (displayElement) displayElement.textContent = "00:00 (Hết hạn)";
+      alert("Hết thời gian giữ vé! Vui lòng tải lại trang để thực hiện đặt chỗ mới.");
+      return;
+    }
+    totalSeconds--;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    if (displayElement) displayElement.textContent = formatted;
+  }, 1000);
+
+  // Method Selection Toggle
+  function selectPaymentMethod(element, type) {
+    document.querySelectorAll('.payment-method-card').forEach(card => {
+      card.classList.remove('active', 'border-2', 'border-primary', 'bg-[#1a253a]', 'shadow-lg');
+      card.classList.add('bg-[#141b2b]', 'border', 'border-[#222f43]');
+      const radio = card.querySelector('.check-radio');
+      if (radio) {
+        radio.className = 'w-5 h-5 rounded-full border border-[#424754] bg-[#1e293b] flex items-center justify-center check-radio';
+        radio.innerHTML = '';
+      }
+    });
+
+    element.classList.remove('bg-[#141b2b]', 'border-[#222f43]');
+    element.classList.add('active', 'border-2', 'border-primary', 'bg-[#1a253a]', 'shadow-lg');
+    const activeRadio = element.querySelector('.check-radio');
+    if (activeRadio) {
+      activeRadio.className = 'w-5 h-5 rounded-full bg-primary flex items-center justify-center check-radio text-[#002e6a]';
+      activeRadio.innerHTML = '<span class="material-symbols-outlined text-[14px] font-bold">check</span>';
+    }
+
+    const cardForm = document.getElementById('card-form-container');
+    if (cardForm) {
+      if (type === 'card') {
+        cardForm.style.display = 'block';
+      } else {
+        cardForm.style.display = 'none';
+      }
+    }
+  }
+
+  // Interactive Live Card Input Sync
+  function formatCardNumber(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 16);
+    let parts = [];
+    for (let i = 0; i < val.length; i += 4) {
+      parts.push(val.substring(i, i + 4));
+    }
+    input.value = parts.join(' ');
+    
+    const preview = document.getElementById('card-preview-number');
+    if (preview) {
+      if (parts.length > 0 && parts[0] !== '') {
+        preview.textContent = parts.join(' ');
+      } else {
+        preview.textContent = '•••• •••• •••• 8899';
+      }
+    }
+  }
+
+  function updateCardName(input) {
+    const preview = document.getElementById('card-preview-name');
+    if (preview) {
+      preview.textContent = input.value.toUpperCase() || 'NGUYEN VAN A';
+    }
+  }
+
+  function formatExpiry(input) {
+    let val = input.value.replace(/\D/g, '').substring(0, 4);
+    if (val.length >= 3) {
+      input.value = val.substring(0, 2) + '/' + val.substring(2, 4);
+    } else {
+      input.value = val;
+    }
+    const preview = document.getElementById('card-preview-expiry');
+    if (preview) {
+      preview.textContent = input.value || '12/28';
+    }
+  }
+
+  function toggleCvvVisibility() {
+    const input = document.getElementById('input-card-cvv');
+    const icon = document.getElementById('cvv-icon');
+    if (input && icon) {
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('input-promo')?.value.trim().toUpperCase();
+    if (code === 'VEVIETEARLY') {
+      alert('Mã ưu đãi VEVIETEARLY hợp lệ! Đã áp dụng giảm 200.000đ.');
+    } else if (code) {
+      alert('Mã ưu đãi không hợp lệ hoặc đã hết lượt áp dụng.');
+    } else {
+      alert('Vui lòng nhập mã ưu đãi.');
+    }
+  }
+
+  function handlePaymentSubmission() {
+    const btn = document.getElementById('btn-pay');
+    if (btn) {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[22px] animate-spin">refresh</span><span>Đang kết nối cổng ngân hàng bảo mật...</span>';
+      btn.disabled = true;
+      setTimeout(() => {
+        alert('Giao dịch thành công! Vé điện tử và mã QR đã được gửi về email user@veviet.vn');
+        btn.innerHTML = '<span class="material-symbols-outlined text-[22px]">verified</span><span>Thanh toán thành công!</span>';
+      }, 2000);
+    }
+  }
+</script>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-[#070e1d] text-[#dce2f7] border-t border-[#222f43]">
+<div class="max-w-7xl mx-auto px-4 lg:px-8 py-10">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+<div class="lg:col-span-2 space-y-4">
+<div class="flex items-center gap-2">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-lg text-primary font-bold">VéViệt</span>
+</div>
+<p class="font-body-md text-xs sm:text-sm text-[#94a3b8] max-w-sm">Nền tảng đặt vé và phân phối sự kiện âm nhạc, giải trí, văn hóa và hội thảo hàng đầu Việt Nam. Tốc độ, bảo mật, minh bạch.</p>
+<div class="space-y-2">
+<p class="font-label-sm text-xs text-[#94a3b8] uppercase tracking-wider font-semibold">Phương thức thanh toán bảo mật</p>
+<div class="flex items-center flex-wrap gap-2 text-white">
+<span class="px-2 py-1 bg-[#141b2b] border border-[#222f43] rounded font-label-sm text-[11px] font-semibold">MoMo</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-[#222f43] rounded font-label-sm text-[11px] font-semibold">ZaloPay</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-[#222f43] rounded font-label-sm text-[11px] font-semibold">VNPay-QR</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-[#222f43] rounded font-label-sm text-[11px] font-semibold">Visa/Mastercard</span>
+<span class="px-2 py-1 bg-[#141b2b] border border-[#222f43] rounded font-label-sm text-[11px] font-semibold">Napas 247</span>
+</div>
+</div>
+</div>
+<div class="space-y-3">
+<div class="font-headline-sm text-sm sm:text-base text-white font-bold">Về VéViệt</div>
+<ul class="space-y-2">
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Giới thiệu công ty</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Cơ hội nghề nghiệp</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Báo chí &amp; Truyền thông</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a data-path="tong-quan-ban-to-chuc" href="#">Dành cho Ban tổ chức</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<div class="font-headline-sm text-sm sm:text-base text-white font-bold">Hỗ trợ &amp; Pháp lý</div>
+<ul class="space-y-2">
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Hướng dẫn mua vé</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Điều khoản &amp; Chính sách</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a href="#">Chính sách hoàn tiền</a></li>
+<li class="font-body-md text-xs sm:text-sm text-[#94a3b8] hover:text-primary"><a data-path="lien-he" href="#">Trung tâm trợ giúp 24/7</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<div class="font-headline-sm text-sm sm:text-base text-white font-bold">Tải ứng dụng VéViệt</div>
+<p class="font-body-sm text-xs sm:text-sm text-[#94a3b8]">Nhận vé điện tử và quét mã QR siêu tốc tại cổng soát vé.</p>
+<div class="flex flex-col gap-2">
+<a class="flex items-center gap-3 px-3 py-2 rounded-xl bg-[#141b2b] border border-[#222f43] hover:bg-[#1a2234] transition-colors" href="#">
+<span class="material-symbols-outlined text-primary text-[24px]">file_download</span>
+<div class="text-left">
+<div class="font-label-sm text-[10px] text-[#94a3b8] leading-none">Tải về trên</div>
+<div class="font-label-md text-xs text-white font-bold leading-none mt-1">App Store</div>
+</div>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-xl bg-[#141b2b] border border-[#222f43] hover:bg-[#1a2234] transition-colors" href="#">
+<span class="material-symbols-outlined text-primary text-[24px]">play_arrow</span>
+<div class="text-left">
+<div class="font-label-sm text-[10px] text-[#94a3b8] leading-none">Nhận trên</div>
+<div class="font-label-md text-xs text-white font-bold leading-none mt-1">Google Play</div>
+</div>
+</a>
+</div>
+</div>
+</div>
+<div class="pt-6 border-t border-[#222f43] flex flex-col md:flex-row items-center justify-between gap-4 text-[#94a3b8]">
+<p class="font-body-sm text-xs">Bản quyền © 2025 VéViệt Ticketbox Vietnam. Tất cả quyền được bảo lưu.</p>
+<div class="flex items-center gap-6 font-body-sm text-xs">
+<a class="hover:text-primary transition-colors" href="#">Bảo mật thông tin</a>
+<a class="hover:text-primary transition-colors" href="#">Quy chế hoạt động</a>
+<a class="hover:text-primary transition-colors" href="#">Giải quyết tranh chấp</a>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

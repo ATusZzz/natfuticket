@@ -1,0 +1,677 @@
+{
+  "checks": [
+    {
+      "width": 320,
+      "overflow": false,
+      "navText": "1\nThông tin\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 29,
+            "y": 307,
+            "width": 62.5,
+            "height": 104
+          },
+          "group": {
+            "x": 37,
+            "y": 315,
+            "width": 46.5,
+            "height": 88
+          },
+          "number": {
+            "x": 44.25,
+            "y": 315,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 95.5,
+            "y": 307,
+            "width": 62.5,
+            "height": 104
+          },
+          "group": {
+            "x": 103.5,
+            "y": 315,
+            "width": 46.5,
+            "height": 88
+          },
+          "number": {
+            "x": 110.75,
+            "y": 315,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 162,
+            "y": 307,
+            "width": 62.5,
+            "height": 104
+          },
+          "group": {
+            "x": 174.609375,
+            "y": 327,
+            "width": 37.265625,
+            "height": 64
+          },
+          "number": {
+            "x": 177.234375,
+            "y": 327,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 228.5,
+            "y": 307,
+            "width": 62.5,
+            "height": 104
+          },
+          "group": {
+            "x": 241.40625,
+            "y": 327,
+            "width": 36.671875,
+            "height": 64
+          },
+          "number": {
+            "x": 243.734375,
+            "y": 327,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 16,
+          "y": 2175.875,
+          "width": 288,
+          "height": 323.875
+        },
+        "wrapper": {
+          "x": 37,
+          "y": 2288.875,
+          "width": 246,
+          "height": 189.875
+        },
+        "frame": {
+          "x": 37,
+          "y": 2316.375,
+          "width": 246,
+          "height": 138.375
+        },
+        "labelAlign": "center"
+      }
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "navText": "1\nThông tin\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 29,
+            "y": 307,
+            "width": 80,
+            "height": 104
+          },
+          "group": {
+            "x": 45.484375,
+            "y": 327,
+            "width": 47.015625,
+            "height": 64
+          },
+          "number": {
+            "x": 52.984375,
+            "y": 327,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 113,
+            "y": 307,
+            "width": 80,
+            "height": 104
+          },
+          "group": {
+            "x": 121,
+            "y": 315,
+            "width": 64,
+            "height": 88
+          },
+          "number": {
+            "x": 137,
+            "y": 315,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 197,
+            "y": 307,
+            "width": 80,
+            "height": 104
+          },
+          "group": {
+            "x": 218.359375,
+            "y": 327,
+            "width": 37.265625,
+            "height": 64
+          },
+          "number": {
+            "x": 220.984375,
+            "y": 327,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 281,
+            "y": 307,
+            "width": 80,
+            "height": 104
+          },
+          "group": {
+            "x": 302.65625,
+            "y": 327,
+            "width": 36.671875,
+            "height": 64
+          },
+          "number": {
+            "x": 304.984375,
+            "y": 327,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 16,
+          "y": 2149.25,
+          "width": 358,
+          "height": 363.25
+        },
+        "wrapper": {
+          "x": 37,
+          "y": 2262.25,
+          "width": 316,
+          "height": 229.25
+        },
+        "frame": {
+          "x": 37,
+          "y": 2289.75,
+          "width": 316,
+          "height": 177.75
+        },
+        "labelAlign": "center"
+      }
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "navText": "1\nThông tin\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 29,
+            "y": 233,
+            "width": 174.5,
+            "height": 80
+          },
+          "group": {
+            "x": 88.03125,
+            "y": 241,
+            "width": 56.421875,
+            "height": 64
+          },
+          "number": {
+            "x": 100.234375,
+            "y": 241,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 207.5,
+            "y": 233,
+            "width": 174.5,
+            "height": 80
+          },
+          "group": {
+            "x": 253.15625,
+            "y": 241,
+            "width": 83.1875,
+            "height": 64
+          },
+          "number": {
+            "x": 278.75,
+            "y": 241,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 386,
+            "y": 233,
+            "width": 174.5,
+            "height": 80
+          },
+          "group": {
+            "x": 450.890625,
+            "y": 241,
+            "width": 44.71875,
+            "height": 64
+          },
+          "number": {
+            "x": 457.25,
+            "y": 241,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 564.5,
+            "y": 233,
+            "width": 174.5,
+            "height": 80
+          },
+          "group": {
+            "x": 629.734375,
+            "y": 241,
+            "width": 44.015625,
+            "height": 64
+          },
+          "number": {
+            "x": 635.734375,
+            "y": 241,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 16,
+          "y": 1733.984375,
+          "width": 736,
+          "height": 497.5
+        },
+        "wrapper": {
+          "x": 96,
+          "y": 1830.984375,
+          "width": 576,
+          "height": 375.5
+        },
+        "frame": {
+          "x": 96,
+          "y": 1858.484375,
+          "width": 576,
+          "height": 324
+        },
+        "labelAlign": "center"
+      }
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "navText": "1\nThông tin sự kiện\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 49,
+            "y": 237,
+            "width": 225.5,
+            "height": 56
+          },
+          "group": {
+            "x": 81.21875,
+            "y": 249,
+            "width": 161.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 81.21875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 282.5,
+            "y": 237,
+            "width": 225.5,
+            "height": 56
+          },
+          "group": {
+            "x": 324.71875,
+            "y": 249,
+            "width": 141.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 324.71875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 516,
+            "y": 237,
+            "width": 225.5,
+            "height": 56
+          },
+          "group": {
+            "x": 580.65625,
+            "y": 249,
+            "width": 96.171875,
+            "height": 32
+          },
+          "number": {
+            "x": 580.65625,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 749.5,
+            "y": 237,
+            "width": 225.5,
+            "height": 56
+          },
+          "group": {
+            "x": 814.578125,
+            "y": 249,
+            "width": 95.34375,
+            "height": 32
+          },
+          "number": {
+            "x": 814.578125,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 32,
+          "y": 1802,
+          "width": 960,
+          "height": 497.5
+        },
+        "wrapper": {
+          "x": 224,
+          "y": 1899,
+          "width": 576,
+          "height": 375.5
+        },
+        "frame": {
+          "x": 224,
+          "y": 1926.5,
+          "width": 576,
+          "height": 324
+        },
+        "labelAlign": "center"
+      }
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "navText": "1\nThông tin sự kiện\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 129,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 193.21875,
+            "y": 249,
+            "width": 161.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 193.21875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 426.5,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 500.71875,
+            "y": 249,
+            "width": 141.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 500.71875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 724,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 820.65625,
+            "y": 249,
+            "width": 96.171875,
+            "height": 32
+          },
+          "number": {
+            "x": 820.65625,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 1021.5,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 1118.578125,
+            "y": 249,
+            "width": 95.34375,
+            "height": 32
+          },
+          "number": {
+            "x": 1118.578125,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 112,
+          "y": 1897.984375,
+          "width": 1216,
+          "height": 497.5
+        },
+        "wrapper": {
+          "x": 432,
+          "y": 1994.984375,
+          "width": 576,
+          "height": 375.5
+        },
+        "frame": {
+          "x": 432,
+          "y": 2022.484375,
+          "width": 576,
+          "height": 324
+        },
+        "labelAlign": "center"
+      }
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "navText": "1\nThông tin sự kiện\n2\nLịch diễn & vé\n3\nCài đặt\n4\nXem lại",
+      "steps": [
+        {
+          "card": {
+            "x": 369,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 433.21875,
+            "y": 249,
+            "width": 161.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 433.21875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 666.5,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 740.71875,
+            "y": 249,
+            "width": 141.046875,
+            "height": 32
+          },
+          "number": {
+            "x": 740.71875,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 964,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 1060.65625,
+            "y": 249,
+            "width": 96.171875,
+            "height": 32
+          },
+          "number": {
+            "x": 1060.65625,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        },
+        {
+          "card": {
+            "x": 1261.5,
+            "y": 237,
+            "width": 289.5,
+            "height": 56
+          },
+          "group": {
+            "x": 1358.578125,
+            "y": 249,
+            "width": 95.34375,
+            "height": 32
+          },
+          "number": {
+            "x": 1358.578125,
+            "y": 249,
+            "width": 32,
+            "height": 32
+          },
+          "radius": "9999px"
+        }
+      ],
+      "map": {
+        "panel": {
+          "x": 352,
+          "y": 1897.984375,
+          "width": 1216,
+          "height": 497.5
+        },
+        "wrapper": {
+          "x": 672,
+          "y": 1994.984375,
+          "width": 576,
+          "height": 375.5
+        },
+        "frame": {
+          "x": 672,
+          "y": 2022.484375,
+          "width": 576,
+          "height": 324
+        },
+        "labelAlign": "center"
+      }
+    }
+  ],
+  "errors": []
+}

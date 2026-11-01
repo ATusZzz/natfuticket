@@ -1,0 +1,6 @@
+node_modules/
+dist/
+design-reference/
+src/styles/generated/
+docs/verification/
+package-lock.json

@@ -1,0 +1,263 @@
+:root {
+  color-scheme: light;
+  --vv-canvas: #f6f4ef;
+  --vv-surface: #ffffff;
+  --vv-surface-soft: #f0eee8;
+  --vv-ink: #20252b;
+  --vv-muted: #68727c;
+  --vv-border: #e2ded5;
+  --vv-accent: #c94932;
+  --vv-accent-strong: #a93624;
+  --vv-accent-soft: #fae8e1;
+  --vv-lime: #dceb9c;
+  --vv-shadow: 0 14px 38px rgb(32 37 43 / 8%);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--vv-canvas);
+}
+
+body {
+  background: var(--vv-canvas);
+  color: var(--vv-ink);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(201 73 50 / 55%);
+  outline-offset: 3px;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(220 235 156 / 75%);
+  color: var(--vv-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Compatibility layer for the existing screens: keep their interactions and
+   structure while moving the shared surfaces to the new warm, editorial theme. */
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr']) {
+  background: var(--vv-canvas) !important;
+  color: var(--vv-ink) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class*='bg-[#0B0F19]'],
+    [class*='bg-[#0b0f19]'],
+    [class*='bg-[#0c1322]'],
+    [class*='bg-[#070e1d]'],
+    [class*='bg-[#070E1D]'],
+    [class*='bg-[#0F172A]'],
+    [class*='bg-[#0f172a]'],
+    [class*='bg-[#101827]'],
+    [class*='bg-[#111827]']
+  ):not([data-visual-tone='dark']):not([data-visual-tone='dark'] *) {
+  background-color: var(--vv-canvas) !important;
+  background-image: none;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class*='bg-[#141B2B]'],
+    [class*='bg-[#141b2b]'],
+    [class*='bg-[#1A2235]'],
+    [class*='bg-[#1a2235]'],
+    [class*='bg-[#1E293B]'],
+    [class*='bg-[#1e293b]'],
+    [class*='bg-[#232a3a]'],
+    [class*='bg-[#192237]'],
+    [class*='bg-[#16243a]'],
+    [class*='bg-[#142138]'],
+    [class~='bg-surface'],
+    [class~='bg-background'],
+    [class~='bg-surface-container'],
+    [class~='bg-surface-container-low'],
+    [class~='bg-surface-container-lowest'],
+    [class~='bg-surface-container-high'],
+    [class~='bg-surface-container-highest'],
+    [class~='bg-surface-variant']
+  ):not([data-visual-tone='dark']):not([data-visual-tone='dark'] *) {
+  background-color: var(--vv-surface) !important;
+  background-image: none;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class*='bg-[#101827]'], [class*='bg-[#111827]']) {
+  background-color: var(--vv-surface-soft) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class*='bg-slate-800'], [class*='bg-slate-900']) {
+  background-color: var(--vv-surface-soft) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr']) header.fixed {
+  border-color: var(--vv-border) !important;
+  background-color: rgb(255 255 255 / 94%) !important;
+  backdrop-filter: blur(18px);
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr']) aside.fixed {
+  border-color: var(--vv-border) !important;
+  background-color: var(--vv-surface) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class~='hover:bg-[#1E293B]'],
+    [class~='hover:bg-[#141b2b]'],
+    [class~='hover:bg-[#1a2438]'],
+    [class~='hover:bg-[#232a3a]'],
+    [class~='hover:bg-slate-800/70'],
+    [class~='hover:bg-surface-container-high'],
+    [class~='hover:bg-surface-variant'],
+    [class~='focus-visible:bg-[#1E293B]'],
+    [class~='focus-visible:bg-surface-container-high']
+  ):is(:hover, :focus-visible) {
+  background-color: var(--vv-surface-soft) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='border-primary/20'],
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='border-primary/25'],
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='border-primary/30'],
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='border-primary/40'] {
+  border-color: color-mix(in srgb, var(--vv-accent) 30%, transparent) !important;
+}
+
+.vv-cta-text {
+  color: #fff !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class~='hover:text-white'], [class~='focus-visible:text-white']):is(:hover, :focus-visible):not([class*='bg-primary']):not([class*='bg-secondary']) {
+  color: var(--vv-ink) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class~='border-[#1E293B]'],
+    [class~='border-[#263248]'],
+    [class~='border-[#263247]'],
+    [class~='border-[#334155]'],
+    [class~='border-[#222f43]'],
+    [class~='border-[#222F43]'],
+    [class~='border-[#24324a]'],
+    [class~='border-[#232f45]'],
+    [class~='border-slate-700'],
+    [class~='border-slate-800'],
+    [class~='border-outline-variant']
+  ):not([data-visual-tone='dark']):not([data-visual-tone='dark'] *) {
+  border-color: var(--vv-border) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class~='text-white'],
+    [class~='text-[#E2E8F0]'],
+    [class~='text-[#dce2f7]'],
+    [class~='text-[#CBD5E1]'],
+    [class~='text-[#CBD5E1]'],
+    [class~='text-on-surface'],
+    [class~='text-slate-100'],
+    [class~='text-slate-200'],
+    [class~='text-slate-300']
+  ):not(.vv-cta-text):not([data-visual-tone='dark']):not([data-visual-tone='dark'] *) {
+  color: var(--vv-ink) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(
+    [class~='text-[#94A3B8]'],
+    [class~='text-[#94a3b8]'],
+    [class~='text-[#A7B4C8]'],
+    [class~='text-[#a7b4c8]'],
+    [class~='text-[#8190a5]'],
+    [class~='text-[#718096]'],
+    [class~='text-[#78879c]'],
+    [class~='text-slate-400'],
+    [class~='text-slate-500'],
+    [class~='text-on-surface-variant']
+  ):not([data-visual-tone='dark']):not([data-visual-tone='dark'] *) {
+  color: var(--vv-muted) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='bg-primary'] {
+  background-color: var(--vv-accent) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class~='bg-primary/10'], [class~='bg-primary/15'], [class~='bg-primary/20']) {
+  background-color: var(--vv-accent-soft) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class~='bg-primary-container'], [class~='hover:bg-primary-container']:hover) {
+  background-color: var(--vv-accent-strong) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is([class~='text-primary'], [class~='hover:text-primary']:hover) {
+  color: var(--vv-accent) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='border-primary'] {
+  border-color: var(--vv-accent) !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(button, a)[class~='text-white'][class*='bg-primary'],
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  :is(button, a)[class~='text-white'][class*='bg-primary-container'] {
+  color: #fff !important;
+}
+
+body:not([data-screen='giao_dien_mobile']):not([data-screen='ticket_qr'])
+  [class~='text-white'][class*='C94932'] {
+  color: #fff !important;
+}
+
+@media (max-width: 640px) {
+  body[data-screen='trang_chu'] [data-customer-header] > div {
+    gap: 0.5rem;
+  }
+}

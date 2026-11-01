@@ -1,0 +1,145 @@
+[
+  {
+    "viewport": 1440,
+    "scrollWidth": 1440,
+    "cards": [
+      {
+        "x": 272,
+        "y": 373,
+        "width": 290.65625,
+        "height": 106,
+        "align": "left",
+        "label": 386,
+        "icon": 388
+      },
+      {
+        "x": 574.65625,
+        "y": 373,
+        "width": 290.671875,
+        "height": 106,
+        "align": "left",
+        "label": 386,
+        "icon": 388
+      },
+      {
+        "x": 877.328125,
+        "y": 373,
+        "width": 290.65625,
+        "height": 106,
+        "align": "left",
+        "label": 386,
+        "icon": 388
+      }
+    ]
+  },
+  {
+    "heroUnchangedOutsideFacts": true
+  },
+  {
+    "expandedViewport": 1440,
+    "scrollWidth": 1440
+  },
+  {
+    "viewport": 768,
+    "scrollWidth": 768,
+    "cards": [
+      {
+        "x": 16,
+        "y": 349,
+        "width": 237.328125,
+        "height": 124,
+        "align": "left",
+        "label": 362,
+        "icon": 364
+      },
+      {
+        "x": 265.328125,
+        "y": 349,
+        "width": 237.328125,
+        "height": 124,
+        "align": "left",
+        "label": 362,
+        "icon": 364
+      },
+      {
+        "x": 514.65625,
+        "y": 349,
+        "width": 237.328125,
+        "height": 124,
+        "align": "left",
+        "label": 362,
+        "icon": 364
+      }
+    ]
+  },
+  {
+    "viewport": 640,
+    "scrollWidth": 640,
+    "cards": [
+      {
+        "x": 16,
+        "y": 414,
+        "width": 608,
+        "height": 106,
+        "align": "left",
+        "label": 427,
+        "icon": 429
+      },
+      {
+        "x": 16,
+        "y": 532,
+        "width": 608,
+        "height": 106,
+        "align": "left",
+        "label": 545,
+        "icon": 547
+      },
+      {
+        "x": 16,
+        "y": 650,
+        "width": 608,
+        "height": 106,
+        "align": "left",
+        "label": 663,
+        "icon": 665
+      }
+    ]
+  },
+  {
+    "viewport": 390,
+    "scrollWidth": 390,
+    "cards": [
+      {
+        "x": 16,
+        "y": 592,
+        "width": 358,
+        "height": 106,
+        "align": "left",
+        "label": 605,
+        "icon": 607
+      },
+      {
+        "x": 16,
+        "y": 710,
+        "width": 358,
+        "height": 106,
+        "align": "left",
+        "label": 723,
+        "icon": 725
+      },
+      {
+        "x": 16,
+        "y": 828,
+        "width": 358,
+        "height": 106,
+        "align": "left",
+        "label": 841,
+        "icon": 843
+      }
+    ]
+  },
+  {
+    "expandedViewport": 390,
+    "scrollWidth": 390
+  }
+]

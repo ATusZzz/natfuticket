@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #0b0f19;
+    color: #e2e8f0;
+  }
+}
+
+@layer components {
+  .creation-input {
+    @apply block w-full min-w-0 rounded-xl border border-[#E2DED5] bg-white px-3.5 py-3 text-sm text-[#20252B] placeholder:text-xs placeholder:text-[#899199] outline-none transition-colors focus:border-[#C94932] focus:ring-1 focus:ring-[#C94932];
+    color-scheme: light;
+  }
+  textarea.creation-input {
+    @apply resize-y;
+  }
+  .creation-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-[#C94932] px-5 py-3 text-sm text-white transition-colors hover:bg-[#A93624] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+  .creation-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-[#E2DED5] bg-white px-4 py-2.5 text-sm text-[#414A52] transition-colors hover:border-[#C94932]/40 hover:bg-[#FAE8E1] hover:text-[#A93624] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932];
+  }
+  .creation-link {
+    @apply rounded text-xs text-[#A93624] hover:text-[#20252B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932];
+  }
+  .creation-choice {
+    @apply flex cursor-pointer items-center gap-3 rounded-xl border border-[#E2DED5] bg-white p-4 text-sm text-[#414A52];
+  }
+  .creation-check {
+    @apply border-[#B9B4AA] bg-white text-[#C94932] focus:ring-[#C94932] focus:ring-offset-white;
+  }
+}
+
+[data-event-creation] input[type='datetime-local'] {
+  min-height: 46px;
+}

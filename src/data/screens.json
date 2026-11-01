@@ -1,0 +1,110 @@
+[
+  {
+    "page": "trang_chu",
+    "pageName": "HomePage",
+    "route": "/",
+    "title": "VéViệt"
+  },
+  {
+    "page": "tim_kiem_su_kien",
+    "pageName": "SearchPage",
+    "route": "/tim-kiem-su-kien",
+    "title": "VéViệt"
+  },
+  {
+    "page": "tao_su_kien",
+    "pageName": "CreateEventPage",
+    "route": "/tao-su-kien?step=info",
+    "title": "Tạo sự kiện | NATFU Ticket"
+  },
+  {
+    "page": "chi_tiet_su_kien",
+    "pageName": "EventDetailsPage",
+    "route": "/chi-tiet-su-kien",
+    "title": "VéViệt"
+  },
+  {
+    "page": "dang_nhap",
+    "pageName": "AuthPage",
+    "route": "/dang-nhap",
+    "title": "VéViệt"
+  },
+  {
+    "page": "quen_mat_khau",
+    "pageName": "ForgotPasswordPage",
+    "route": "/quen-mat-khau",
+    "title": "Quên mật khẩu | NATFU Ticket"
+  },
+  {
+    "page": "xac_thuc_otp",
+    "pageName": "OtpPage",
+    "route": "/xac-thuc-otp",
+    "title": "Xác thực OTP | NATFU Ticket"
+  },
+  {
+    "page": "ve_cua_toi",
+    "pageName": "MyTicketsPage",
+    "route": "/ve-cua-toi",
+    "title": "VéViệt"
+  },
+  {
+    "page": "thanh_toan",
+    "pageName": "CheckoutPage",
+    "route": "/thanh-toan",
+    "title": "VéViệt"
+  },
+  {
+    "page": "ticket_qr",
+    "pageName": "ElectronicTicketPage",
+    "route": "/ticket-qr",
+    "title": "VéViệt"
+  },
+  {
+    "page": "tong_quan_btc",
+    "pageName": "OrganizerDashboardPage",
+    "route": "/tong-quan-btc",
+    "title": "VéViệt"
+  },
+  {
+    "page": "tong_quan_admin",
+    "pageName": "AdminDashboardPage",
+    "route": "/tong-quan-admin",
+    "title": "VéViệt"
+  },
+  {
+    "page": "quan_ly_nguoi_dung",
+    "pageName": "AdminUsersPage",
+    "route": "/quan-ly-nguoi-dung",
+    "title": "Quản lý người dùng & vai trò | VéViệt"
+  },
+  {
+    "page": "cau_hinh_he_thong",
+    "pageName": "AdminSystemSettingsPage",
+    "route": "/cau-hinh-he-thong",
+    "title": "Cấu hình hệ thống | VéViệt"
+  },
+  {
+    "page": "quan_ly_banner",
+    "pageName": "BannerManagementPage",
+    "route": "/quan-ly-banner",
+    "title": "VéViệt"
+  },
+  {
+    "page": "bao_cao_doanh_thu",
+    "pageName": "RevenueReportPage",
+    "route": "/bao-cao-doanh-thu",
+    "title": "VéViệt"
+  },
+  {
+    "page": "soat_ve",
+    "pageName": "CheckInPage",
+    "route": "/soat-ve",
+    "title": "VéViệt"
+  },
+  {
+    "page": "giao_dien_mobile",
+    "pageName": "MobileScannerPage",
+    "route": "/giao-dien-mobile",
+    "title": "VéViệt Scanner - Kiểm Soát Vé Sự Kiện"
+  }
+]

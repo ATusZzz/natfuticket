@@ -1,0 +1,127 @@
+import { categories } from './categories.js';
+
+export const creationSteps = [
+  { id: 'info', title: 'Thông tin sự kiện', shortTitle: 'Thông tin' },
+  { id: 'tickets', title: 'Suất diễn & loại vé', shortTitle: 'Suất diễn & vé' },
+  { id: 'review', title: 'Kiểm tra bản nháp', shortTitle: 'Kiểm tra' },
+];
+
+export const eventCategories = categories.filter(({ id }) => id !== 'all');
+
+export const makeTicket = () => ({
+  id: crypto.randomUUID(),
+  name: '',
+  description: '',
+  price: '',
+  totalQuantity: '',
+  maxPerOrder: '8',
+  saleStart: '',
+  saleEnd: '',
+});
+
+export const makeShow = () => ({
+  id: crypto.randomUUID(),
+  start: '',
+  end: '',
+  tickets: [makeTicket()],
+});
+
+export const makeEventDraft = () => ({
+  name: '',
+  category: '',
+  description: '',
+  cover: null,
+  logo: null,
+  seatingMap: null,
+  venue: { name: '', city: '', address: '', capacity: '' },
+  shows: [makeShow()],
+});
+
+// Form values without an explicit offset represent Vietnam local time (UTC+7).
+export const eventTimestamp = (value) =>
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? Date.parse(`${value}:00+07:00`) : NaN;
+
+export const formatEventDate = (value) =>
+  new Intl.DateTimeFormat('vi-VN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(new Date(eventTimestamp(value)));
+
+export const formatEventMoney = (value) => `${Number(value).toLocaleString('vi-VN')}đ`;
+
+const integerInRange = (value, min, max) =>
+  String(value).trim() !== '' &&
+  Number.isSafeInteger(Number(value)) &&
+  Number(value) >= min &&
+  Number(value) <= max;
+
+export function validateCreationStep(draft, step) {
+  const errors = {};
+  const requireText = (key, value, message) => {
+    if (!value.trim()) errors[key] = message;
+  };
+
+  if (step === 0) {
+    requireText('name', draft.name, 'Vui lòng nhập tên sự kiện.');
+    if (!eventCategories.some(({ id }) => id === draft.category)) errors.category = 'Vui lòng chọn danh mục.';
+    if (!draft.cover) errors.cover = 'Vui lòng tải ảnh bìa sự kiện.';
+    requireText('description', draft.description, 'Vui lòng nhập phần giới thiệu sự kiện.');
+    requireText('venue.name', draft.venue.name, 'Vui lòng nhập tên địa điểm.');
+    requireText('venue.city', draft.venue.city, 'Vui lòng nhập tỉnh/thành phố.');
+    requireText('venue.address', draft.venue.address, 'Vui lòng nhập địa chỉ tổ chức.');
+    if (
+      draft.venue.capacity.trim() &&
+      !integerInRange(draft.venue.capacity, 1, 10000000)
+    )
+      errors['venue.capacity'] = 'Sức chứa phải là số nguyên dương.';
+  }
+
+  if (step === 1) {
+    if (!draft.shows.length) errors.shows = 'Sự kiện cần ít nhất một suất diễn.';
+    draft.shows.forEach((show) => {
+      const key = `shows.${show.id}`;
+      const start = eventTimestamp(show.start);
+      const end = eventTimestamp(show.end);
+      if (!Number.isFinite(start) || start <= Date.now())
+        errors[`${key}.start`] = 'Chọn thời gian bắt đầu trong tương lai.';
+      if (!Number.isFinite(end) || end <= start)
+        errors[`${key}.end`] = 'Thời gian kết thúc phải sau thời gian bắt đầu.';
+      if (!show.tickets.length) errors[`${key}.tickets`] = 'Suất diễn cần ít nhất một loại vé.';
+
+      // Exception Flow [22]: tổng số vé không được vượt sức chứa Venue
+      const venueCapacity = draft.venue.capacity ? Number(draft.venue.capacity) : Infinity;
+      const totalTickets = show.tickets.reduce((sum, t) => sum + (Number(t.totalQuantity) || 0), 0);
+      if (Number.isFinite(venueCapacity) && venueCapacity > 0 && totalTickets > venueCapacity) {
+        errors[`${key}.tickets`] = `Tổng số vé (${totalTickets.toLocaleString('vi-VN')}) vượt sức chứa địa điểm (${venueCapacity.toLocaleString('vi-VN')} người) theo Exception Flow [22].`;
+      }
+
+      const names = show.tickets.map((ticket) => ticket.name.trim().toLocaleLowerCase('vi-VN'));
+      show.tickets.forEach((ticket, index) => {
+        const ticketKey = `${key}.tickets.${ticket.id}`;
+        const saleStart = eventTimestamp(ticket.saleStart);
+        const saleEnd = eventTimestamp(ticket.saleEnd);
+        requireText(`${ticketKey}.name`, ticket.name, 'Vui lòng nhập tên loại vé.');
+        if (names[index] && names.indexOf(names[index]) !== index)
+          errors[`${ticketKey}.name`] = 'Tên loại vé bị trùng trong suất diễn này.';
+        if (!integerInRange(ticket.price, 0, 1000000000))
+          errors[`${ticketKey}.price`] = 'Nhập giá vé nguyên từ 0 đến 1.000.000.000đ.';
+        if (!integerInRange(ticket.totalQuantity, 1, 1000000))
+          errors[`${ticketKey}.totalQuantity`] = 'Số lượng phải là số nguyên từ 1 đến 1.000.000.';
+        if (!integerInRange(ticket.maxPerOrder, 1, Number(ticket.totalQuantity)))
+          errors[`${ticketKey}.maxPerOrder`] = 'Số vé tối đa phải từ 1 đến tổng số vé.';
+        if (!Number.isFinite(saleStart))
+          errors[`${ticketKey}.saleStart`] = 'Vui lòng chọn thời gian mở bán.';
+        if (!Number.isFinite(saleEnd) || saleEnd <= saleStart || saleEnd > start)
+          errors[`${ticketKey}.saleEnd`] = 'Đóng bán phải sau mở bán và không muộn hơn giờ bắt đầu suất diễn.';
+      });
+    });
+  }
+  return errors;
+}
+
+export const firstInvalidCreationStep = (draft) => {
+  for (let index = 0; index < creationSteps.length - 1; index++)
+    if (Object.keys(validateCreationStep(draft, index)).length) return index;
+  return creationSteps.length - 1;
+};

@@ -1,0 +1,14 @@
+{
+  "id": "tong_quan_admin",
+  "htmlClass": "dark",
+  "lang": "vi",
+  "bodyClass": "bg-[#070e1d] font-body-md text-slate-100 antialiased selection:bg-primary/20 selection:text-primary",
+  "title": "VéViệt",
+  "viewport": "width=device-width, initial-scale=1.0",
+  "links": [
+    {
+      "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200",
+      "rel": "stylesheet"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "quen_mat_khau",
+  "htmlClass": "dark",
+  "lang": "vi",
+  "bodyClass": "bg-background font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white",
+  "title": "Quên mật khẩu | NATFU Ticket",
+  "viewport": "width=device-width, initial-scale=1.0",
+  "links": [
+    {
+      "href": "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap",
+      "rel": "stylesheet"
+    }
+  ]
+}

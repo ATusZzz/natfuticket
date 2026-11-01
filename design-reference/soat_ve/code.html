@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-secondary-fixed-variant": "#8b1a00",
+          "primary": "#adc6ff",
+          "inverse-on-surface": "#293040",
+          "surface-bright": "#323949",
+          "on-secondary": "#630f00",
+          "on-background": "#dce2f7",
+          "primary-fixed-dim": "#adc6ff",
+          "on-primary": "#002e6a",
+          "on-primary-container": "#00285d",
+          "on-tertiary": "#003824",
+          "outline": "#8c909f",
+          "on-secondary-container": "#ffbeaf",
+          "outline-variant": "#424754",
+          "surface-tint": "#adc6ff",
+          "tertiary-fixed": "#6ffbbe",
+          "surface-container-high": "#232a3a",
+          "surface-container-highest": "#2e3545",
+          "on-tertiary-fixed-variant": "#005236",
+          "surface-dim": "#0c1322",
+          "on-error-container": "#ffdad6",
+          "surface": "#0c1322",
+          "on-primary-fixed-variant": "#004395",
+          "error": "#ffb4ab",
+          "secondary-fixed": "#ffdad2",
+          "on-surface": "#dce2f7",
+          "tertiary-container": "#00a572",
+          "surface-container-low": "#141b2b",
+          "on-tertiary-container": "#00311f",
+          "inverse-surface": "#dce2f7",
+          "tertiary": "#4edea3",
+          "primary-fixed": "#d8e2ff",
+          "primary-container": "#4d8eff",
+          "tertiary-fixed-dim": "#4edea3",
+          "on-tertiary-fixed": "#002113",
+          "on-error": "#690005",
+          "surface-container": "#191f2f",
+          "background": "#070e1d",
+          "on-secondary-fixed": "#3d0600",
+          "surface-variant": "#2e3545",
+          "secondary-container": "#a92100",
+          "on-primary-fixed": "#001a42",
+          "secondary": "#ffb4a3",
+          "inverse-primary": "#005ac2",
+          "error-container": "#93000a",
+          "surface-container-lowest": "#070e1d",
+          "secondary-fixed-dim": "#ffb4a3",
+          "on-surface-variant": "#c2c6d6"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "space-xl": "2.5rem",
+          "space-md": "1rem",
+          "gutter-mobile": "1rem",
+          "space-xs": "0.25rem",
+          "margin": "2rem",
+          "gutter": "1.5rem",
+          "margin-mobile": "1rem",
+          "space-lg": "1.5rem"
+        },
+        "fontFamily": {
+          "body-md": ["Plus Jakarta Sans"],
+          "label-lg": ["Space Grotesk"],
+          "body-lg": ["Plus Jakarta Sans"],
+          "headline-xl": ["Space Grotesk"],
+          "headline-xl-mobile": ["Space Grotesk"],
+          "headline-md": ["Space Grotesk"],
+          "headline-lg": ["Space Grotesk"],
+          "headline-sm": ["Space Grotesk"],
+          "label-md": ["Space Grotesk"],
+          "headline-lg-mobile": ["Space Grotesk"],
+          "body-sm": ["Plus Jakarta Sans"],
+          "label-sm": ["Space Grotesk"]
+        },
+        "fontSize": {
+          "body-md": ["1rem", {"lineHeight": "1.5rem", "fontWeight": "400"}],
+          "label-lg": ["0.875rem", {"lineHeight": "1.25rem", "letterSpacing": "0.05em", "fontWeight": "600"}],
+          "body-lg": ["1.125rem", {"lineHeight": "1.75rem", "fontWeight": "400"}],
+          "headline-xl": ["3.5rem", {"lineHeight": "4rem", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+          "headline-xl-mobile": ["2.25rem", {"lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+          "headline-md": ["1.5rem", {"lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "headline-lg": ["2.5rem", {"lineHeight": "3rem", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+          "headline-sm": ["1.25rem", {"lineHeight": "1.75rem", "fontWeight": "600"}],
+          "label-md": ["0.75rem", {"lineHeight": "1rem", "letterSpacing": "0.08em", "fontWeight": "600"}],
+          "headline-lg-mobile": ["1.75rem", {"lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "body-sm": ["0.875rem", {"lineHeight": "1.25rem", "fontWeight": "400"}],
+          "label-sm": ["0.625rem", {"lineHeight": "0.875rem", "letterSpacing": "0.1em", "fontWeight": "700"}]
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary/20 selection:text-primary">
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-[#0c1322]/90 backdrop-blur-md border-b border-[#232f45] shadow-lg">
+<div class="h-16 px-gutter-mobile lg:px-margin flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-xs shrink-0" data-path="kham-pha" href="#">
+<img alt="VéViệt Brand Logo" class="h-8 w-auto object-contain brightness-110 drop-shadow-[0_0_8px_rgba(173,198,255,0.3)]" src="https://lh3.googleusercontent.com/aida/AEtjO1XqVRL0dHnzfqzbsLWEzsECGex_PpbWuxFJ68nzCvJYgs4VzCqc80QnyQDyl58SHONuZpErlg-U9J-Ox1zLNXVVTm-OeSYZ1wK3EkWxjokU4Qft3g7z0Y-0pwlSdaNe6hzKjZM-vQxh1kh1RKHOHRjikcldYZo3AKa0Xc6rhyksHtil1VLG78Vqs1WBolGO2Nj7H7V8cCYoolVrWwiZYomNp7sWDKASCBA2NJ_906ca86eEncjdNLbSHg"/>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight font-extrabold font-headline-sm">VéViệt</span>
+</a>
+<span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/30 text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">Bàn Làm Việc</span>
+</div>
+<div class="flex items-center gap-space-md">
+<a class="hidden sm:flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" data-path="kham-pha" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Về trang chủ VéViệt</span>
+</a>
+<button aria-label="Thông báo hệ thống" class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#fe5d39] ring-2 ring-[#0c1322]"></span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-xs border-l border-[#232f45]">
+<img alt="Admin / Organizer Avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/30" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04tj1n9lqUC29ugF9pswzKjfRB3kVUTf1qK_MwyyLZpLXCi_xgLIkcWDpEacWo7FUfLIAxtNsgzNcQO0goUssVhkdfm2igIaSmmDEIFbbkZqdnruimGeL5WuO3DRWks2wgSb32yoJVZZgOYcZmo2cII4AXc6P-NlAxn1zzXxczhYGxHtPz-NAn6DGj_I1kc2ThjpdFw88aNn3UEDE6WpOk-6VvVGFT-iqP92Al3XI2xbJMLJezE6F"/>
+<div class="hidden md:block text-left">
+<p class="font-label-md text-label-md text-on-surface leading-tight font-semibold">Quản Trị Viên</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">admin@veviet.vn</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<aside class="fixed top-16 left-0 bottom-0 w-64 bg-[#141b2b] border-r border-[#232f45] p-space-md overflow-y-auto z-40 hidden lg:block">
+<div class="space-y-space-lg">
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Ban Tổ Chức</p>
+<nav class="space-y-1">
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="tong-quan-ban-to-chuc" href="#">Tổng quan số liệu</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="quan-ly-su-kien" href="#">Quản lý sự kiện</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="tao-su-kien-moi" href="#">Tạo sự kiện mới</a>
+<a aria-current="page" class="flex items-center px-space-sm py-2 rounded-xl transition-colors bg-primary/15 border border-primary/30 text-primary font-semibold shadow-[0_0_12px_rgba(173,198,255,0.1)]" data-path="soat-ve-checkin" href="#">Soát vé &amp; Check-in</a>
+</nav>
+</div>
+<div>
+<p class="px-space-sm mb-space-xs font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Quản Trị Hệ Thống</p>
+<nav class="space-y-1">
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="quan-tri-he-thong" href="#">Duyệt sự kiện &amp; Đối tác</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="quan-ly-nguoi-dung" href="#">Quản lý người dùng</a>
+<a class="flex items-center px-space-sm py-2 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-[#191f2f] hover:text-on-surface transition-colors" data-path="bao-cao-tai-chinh" href="#">Báo cáo tài chính</a>
+</nav>
+</div>
+</div>
+</aside>
+<main class="w-full pt-16 lg:pl-64 bg-[#070e1d] min-h-screen"><div class="flex flex-col w-full font-body-md text-on-surface">
+<div class="p-gutter-mobile lg:p-margin space-y-space-md max-w-7xl mx-auto w-full">
+<!-- Top Station Header Panel -->
+<div class="bg-[#0c1322] border border-[#232f45] rounded-xl p-space-md lg:p-space-lg shadow-xl flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-14 h-14 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(173,198,255,0.15)]">
+<span class="material-symbols-outlined text-[32px]">qr_code_scanner</span>
+</div>
+<div class="space-y-1.5 min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-[#fe5d39]/20 border border-[#fe5d39]/40 text-[#ffb4a3] font-label-sm text-label-sm uppercase tracking-wider font-bold">Trực Tiếp Cổng Vào</span>
+<span class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]"></span>
+              Trực Tuyến - Đồng Bộ Tức Thì (&lt; 50ms)
+            </span>
+</div>
+<h1 class="font-headline-md text-headline-md lg:font-headline-lg lg:text-headline-lg text-on-surface tracking-tight font-extrabold truncate">
+            LIVE CONCERT: ANH TRAI VƯỢT NGÀN CHÔNG GAI 2025
+          </h1>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1 text-primary font-bold">
+<span class="material-symbols-outlined text-[18px]">meeting_room</span>
+              CỔNG A - CỬA SỐ 3 (Lối Fanzone VIP &amp; VVIP)
+            </span>
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+              Nhân viên: <strong class="text-on-surface">Lê Văn Minh</strong> (Ca tối 17:00 - 20:30)
+            </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-end xl:self-center">
+<button class="h-11 px-4 rounded-xl bg-[#141b2b] border border-[#232f45] text-on-surface hover:bg-[#191f2f] hover:border-outline transition-all flex items-center gap-2 font-label-md text-label-md font-semibold" id="btnFlashlight">
+<span class="material-symbols-outlined text-[20px]">flashlight_on</span>
+<span>Đèn Flash</span>
+</button>
+<button class="h-11 px-4 rounded-xl bg-[#141b2b] border border-[#232f45] text-on-surface hover:bg-[#191f2f] hover:border-outline transition-all flex items-center gap-2 font-label-md text-label-md font-semibold" id="btnSoundToggle">
+<span class="material-symbols-outlined text-[20px]" id="soundIcon">volume_up</span>
+<span id="soundLabel">Âm Báo: Bật</span>
+</button>
+</div>
+</div>
+<!-- Live Attendance Metrix / Progress -->
+<div class="bg-[#0c1322] border border-[#232f45] rounded-xl p-space-md shadow-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">analytics</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Tiến Độ Quét Vé Thời Gian Thực</span>
+</div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">
+          Đã Check-in: <span class="text-primary font-extrabold" id="checkedInCount">1.845</span> / <span class="text-on-surface-variant font-semibold">2.500</span> vé
+          <span class="ml-2 px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary font-label-md text-label-md font-extrabold">73.8%</span>
+</div>
+</div>
+<div class="w-full h-3 rounded-full bg-[#141b2b] border border-[#232f45] overflow-hidden p-0.5">
+<div class="h-full rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)] transition-all duration-500" style="width: 73.8%"></div>
+</div>
+<div class="flex justify-between items-center mt-2.5 text-on-surface-variant font-label-sm text-label-sm">
+<span>Khởi tạo cổng lúc: 16:30</span>
+<span class="font-semibold text-emerald-400 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Tốc độ xử lý: ~24 vé/phút
+          </span>
+<span>Còn lại: 655 vé</span>
+</div>
+</div>
+<!-- Main Dual Workstation Zone -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- Left Column: Camera Scanner & Manual Input -->
+<div class="lg:col-span-6 space-y-space-md">
+<!-- Live Viewfinder Panel -->
+<div class="bg-[#0c1322] border border-[#232f45] rounded-xl p-space-md shadow-xl flex flex-col">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-lg text-label-lg font-bold flex items-center gap-2 text-emerald-400">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              CAMERA QUÉT MÃ QR TỰ ĐỘNG
+            </span>
+<span class="px-2.5 py-0.5 rounded-full bg-[#141b2b] border border-[#232f45] text-on-surface-variant font-label-sm text-label-sm">
+              Camera 01 (HD 60fps)
+            </span>
+</div>
+<!-- Camera Simulated Viewport -->
+<div class="relative w-full aspect-video sm:aspect-[4/3] rounded-lg bg-black overflow-hidden flex items-center justify-center border border-[#232f45]">
+<div class="bg-cover bg-center absolute inset-0 opacity-40" data-alt="Concert gate crowd silhouette with bright concert stage lights in the background, night live performance entrance arena with laser reflections" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCIl8iPYEAum-kIY6EBhC3zIqj62bUKn-X6jh2Gp5ogfHFA_K8l22xoTZj2uWs_mpJ4ZgvIJQADUsWVNnJWLQlZUXb1CQz3-V6JigUHkwa5XzQPuY-cV6OxOBAg4rAKcDtLadNmd9qmANByBNhaADHAIKhujcKR_yMwWVdJ4mWPx77mrhxt6g4s1--2t8EGZHDn3F1KeafjYKe9k8B_en-5IwKnHfh88xpJvoYnsJBhSJ__1pGpd5Ww')"></div>
+<!-- Glowing Neon Green Scanning Matrix Overlay -->
+<div class="relative z-10 w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+<!-- Glowing neon green corner brackets -->
+<div class="absolute top-0 left-0 w-8 h-8 rounded-tl-lg" style="box-shadow: -4px -4px 0 0 #4edea3, -4px -4px 12px 0 rgba(78, 222, 163, 0.7);"></div>
+<div class="absolute top-0 right-0 w-8 h-8 rounded-tr-lg" style="box-shadow: 4px -4px 0 0 #4edea3, 4px -4px 12px 0 rgba(78, 222, 163, 0.7);"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 rounded-bl-lg" style="box-shadow: -4px 4px 0 0 #4edea3, -4px 4px 12px 0 rgba(78, 222, 163, 0.7);"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 rounded-br-lg" style="box-shadow: 4px 4px 0 0 #4edea3, 4px 4px 12px 0 rgba(78, 222, 163, 0.7);"></div>
+<!-- Laser line animation simulation -->
+<div class="absolute inset-x-2 h-0.5 bg-emerald-400 shadow-[0_0_16px_#4edea3,0_0_8px_#6ffbbe] animate-pulse"></div>
+<!-- Center aiming hint -->
+<div class="text-center p-2.5 rounded-lg bg-black/75 backdrop-blur-md border border-white/10 pointer-events-none">
+<span class="material-symbols-outlined text-emerald-400 text-[28px] drop-shadow-[0_0_8px_rgba(78,222,163,0.6)]">fit_screen</span>
+<p class="font-label-sm text-label-sm text-on-surface tracking-wide mt-1">Đưa mã QR trên VéViệt App hoặc Vé Giấy vào khung</p>
+</div>
+</div>
+<!-- Top scanner metrics overlay -->
+<div class="absolute top-3 left-3 bg-[#070e1d]/85 backdrop-blur-md px-3 py-1 rounded-full border border-emerald-400/30 text-emerald-400 font-label-sm text-label-sm flex items-center gap-1.5 font-mono shadow-md">
+<span class="material-symbols-outlined text-[14px]">center_focus_strong</span>
+<span>FOCUS AUTO · ISO 400</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-sm mt-space-md">
+<button class="py-3 px-4 rounded-xl bg-[#141b2b] hover:bg-[#1a2438] border border-[#232f45] text-on-surface font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 transition-all" id="btnSwitchCam">
+<span class="material-symbols-outlined text-[20px]">cameraswitch</span>
+<span>Đổi Camera</span>
+</button>
+<button class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-label-lg text-label-lg font-extrabold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition-all" id="btnTriggerScan">
+<span class="material-symbols-outlined text-[22px]">photo_camera</span>
+<span>Quét Lại Ngay</span>
+</button>
+</div>
+</div>
+<!-- Manual Lookup Fallback Box -->
+<div class="bg-[#0c1322] border border-[#232f45] rounded-xl p-space-md shadow-xl">
+<div class="flex items-center gap-2 mb-space-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">keyboard</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Nhập Thủ Công (Khi mã QR rách / lỗi màn hình)</span>
+</div>
+<form class="flex flex-col sm:flex-row gap-space-xs" id="manualCheckinForm">
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-3.5 flex items-center text-outline pointer-events-none">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</span>
+<input class="w-full h-12 pl-11 pr-3 rounded-xl bg-[#141b2b] border border-[#232f45] text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary focus:bg-[#191f2f] transition-all uppercase" id="manualInput" placeholder="Nhập Mã vé (#VV-...), CCCD hoặc SĐT khách..." type="text" value="VV-AT-998812"/>
+</div>
+<button class="h-12 px-6 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shrink-0 transition-all shadow-[0_0_16px_rgba(173,198,255,0.25)]" type="submit">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Kiểm Tra Ngay</span>
+</button>
+</form>
+<div class="flex flex-wrap gap-2 mt-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1.5">
+              Gợi ý phím tắt: 
+              <kbd class="px-2 py-0.5 rounded bg-[#141b2b] border border-[#232f45] font-mono text-[11px] font-bold text-on-surface">F2</kbd> Ô nhập liệu
+              <kbd class="px-2 py-0.5 rounded bg-[#141b2b] border border-[#232f45] font-mono text-[11px] font-bold text-on-surface">Space</kbd> Xác nhận vào
+            </span>
+</div>
+</div>
+</div>
+<!-- Right Column: Verification Results (Active Pass & Error Reference) -->
+<div class="lg:col-span-6 space-y-space-md">
+<!-- Active Success Card: Sleek dark emerald green gradient container -->
+<div class="bg-gradient-to-b from-[#063022] to-[#0c1b18] border border-emerald-500/40 rounded-2xl p-space-md lg:p-space-lg shadow-[0_0_30px_rgba(16,185,129,0.15)] relative overflow-hidden" id="verifiedCard">
+<!-- State Header Banner -->
+<div class="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white -mx-space-md -mt-space-md lg:-mx-space-lg lg:-mt-space-lg p-space-md flex items-center justify-between mb-space-md shadow-md">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-white text-emerald-700 flex items-center justify-center shadow-lg shrink-0">
+<span class="material-symbols-outlined text-[32px] font-extrabold">done_all</span>
+</div>
+<div>
+<p class="font-headline-sm text-headline-sm font-extrabold tracking-tight uppercase text-white drop-shadow-sm">
+                  VÉ HỢP LỆ - ĐƯỢC PHÉP VÀO
+                </p>
+<p class="font-label-sm text-label-sm text-emerald-100 font-medium">Xác thực mã QR mã hóa cấp 3 thành công</p>
+</div>
+</div>
+<div class="text-right hidden sm:block">
+<span class="px-3 py-1 rounded-full bg-emerald-800/80 border border-emerald-400/40 font-mono text-label-sm text-label-sm font-bold text-white shadow-inner">
+                CỔNG A3
+              </span>
+</div>
+</div>
+<!-- Customer & Ticket Specifics Grid -->
+<div class="space-y-space-md">
+<div class="flex items-center gap-space-md bg-[#0a1f1a]/80 border border-emerald-500/20 p-space-md rounded-xl">
+<img class="w-20 h-20 rounded-xl object-cover ring-2 ring-emerald-400/40 shadow-md shrink-0" data-alt="Modern Vietnamese professional female portrait smiling with warm stadium lighting, clear ID verification photo style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4XIveX424XjX5Y-xr8baYS4vEzVntgZW93xxxEk4f56Adfsbtd9prea9FZ9wpEp4ygziTY89hcRj38CesE2d7iYWiSAtQVI0rTyhmE0Neju8lEVjZAL0S1XTk4Jip6t00-TZLe03jSL3lmls8p5UQf5r4BM1rqDMBLnbNAOWlth8DkTuZaTVew3BMHS0WHmGmoclYse2uDbSF-TsNqW5gCwMHOZr0XrVxDW3km6BX2CE8RnzDeBlY"/>
+<div class="min-w-0 flex-1">
+<span class="font-label-sm text-label-sm text-emerald-300 font-bold uppercase tracking-wider">Họ &amp; Tên Khách Hàng</span>
+<p class="font-headline-md text-headline-md font-extrabold text-white truncate drop-shadow-sm">NGUYỄN THỊ MAI ANH</p>
+<div class="flex flex-wrap items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-emerald-100">SĐT: 098****321</span>
+<span class="text-emerald-500/60">•</span>
+<span class="font-label-sm text-label-sm text-emerald-100">CCCD: 001198******</span>
+</div>
+</div>
+</div>
+<!-- Ticket Tier Details -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-sm bg-[#0c1f1a]/90 border border-emerald-500/20 p-space-md rounded-xl">
+<div class="col-span-2 sm:col-span-1">
+<p class="font-label-sm text-label-sm text-emerald-300 font-semibold">Hạng Vé</p>
+<span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-[#fe5d39] text-white font-label-md text-label-md font-extrabold shadow-[0_0_8px_rgba(254,93,57,0.4)]">
+                  VIP FANZONE
+                </span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-emerald-300 font-semibold">Vị Trí Chỗ Ngồi</p>
+<p class="font-headline-sm text-headline-sm font-extrabold text-primary mt-0.5">Khán đài A1</p>
+<p class="font-label-sm text-label-sm text-white font-bold">Hàng E - Ghế 12</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-emerald-300 font-semibold">Quyền Lợi Kèm</p>
+<p class="font-label-md text-label-md font-bold text-white mt-0.5">Vòng Tay + Lightstick</p>
+<span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                  Đã cấp phát quà tặng
+                </span>
+</div>
+</div>
+<!-- Scan Meta Strip -->
+<div class="flex flex-wrap items-center justify-between text-emerald-200/80 font-label-sm text-label-sm px-1">
+<div>Mã vé: <strong class="text-white font-mono font-bold">#VV-AT-998812</strong></div>
+<div>Thời gian quét: <strong class="text-white font-mono font-bold">18:24:15 - 15/04/2025</strong></div>
+</div>
+<!-- Big Confirmation CTA Button -->
+<button class="w-full py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-headline-sm text-headline-sm font-extrabold tracking-wide flex items-center justify-center gap-3 shadow-[0_0_25px_rgba(52,211,153,0.5)] transition-all" id="btnConfirmEntry">
+<span class="material-symbols-outlined text-[28px] font-bold">door_sliding</span>
+<span>XÁC NHẬN CHO VÀO CỔNG (ENTER)</span>
+</button>
+</div>
+</div>
+<!-- Error State Warning Card: Dark ruby/crimson alert card -->
+<div class="bg-gradient-to-br from-[#3b0b13] to-[#1e070c] border border-red-500/40 rounded-xl p-space-md shadow-[0_0_25px_rgba(239,68,68,0.15)]">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-[#dc2626] text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-900/50">
+<span class="material-symbols-outlined text-[24px]">gpp_bad</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h2 class="font-label-lg text-label-lg font-bold text-red-300 uppercase tracking-wide">Cảnh Báo Gian Lận / Trùng Vé</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-500/40 text-red-300 font-label-sm text-label-sm font-bold">Mã Lỗi: #ERR-USED</span>
+</div>
+<p class="font-body-md text-body-md text-red-100 mt-1 font-medium leading-relaxed">
+                ❌ <strong>VÉ KHÔNG HỢP LỆ:</strong> Vé mã <strong class="text-white">#VV-AT-102941</strong> đã được check-in lúc <strong class="text-white">18:10:04</strong> tại <strong class="text-white">Cổng B - Cửa số 1</strong>. Không thể tái sử dụng!
+              </p>
+<div class="mt-3 flex flex-wrap items-center gap-space-sm">
+<button class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-label-sm text-label-sm font-bold shadow-md transition-all">
+                  Báo Cho Trưởng Ca Soát Vé
+                </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-[#2b0c13] hover:bg-[#38111a] border border-red-500/30 text-red-200 font-label-sm text-label-sm font-semibold transition-all">
+                  Xem Lịch Sử Quét Của Vé Này
+                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Log: 5 Most Recent Scans -->
+<div class="bg-[#0c1322] border border-[#232f45] rounded-xl p-space-md shadow-xl">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">history</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Nhật Ký 5 Lượt Quét Gần Nhất Tại Cửa 3</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Tự động cập nhật mỗi 2 giây</span>
+</div>
+<div class="overflow-x-auto rounded-lg border border-[#232f45]">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-[#141b2b] text-outline font-label-sm text-label-sm uppercase tracking-wider border-b border-[#232f45]">
+<th class="py-3 px-3">Thời Gian</th>
+<th class="py-3 px-3">Mã Vé</th>
+<th class="py-3 px-3">Khách Hàng</th>
+<th class="py-3 px-3">Hạng Vé</th>
+<th class="py-3 px-3">Cổng Quét</th>
+<th class="py-3 px-3 text-right">Trạng Thái</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#232f45] text-body-md font-body-md" id="recentScansTable">
+<tr class="bg-[#141b2b] hover:bg-[#1a2438] transition-colors">
+<td class="py-3 px-3 font-mono font-medium text-on-surface">18:24:15</td>
+<td class="py-3 px-3 font-mono font-bold text-primary">#VV-AT-998812</td>
+<td class="py-3 px-3 font-semibold text-on-surface">Nguyễn Thị Mai Anh</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-[#fe5d39]/20 border border-[#fe5d39]/40 text-[#ffb4a3] font-label-sm text-label-sm font-bold">VIP FANZONE</span></td>
+<td class="py-3 px-3 text-on-surface-variant">Cổng A - Cửa 3</td>
+<td class="py-3 px-3 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Hợp Lệ
+                </span>
+</td>
+</tr>
+<tr class="bg-[#0c1322] hover:bg-[#1a2438] transition-colors">
+<td class="py-3 px-3 font-mono font-medium text-on-surface">18:23:40</td>
+<td class="py-3 px-3 font-mono font-bold text-primary">#VV-AT-998811</td>
+<td class="py-3 px-3 font-semibold text-on-surface">Trần Hoàng Long</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-primary/20 border border-primary/40 text-primary font-label-sm text-label-sm font-bold">VVIP LOUNGE</span></td>
+<td class="py-3 px-3 text-on-surface-variant">Cổng A - Cửa 3</td>
+<td class="py-3 px-3 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Hợp Lệ
+                </span>
+</td>
+</tr>
+<tr class="bg-[#240b12] hover:bg-[#2e1018] transition-colors border-l-2 border-l-red-500">
+<td class="py-3 px-3 font-mono font-medium text-error">18:22:10</td>
+<td class="py-3 px-3 font-mono font-bold text-error">#VV-AT-102941</td>
+<td class="py-3 px-3 font-semibold text-white">Phạm Quốc Hùng</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-[#1e2433] border border-[#3b4458] text-on-surface-variant font-label-sm text-label-sm font-bold">VIP STANDING</span></td>
+<td class="py-3 px-3 text-on-surface-variant">Cổng A - Cửa 3</td>
+<td class="py-3 px-3 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-950/90 border border-red-500/50 text-red-300 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Trùng Vé
+                </span>
+</td>
+</tr>
+<tr class="bg-[#0c1322] hover:bg-[#1a2438] transition-colors">
+<td class="py-3 px-3 font-mono font-medium text-on-surface">18:21:05</td>
+<td class="py-3 px-3 font-mono font-bold text-primary">#VV-AT-874120</td>
+<td class="py-3 px-3 font-semibold text-on-surface">Võ Minh Trang</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-[#fe5d39]/20 border border-[#fe5d39]/40 text-[#ffb4a3] font-label-sm text-label-sm font-bold">VIP FANZONE</span></td>
+<td class="py-3 px-3 text-on-surface-variant">Cổng A - Cửa 3</td>
+<td class="py-3 px-3 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Hợp Lệ
+                </span>
+</td>
+</tr>
+<tr class="bg-[#141b2b] hover:bg-[#1a2438] transition-colors">
+<td class="py-3 px-3 font-mono font-medium text-on-surface">18:19:50</td>
+<td class="py-3 px-3 font-mono font-bold text-primary">#VV-AT-998700</td>
+<td class="py-3 px-3 font-semibold text-on-surface">Đỗ Tuấn Khang</td>
+<td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-[#fe5d39]/20 border border-[#fe5d39]/40 text-[#ffb4a3] font-label-sm text-label-sm font-bold">VIP FANZONE</span></td>
+<td class="py-3 px-3 text-on-surface-variant">Cổng A - Cửa 3</td>
+<td class="py-3 px-3 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-400 font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Hợp Lệ
+                </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initCheckinInteractions() {
+    let count = 1845;
+    const countEl = document.getElementById('checkedInCount');
+    const confirmBtn = document.getElementById('btnConfirmEntry');
+    const manualForm = document.getElementById('manualCheckinForm');
+    const manualInput = document.getElementById('manualInput');
+    const soundToggle = document.getElementById('btnSoundToggle');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const flashBtn = document.getElementById('btnFlashlight');
+    let soundEnabled = true;
+    let flashOn = false;
+
+    // Beep sound simulation via Web Audio API
+    function playBeep(freq = 880, type = 'sine') {
+      if (!soundEnabled) return;
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        count += 1;
+        if (countEl) countEl.textContent = count.toLocaleString('vi-VN');
+        playBeep(987);
+        confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[28px] animate-spin">check</span><span>ĐÃ CHO QUA CỔNG THÀNH CÔNG!</span>';
+        confirmBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+        confirmBtn.classList.add('bg-primary', 'text-on-primary');
+        
+        setTimeout(() => {
+          confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[28px] font-bold">door_sliding</span><span>XÁC NHẬN CHO VÀO CỔNG (ENTER)</span>';
+          confirmBtn.classList.remove('bg-primary', 'text-on-primary');
+          confirmBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+        }, 1500);
+      });
+    }
+
+    if (manualForm) {
+      manualForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = manualInput.value.trim();
+        if (!val) return;
+        playBeep(1200);
+        manualInput.classList.add('border-emerald-400', 'bg-emerald-950/30');
+        setTimeout(() => manualInput.classList.remove('border-emerald-400', 'bg-emerald-950/30'), 1000);
+      });
+    }
+
+    if (soundToggle) {
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          soundIcon.textContent = 'volume_up';
+          soundLabel.textContent = 'Âm Báo: Bật';
+          playBeep(700);
+        } else {
+          soundIcon.textContent = 'volume_off';
+          soundLabel.textContent = 'Âm Báo: Tắt';
+        }
+      });
+    }
+
+    if (flashBtn) {
+      flashBtn.addEventListener('click', () => {
+        flashOn = !flashOn;
+        flashBtn.classList.toggle('bg-[#fe5d39]');
+        flashBtn.classList.toggle('text-white');
+        flashBtn.classList.toggle('border-transparent');
+      });
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        manualInput && manualInput.focus();
+      }
+      if (e.key === 'Enter' && document.activeElement !== manualInput) {
+        confirmBtn && confirmBtn.click();
+      }
+    });
+  })();
+</script></main>
+</body></html>

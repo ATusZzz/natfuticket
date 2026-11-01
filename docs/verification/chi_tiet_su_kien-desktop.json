@@ -1,0 +1,11 @@
+{
+  "scope": "original main-content; customized header/footer excluded; Home/Search covered separately",
+  "screen": "chi_tiet_su_kien",
+  "viewport": "desktop",
+  "elements": 312,
+  "layoutDifferences": 0,
+  "differentPixels": 0,
+  "width": 1440,
+  "height": 3591,
+  "differences": []
+}

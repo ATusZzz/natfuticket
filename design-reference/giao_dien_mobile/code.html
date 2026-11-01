@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>VéViệt Scanner - Kiểm Soát Vé Sự Kiện</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter & Space Grotesk -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#040711',
+              900: '#070e1d',
+              850: '#0c1322',
+              800: '#131b2e',
+              700: '#1e293b'
+            },
+            neonEmerald: '#10b981',
+            neonCyan: '#06b6d4',
+            dangerRed: '#ef4444'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Grotesk', 'monospace']
+          },
+          boxShadow: {
+            'glow-emerald': '0 0 20px -3px rgba(16, 185, 129, 0.4)',
+            'glow-cyan': '0 0 15px -2px rgba(6, 182, 212, 0.35)',
+            'glow-red': '0 0 20px -2px rgba(239, 68, 68, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-animations">
+    /* Laser Scan Animation for QR Camera Viewfinder */
+    @keyframes scanLaser {
+      0% {
+        top: 6%;
+        opacity: 0.8;
+      }
+      50% {
+        top: 90%;
+        opacity: 1;
+      }
+      100% {
+        top: 6%;
+        opacity: 0.8;
+      }
+    }
+
+    .laser-line {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #10b981, #34d399, transparent);
+      box-shadow: 0 0 12px 2px #10b981;
+      animation: scanLaser 2.4s ease-in-out infinite;
+      z-index: 20;
+    }
+
+    /* Pulse animation for Live sync */
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.15); }
+    }
+    .pulse-dot {
+      animation: syncPulse 1.8s infinite;
+    }
+  </style>
+<style data-purpose="scrollbar-utilities">
+    /* Ẩn scrollbar thô trên thiết bị di động */
+    ::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-100 font-sans antialiased min-h-screen flex justify-center selection:bg-neonEmerald selection:text-black">
+<!-- Mobile Container Wrapper: 390px - 430px iPhone standard -->
+<div class="w-full max-w-[420px] bg-obsidian-900 border-x border-slate-800/80 min-h-screen flex flex-col pb-24 relative shadow-2xl overflow-x-hidden">
+<!-- BEGIN: TopStatusBar -->
+<header class="sticky top-0 z-40 bg-obsidian-900/95 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-2.5">
+<!-- Dòng 1: Logo & Trạng thái Sync Online -->
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<!-- Logo VéViệt Scanner -->
+<div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-emerald-600 to-cyan-500 flex items-center justify-center text-white shadow-glow-emerald">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<div>
+<span class="font-mono font-bold text-sm tracking-wider text-white">VéViệt</span>
+<span class="text-[10px] uppercase font-bold text-neonEmerald tracking-widest ml-1 bg-neonEmerald/10 px-1.5 py-0.5 rounded border border-neonEmerald/30">SCANNER</span>
+</div>
+</div>
+<!-- Latency & Online Badge -->
+<div class="flex items-center gap-1.5 bg-emerald-950/70 border border-neonEmerald/40 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold text-emerald-300">
+<span class="w-2 h-2 rounded-full bg-neonEmerald pulse-dot shadow-[0_0_8px_#10b981]"></span>
+<span>ONLINE (&lt;42ms)</span>
+</div>
+</div>
+<!-- Dòng 2: Phân luồng Cổng & Quick Action Controls (Flash, Camera, Beep) -->
+<div class="flex items-center justify-between bg-obsidian-850 border border-slate-800 rounded-lg p-2">
+<div class="flex items-center gap-2 overflow-hidden">
+<div class="p-1 rounded bg-slate-800 text-slate-300 shrink-0">
+<svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="truncate">
+<p class="text-xs font-bold text-slate-100 uppercase tracking-wide truncate">CỔNG A · CỬA SỐ 3</p>
+<p class="text-[10px] text-cyan-400 font-medium">Lối Fanzone VIP &amp; VVIP</p>
+</div>
+</div>
+<!-- Nút thao tác nhanh trên tay -->
+<div class="flex items-center gap-1 shrink-0">
+<!-- Bật/Tắt Flash -->
+<button aria-label="Đèn Flash" class="w-8 h-8 rounded-md bg-slate-800 active:bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30 transition-transform active:scale-95" type="button">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" fill-rule="evenodd"></path>
+</svg>
+</button>
+<!-- Đổi Camera Trước/Sau -->
+<button aria-label="Đổi Camera" class="w-8 h-8 rounded-md bg-slate-800 active:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700 transition-transform active:scale-95" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Âm thanh Bíp -->
+<button aria-label="Âm thanh" class="w-8 h-8 rounded-md bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-neonEmerald/30" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</header>
+<!-- END: TopStatusBar -->
+<main class="flex-1 px-4 py-3 space-y-4">
+<!-- BEGIN: EventInfo & Progress -->
+<section class="bg-obsidian-850 rounded-xl p-3 border border-slate-800 shadow-md" data-purpose="event-progress-summary">
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="inline-block text-[10px] uppercase font-bold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20 mb-1 tracking-wider">Trực tiếp soát vé</span>
+<h1 class="text-xs font-bold text-white uppercase tracking-tight line-clamp-1 font-mono">
+              LIVE CONCERT: ANH TRAI VƯỢT NGÀN CHÔNG GAI 2025
+            </h1>
+</div>
+<span class="text-xs font-mono font-bold text-neonEmerald bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/40 shrink-0">
+            73.8%
+          </span>
+</div>
+<!-- Progress Bar -->
+<div class="mt-2.5">
+<div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden p-0.5">
+<div class="bg-gradient-to-r from-cyan-400 via-emerald-400 to-emerald-500 h-full rounded-full transition-all duration-500 shadow-glow-emerald" style="width: 73.8%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+<span class="text-slate-200">Đã vào: <strong class="text-white font-bold">1.845</strong> / 2.500</span>
+<span class="text-emerald-400">~24 vé/phút</span>
+<span>Còn lại: <strong class="text-amber-400 font-semibold">655</strong></span>
+</div>
+</div>
+</section>
+<!-- END: EventInfo & Progress -->
+<!-- BEGIN: CameraScannerViewfinder -->
+<section class="relative rounded-2xl overflow-hidden border border-slate-700/80 bg-black aspect-[4/3] flex flex-col items-center justify-center shadow-lg group" data-purpose="camera-scanner">
+<!-- Background Simulated Camera Feed with Concert Ambience -->
+<div class="absolute inset-0 opacity-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900 via-purple-950 to-black">
+<!-- Subtle Grid Lines overlay to simulate scanner HUD -->
+<div class="w-full h-full opacity-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:16px_16px]"></div>
+</div>
+<!-- Top Camera HUD Overlay -->
+<div class="absolute top-2.5 inset-x-3 flex items-center justify-between z-30 text-[10px] font-mono text-slate-300">
+<span class="bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded border border-slate-700/60 flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            FOCUS AUTO · 60FPS
+          </span>
+<span class="bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded border border-slate-700/60 text-slate-400">
+            SENSOR: 4K HDR
+          </span>
+</div>
+<!-- Laser Scanner Bar Animated -->
+<div class="laser-line"></div>
+<!-- 4 Corner Target Focus Markers -->
+<div class="relative w-44 h-44 z-20 flex flex-col justify-between p-1 pointer-events-none">
+<!-- Top corners -->
+<div class="flex justify-between">
+<div class="w-6 h-6 border-t-[3px] border-l-[3px] border-neonEmerald rounded-tl"></div>
+<div class="w-6 h-6 border-t-[3px] border-r-[3px] border-neonEmerald rounded-tr"></div>
+</div>
+<!-- Center QR Target Icon -->
+<div class="self-center flex flex-col items-center justify-center opacity-85">
+<svg class="w-10 h-10 text-neonEmerald animate-pulse" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+<span class="mt-1 text-[11px] font-medium text-emerald-200 bg-obsidian-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">
+              Căn mã QR vào khung
+            </span>
+</div>
+<!-- Bottom corners -->
+<div class="flex justify-between">
+<div class="w-6 h-6 border-b-[3px] border-l-[3px] border-neonEmerald rounded-bl"></div>
+<div class="w-6 h-6 border-b-[3px] border-r-[3px] border-neonEmerald rounded-br"></div>
+</div>
+</div>
+<!-- Bottom Controls for Viewfinder -->
+<div class="absolute bottom-2.5 inset-x-3 flex items-center justify-between gap-2 z-30">
+<button class="flex-1 py-1.5 px-2 bg-slate-900/80 backdrop-blur border border-slate-700/80 active:bg-slate-800 rounded-lg text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 shadow" type="button">
+<svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Nhập mã (#)</span>
+</button>
+<button class="flex-1 py-1.5 px-2 bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 transition-all text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-glow-emerald" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+<span>Quét lại ngay</span>
+</button>
+</div>
+</section>
+<!-- END: CameraScannerViewfinder -->
+<!-- BEGIN: ActiveTicketScanCard -->
+<section class="bg-gradient-to-b from-emerald-950/60 to-obsidian-850 border-2 border-neonEmerald/80 rounded-2xl p-3.5 shadow-glow-emerald relative overflow-hidden" data-purpose="scanned-ticket-result">
+<!-- Header trạng thái kết quả -->
+<div class="flex items-center justify-between pb-3 border-b border-emerald-500/30">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-neonEmerald flex items-center justify-center text-obsidian-950 font-black shadow-glow-emerald">
+<svg class="w-5 h-5 stroke-current stroke-[3]" fill="none" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<p class="text-xs font-black uppercase tracking-wide text-emerald-400">VÉ HỢP LỆ - ĐƯỢC VÀO</p>
+<p class="text-[10px] text-emerald-300/80">Xác thực mã QR mã hoá cấp 3 thành công</p>
+</div>
+</div>
+<span class="font-mono text-xs font-black text-neonEmerald bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 rounded-md">
+            CỔNG A3
+          </span>
+</div>
+<!-- Thông tin Khách hàng & Ghế ngồi -->
+<div class="mt-3 flex items-center gap-3">
+<!-- Customer Avatar -->
+<div class="relative shrink-0">
+<img alt="Avatar Nguyễn Thị Mai Anh" class="w-13 h-13 w-14 h-14 rounded-xl object-cover border-2 border-emerald-400/60 p-0.5 bg-slate-800" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOWIjI694mChvFbIxiqkiX6COUZ3fAhjOY9cUnM0sXSfhqdpW35pTfXVhciMVDvlP2luAz7r014V0T2kDPDHyFGHjZFSBzP67pWamUu0vHIQEFZV8_6BywxA1vELFwUvnswRwwbC9jYB660gqXC6nLcAH-HIoy7RwmORETdkeSWs1GSQ6b9vQ5eAOGFphdDOreeQ1vEXRv9hIhGoxPwnmDR-5HtsPxnbOra_EXUQtdI9kqFmzXj3En"/>
+<span class="absolute -bottom-1 -right-1 bg-neonEmerald text-obsidian-950 text-[9px] font-black px-1 rounded-sm">VIP</span>
+</div>
+<!-- Tên & CCCD / SĐT -->
+<div class="flex-1 min-w-0">
+<p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Họ và Tên Khách Hàng</p>
+<h2 class="text-base font-extrabold text-white uppercase tracking-tight truncate font-sans">
+              NGUYỄN THỊ MAI ANH
+            </h2>
+<div class="flex items-center gap-2 mt-0.5 text-[11px] font-mono text-slate-300">
+<span>SĐT: <strong>098****321</strong></span>
+<span class="text-slate-600">•</span>
+<span>CCCD: <strong>001198******</strong></span>
+</div>
+</div>
+</div>
+<!-- Chi tiết phân hạng vé & vị trí -->
+<div class="grid grid-cols-2 gap-2 mt-3 bg-obsidian-900/90 rounded-xl p-2.5 border border-emerald-500/20 text-xs">
+<!-- Hạng vé -->
+<div class="border-r border-slate-800 pr-1">
+<span class="text-[10px] uppercase text-slate-400 font-semibold block">Hạng Vé</span>
+<span class="inline-block mt-0.5 font-black text-amber-400 font-mono text-[11px] bg-amber-400/10 border border-amber-400/30 px-2 py-0.5 rounded">
+              VIP FANZONE
+            </span>
+</div>
+<!-- Vị trí chỗ ngồi -->
+<div class="pl-1">
+<span class="text-[10px] uppercase text-slate-400 font-semibold block">Vị Trí Chỗ Ngồi</span>
+<span class="font-bold text-white text-xs mt-0.5 block truncate">
+              Khán đài A1 · Hàng E · <span class="text-emerald-400">G-12</span>
+</span>
+</div>
+</div>
+<!-- Quyền lợi đi kèm -->
+<div class="mt-2.5 flex items-center justify-between bg-slate-900/60 rounded-lg px-2.5 py-1.5 border border-slate-800 text-[11px]">
+<div class="flex items-center gap-1.5">
+<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-slate-300">Quà tặng: <strong>Vòng Tay + Lightstick</strong></span>
+</div>
+<span class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/30">
+            ĐÃ PHÁT
+          </span>
+</div>
+<!-- Metadata quét -->
+<div class="mt-2 flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
+<span>Mã vé: <strong class="text-slate-300">#VV-AT-998812</strong></span>
+<span>18:24:15 · 15/04/2025</span>
+</div>
+<!-- Nút bấm to rõ ngón cái: Xác nhận cho vào cổng -->
+<button class="w-full mt-3 py-3.5 bg-gradient-to-r from-neonEmerald to-emerald-500 hover:from-emerald-400 hover:to-neonEmerald text-obsidian-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-glow-emerald active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer" type="button">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path>
+</svg>
+<span>XÁC NHẬN CHO VÀO CỔNG (ENTER)</span>
+</button>
+</section>
+<!-- END: ActiveTicketScanCard -->
+<!-- BEGIN: DuplicateWarningMiniCard -->
+<section class="bg-dangerRed/10 border border-dangerRed/50 rounded-xl p-3 shadow-glow-red" data-purpose="duplicate-error-warning">
+<div class="flex items-start gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-dangerRed/20 border border-dangerRed text-dangerRed flex items-center justify-center shrink-0 mt-0.5">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-red-400 uppercase tracking-wide">Cảnh báo gian lận / Trùng vé</span>
+<span class="text-[10px] font-mono text-red-300 font-bold bg-dangerRed/20 px-1.5 py-0.2 rounded border border-dangerRed/40">#ERR-USED</span>
+</div>
+<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+              Vé mã <strong class="text-white font-mono">#VV-AT-102941</strong> đã check-in lúc <strong class="text-amber-300">18:10:04</strong> tại <strong class="text-white">Cổng B - Cửa số 1</strong>. Không thể tái sử dụng!
+            </p>
+<div class="flex items-center gap-2 mt-2">
+<button class="px-2.5 py-1 bg-dangerRed text-white text-[10px] font-bold rounded-md shadow hover:bg-red-600 active:scale-95" type="button">
+                Báo Trưởng Ca
+              </button>
+<button class="px-2.5 py-1 bg-slate-800 text-slate-300 text-[10px] font-semibold rounded-md border border-slate-700 hover:bg-slate-700" type="button">
+                Xem Lịch Sử Quét
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- END: DuplicateWarningMiniCard -->
+<!-- BEGIN: RecentScanLogs -->
+<section class="bg-obsidian-850 rounded-xl p-3 border border-slate-800" data-purpose="recent-scans-log">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-1.5">
+<svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h3 class="text-xs font-bold text-slate-200 uppercase tracking-wide">Lượt quét gần nhất</h3>
+</div>
+<span class="text-[10px] font-mono text-slate-500">Auto sync 2s</span>
+</div>
+<!-- Danh sách quét gần nhất -->
+<div class="space-y-2">
+<!-- Log 1: Hợp lệ -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-xs">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] font-mono text-slate-400">18:23:40</span>
+<span class="font-mono font-semibold text-slate-200">#VV-998811</span>
+</div>
+<p class="text-xs font-semibold text-white truncate">Trần Hoàng Long</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-block text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+                Hợp lệ
+              </span>
+<p class="text-[9px] text-slate-500 font-mono mt-0.5">VVIP LOUNGE</p>
+</div>
+</div>
+<!-- Log 2: Trùng vé -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-red-950/20 border border-red-500/30 text-xs">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] font-mono text-slate-400">18:22:10</span>
+<span class="font-mono font-semibold text-red-300">#VV-102941</span>
+</div>
+<p class="text-xs font-semibold text-slate-300 truncate">Phạm Quốc Hùng</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-block text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/30">
+                Trùng vé
+              </span>
+<p class="text-[9px] text-red-400/80 font-mono mt-0.5">Cổng B Check-in</p>
+</div>
+</div>
+<!-- Log 3: Hợp lệ -->
+<div class="flex items-center justify-between p-2 rounded-lg bg-obsidian-900 border border-slate-800 text-xs">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="text-[10px] font-mono text-slate-400">18:21:05</span>
+<span class="font-mono font-semibold text-slate-200">#VV-874120</span>
+</div>
+<p class="text-xs font-semibold text-white truncate">Võ Minh Trang</p>
+</div>
+<div class="text-right shrink-0">
+<span class="inline-block text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
+                Hợp lệ
+              </span>
+<p class="text-[9px] text-slate-500 font-mono mt-0.5">VIP FANZONE</p>
+</div>
+</div>
+</div>
+</section>
+<!-- END: RecentScanLogs -->
+</main>
+<!-- BEGIN: MobileBottomNavigationDock -->
+<nav aria-label="Thanh điều hướng ứng dụng" class="fixed bottom-0 max-w-[420px] w-full bg-obsidian-900/95 backdrop-blur-md border-t border-slate-800 px-3 py-2 z-50">
+<div class="flex items-center justify-around">
+<!-- Tab 1: Scanner (Active) -->
+<button class="flex flex-col items-center gap-1 text-neonEmerald transition-colors focus:outline-none" type="button">
+<div class="p-1 rounded-xl bg-neonEmerald/15 border border-neonEmerald/40 shadow-glow-emerald">
+<svg class="w-5 h-5 stroke-current stroke-[2.2]" fill="none" viewbox="0 0 24 24">
+<path d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-[10px] font-bold tracking-tight">Quét Vé</span>
+</button>
+<!-- Tab 2: Manual Keypad -->
+<button class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-colors focus:outline-none" type="button">
+<div class="p-1 rounded-lg">
+<svg class="w-5 h-5 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-[10px] font-medium tracking-tight">Nhập Mã</span>
+</button>
+<!-- Tab 3: Guest List VIP -->
+<button class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 transition-colors focus:outline-none" type="button">
+<div class="p-1 rounded-lg">
+<svg class="w-5 h-5 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-[10px] font-medium tracking-tight">Khách VIP</span>
+</button>
+<!-- Tab 4: SOS / Support -->
+<button class="flex flex-col items-center gap-1 text-slate-400 hover:text-dangerRed transition-colors focus:outline-none" type="button">
+<div class="p-1 rounded-lg">
+<svg class="w-5 h-5 stroke-current stroke-2" fill="none" viewbox="0 0 24 24">
+<path d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-[10px] font-medium tracking-tight">Sự Cố</span>
+</button>
+</div>
+</nav>
+<!-- END: MobileBottomNavigationDock -->
+</div>
+</body></html><!-- MISSING_IMAGES:
+- Avatar Nguyễn Thị Mai Anh: Ảnh chân dung phụ nữ Việt Nam tươi cười làm ảnh đại diện khách hàng check-in
+-->

@@ -1,0 +1,24 @@
+{
+  "darkMode": "class",
+  "theme": {
+    "extend": {
+      "colors": {
+        "obsidian": {
+          "700": "#1e293b",
+          "800": "#131b2e",
+          "850": "#0c1322",
+          "900": "#070e1d",
+          "950": "#040711"
+        },
+        "neonEmerald": "#10b981",
+        "neonCyan": "#06b6d4",
+        "dangerRed": "#ef4444"
+      },
+      "boxShadow": {
+        "glow-emerald": "0 0 20px -3px rgba(16, 185, 129, 0.4)",
+        "glow-cyan": "0 0 15px -2px rgba(6, 182, 212, 0.35)",
+        "glow-red": "0 0 20px -2px rgba(239, 68, 68, 0.35)"
+      }
+    }
+  }
+}
