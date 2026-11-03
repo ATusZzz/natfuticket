@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { startRegistrationDemo } from '../services/registrationDemo.js';
+import { registerAccount } from '../services/registration.js';
 
 export default function useAuth() {
   const location = useLocation();
@@ -8,20 +8,38 @@ export default function useAuth() {
     new URLSearchParams(location.search).get('tab') === 'register' ? 'register' : 'login',
   );
   const [registrationError, setRegistrationError] = useState('');
-  const [loginNotice, setLoginNotice] = useState('');
+  const [registrationFieldErrors, setRegistrationFieldErrors] = useState({});
+  const [registrationBusy, setRegistrationBusy] = useState(false);
+  const [loginNotice, setLoginNotice] = useState(() =>
+    typeof location.state?.verificationMessage === 'string' ? location.state.verificationMessage : '',
+  );
   const [passwordVisibility, setPasswordVisibility] = useState({});
   const navigate = useNavigate();
+  const registrationBusyRef = useRef(false);
+  const mountedRef = useRef(true);
 
-  function submitRegistration(event) {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  async function submitRegistration(event) {
     event.preventDefault();
+    if (registrationBusyRef.current) return;
+    setRegistrationError('');
+    setRegistrationFieldErrors({});
     const fields = new FormData(event.currentTarget);
     const fullName = String(fields.get('fullName') || '').trim();
-    const email = String(fields.get('email') || '').trim();
+    const email = String(fields.get('email') || '')
+      .trim()
+      .toLowerCase();
     const phone = String(fields.get('phone') || '').replace(/[\s().-]/g, '');
     const password = String(fields.get('password') || '');
     const confirmation = String(fields.get('confirmation') || '');
-    if (fullName.length < 2) {
-      setRegistrationError('Vui lòng nhập họ tên hợp lệ.');
+    if (fullName.length < 2 || fullName.length > 150) {
+      setRegistrationError('Họ tên phải từ 2 đến 150 ký tự.');
       return;
     }
     if (!/^\S+@\S+\.\S+$/.test(email)) {
@@ -32,17 +50,45 @@ export default function useAuth() {
       setRegistrationError('Vui lòng nhập số điện thoại hợp lệ.');
       return;
     }
-    if (password.length < 8 || !/\d/.test(password) || !/[^a-zA-Z0-9]/.test(password)) {
-      setRegistrationError('Mật khẩu cần ít nhất 8 ký tự, gồm số và ký tự đặc biệt.');
+    if (
+      password.length < 8 ||
+      !/[a-z]/.test(password) ||
+      !/[A-Z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setRegistrationError('Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số.');
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setRegistrationError('Mật khẩu không được vượt quá 72 byte UTF-8.');
       return;
     }
     if (password !== confirmation) {
       setRegistrationError('Mật khẩu xác nhận chưa khớp.');
       return;
     }
-    // Only demo email/timing metadata is passed to the OTP page; never the password.
-    const pendingRegistration = startRegistrationDemo(email);
-    navigate('/xac-thuc-otp', { state: { pendingRegistration } });
+    registrationBusyRef.current = true;
+    setRegistrationBusy(true);
+    try {
+      const pendingRegistration = await registerAccount({
+        fullName,
+        email,
+        phone,
+        password,
+        confirmation,
+      });
+      if (mountedRef.current) {
+        navigate('/xac-thuc-otp', { state: { pendingRegistration } });
+      }
+    } catch (error) {
+      if (mountedRef.current) {
+        setRegistrationError(error.message || 'Chưa thể đăng ký. Vui lòng thử lại sau.');
+        setRegistrationFieldErrors(error.validationErrors || {});
+      }
+    } finally {
+      registrationBusyRef.current = false;
+      if (mountedRef.current) setRegistrationBusy(false);
+    }
   }
 
   function submitLogin(event) {
@@ -55,8 +101,13 @@ export default function useAuth() {
     submitLogin,
     submitRegistration,
     registrationError,
+    registrationFieldErrors,
+    registrationBusy,
     loginNotice,
-    clearRegistrationError: () => setRegistrationError(''),
+    clearRegistrationError: () => {
+      setRegistrationError('');
+      setRegistrationFieldErrors({});
+    },
     switchAuthTab: setAuthTab,
     togglePasswordVisibility: (id) =>
       setPasswordVisibility((previous) => ({ ...previous, [id]: !previous[id] })),

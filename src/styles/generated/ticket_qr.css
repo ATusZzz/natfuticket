@@ -737,6 +737,9 @@ input:where([type='file']):focus {
 .right-2 {
   right: 0.5rem;
 }
+.right-5 {
+  right: 1.25rem;
+}
 .right-6 {
   right: 1.5rem;
 }
@@ -763,9 +766,6 @@ input:where([type='file']):focus {
 }
 .top-full {
   top: 100%;
-}
-.right-5 {
-  right: 1.25rem;
 }
 .z-10 {
   z-index: 10;
@@ -1058,16 +1058,16 @@ input:where([type='file']):focus {
   --tw-translate-x: -50%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+.-translate-y-4 {
+  --tw-translate-y: -1rem;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
 .translate-y-0 {
   --tw-translate-y: 0px;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .translate-y-\[-20px\] {
   --tw-translate-y: -20px;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-.-translate-y-4 {
-  --tw-translate-y: -1rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 .scale-105 {
@@ -1171,6 +1171,11 @@ input:where([type='file']):focus {
   margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.25rem * var(--tw-space-y-reverse));
 }
+.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
+}
 .space-y-space-md > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
@@ -1185,11 +1190,6 @@ input:where([type='file']):focus {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.25rem * var(--tw-space-y-reverse));
-}
-.space-y-5 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(1.25rem * var(--tw-space-y-reverse));
 }
 .overflow-hidden {
   overflow: hidden;
@@ -1270,6 +1270,10 @@ input:where([type='file']):focus {
   --tw-border-opacity: 1;
   border-color: rgb(38 50 72 / var(--tw-border-opacity, 1));
 }
+.border-\[\#2A3A4F\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(42 58 79 / var(--tw-border-opacity, 1));
+}
 .border-\[\#E2DED5\] {
   --tw-border-opacity: 1;
   border-color: rgb(226 222 213 / var(--tw-border-opacity, 1));
@@ -1277,6 +1281,9 @@ input:where([type='file']):focus {
 .border-\[\#EAE6DE\] {
   --tw-border-opacity: 1;
   border-color: rgb(234 230 222 / var(--tw-border-opacity, 1));
+}
+.border-\[var\(--vv-border\)\] {
+  border-color: var(--vv-border);
 }
 .border-amber-500\/30 {
   border-color: rgb(245 158 11 / 0.3);
@@ -1342,9 +1349,9 @@ input:where([type='file']):focus {
 .border-white\/30 {
   border-color: rgb(255 255 255 / 0.3);
 }
-.border-\[\#2A3A4F\] {
-  --tw-border-opacity: 1;
-  border-color: rgb(42 58 79 / var(--tw-border-opacity, 1));
+.bg-\[\#0068FF\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(0 104 255 / var(--tw-bg-opacity, 1));
 }
 .bg-\[\#070e1d\] {
   --tw-bg-opacity: 1;
@@ -1356,9 +1363,20 @@ input:where([type='file']):focus {
 .bg-\[\#070e1d\]\/95 {
   background-color: rgb(7 14 29 / 0.95);
 }
+.bg-\[\#0B1520\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(11 21 32 / var(--tw-bg-opacity, 1));
+}
 .bg-\[\#0C1322\] {
   --tw-bg-opacity: 1;
   background-color: rgb(12 19 34 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#0F1D2E\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 29 46 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#0F1D2E\]\/95 {
+  background-color: rgb(15 29 46 / 0.95);
 }
 .bg-\[\#0c1322\] {
   --tw-bg-opacity: 1;
@@ -1378,9 +1396,24 @@ input:where([type='file']):focus {
 .bg-\[\#141b2b\]\/85 {
   background-color: rgb(20 27 43 / 0.85);
 }
+.bg-\[\#1877F2\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(24 119 242 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#1D6F4E\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(29 111 78 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#1E293B\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}
 .bg-\[\#C94932\] {
   --tw-bg-opacity: 1;
   background-color: rgb(201 73 50 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#C94932\]\/15 {
+  background-color: rgb(201 73 50 / 0.15);
 }
 .bg-\[\#F0EEE8\] {
   --tw-bg-opacity: 1;
@@ -1397,6 +1430,12 @@ input:where([type='file']):focus {
 .bg-\[\#fe5d39\] {
   --tw-bg-opacity: 1;
   background-color: rgb(254 93 57 / var(--tw-bg-opacity, 1));
+}
+.bg-\[var\(--vv-canvas\)\] {
+  background-color: var(--vv-canvas);
+}
+.bg-amber-500\/10 {
+  background-color: rgb(245 158 11 / 0.1);
 }
 .bg-background {
   --tw-bg-opacity: 1;
@@ -1499,39 +1538,6 @@ input:where([type='file']):focus {
 .bg-white\/\[0\.94\] {
   background-color: rgb(255 255 255 / 0.94);
 }
-.bg-\[\#0F1D2E\]\/95 {
-  background-color: rgb(15 29 46 / 0.95);
-}
-.bg-\[\#1D6F4E\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(29 111 78 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#0068FF\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(0 104 255 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#0B1520\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(11 21 32 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#0F1D2E\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 29 46 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#1877F2\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(24 119 242 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#1E293B\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#C94932\]\/15 {
-  background-color: rgb(201 73 50 / 0.15);
-}
-.bg-amber-500\/10 {
-  background-color: rgb(245 158 11 / 0.1);
-}
 .bg-\[radial-gradient\(ellipse_at_top\2c _rgba\(77\2c 142\2c 255\2c 0\.18\)_0\%\2c _rgba\(11\2c 15\2c 25\2c 0\.95\)_70\%\)\] {
   background-image: radial-gradient(ellipse at top, rgba(77,142,255,0.18) 0%, rgba(11,15,25,0.95) 70%);
 }
@@ -1616,6 +1622,9 @@ input:where([type='file']):focus {
 .p-1 {
   padding: 0.25rem;
 }
+.p-1\.5 {
+  padding: 0.375rem;
+}
 .p-2 {
   padding: 0.5rem;
 }
@@ -1631,6 +1640,9 @@ input:where([type='file']):focus {
 .p-5 {
   padding: 1.25rem;
 }
+.p-6 {
+  padding: 1.5rem;
+}
 .p-gutter-mobile {
   padding: 1rem;
 }
@@ -1642,12 +1654,6 @@ input:where([type='file']):focus {
 }
 .p-space-sm {
   padding: 0.5rem;
-}
-.p-1\.5 {
-  padding: 0.375rem;
-}
-.p-6 {
-  padding: 1.5rem;
 }
 .px-1 {
   padding-left: 0.25rem;
@@ -1676,6 +1682,14 @@ input:where([type='file']):focus {
 .px-4 {
   padding-left: 1rem;
   padding-right: 1rem;
+}
+.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 .px-gutter-mobile {
   padding-left: 1rem;
@@ -1717,6 +1731,10 @@ input:where([type='file']):focus {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
 }
+.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
 .py-8 {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -1740,18 +1758,6 @@ input:where([type='file']):focus {
 .py-space-xs {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
-}
-.px-5 {
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
-}
-.px-6 {
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-.py-4 {
-  padding-top: 1rem;
-  padding-bottom: 1rem;
 }
 .pb-2\.5 {
   padding-bottom: 0.625rem;
@@ -2024,6 +2030,10 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(65 74 82 / var(--tw-text-opacity, 1));
 }
+.text-\[\#64748B\] {
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}
 .text-\[\#68727C\] {
   --tw-text-opacity: 1;
   color: rgb(104 114 124 / var(--tw-text-opacity, 1));
@@ -2051,6 +2061,13 @@ input:where([type='file']):focus {
 .text-\[\#C94932\] {
   --tw-text-opacity: 1;
   color: rgb(201 73 50 / var(--tw-text-opacity, 1));
+}
+.text-\[var\(--vv-ink\)\] {
+  color: var(--vv-ink);
+}
+.text-amber-200 {
+  --tw-text-opacity: 1;
+  color: rgb(253 230 138 / var(--tw-text-opacity, 1));
 }
 .text-amber-400 {
   --tw-text-opacity: 1;
@@ -2123,14 +2140,6 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
-.text-\[\#64748B\] {
-  --tw-text-opacity: 1;
-  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
-}
-.text-amber-200 {
-  --tw-text-opacity: 1;
-  color: rgb(253 230 138 / var(--tw-text-opacity, 1));
-}
 .antialiased {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -2141,8 +2150,14 @@ input:where([type='file']):focus {
 .opacity-100 {
   opacity: 1;
 }
+.opacity-50 {
+  opacity: 0.5;
+}
 .opacity-55 {
   opacity: 0.55;
+}
+.opacity-60 {
+  opacity: 0.6;
 }
 .opacity-75 {
   opacity: 0.75;
@@ -2155,12 +2170,6 @@ input:where([type='file']):focus {
 }
 .opacity-\[0\.06\] {
   opacity: 0.06;
-}
-.opacity-50 {
-  opacity: 0.5;
-}
-.opacity-60 {
-  opacity: 0.6;
 }
 .mix-blend-screen {
   mix-blend-mode: screen;
@@ -2387,6 +2396,9 @@ input:where([type='file']):focus {
 .\[background-size\:12px_2px\] {
   background-size: 12px 2px;
 }
+.\[box-shadow\:var\(--vv-shadow\)\] {
+  box-shadow: var(--vv-shadow);
+}
 ::-webkit-scrollbar { display: none; }
 .selection\:bg-primary-container *::selection {
   --tw-bg-opacity: 1;
@@ -2490,6 +2502,14 @@ input:where([type='file']):focus {
   --tw-bg-opacity: 1;
   background-color: rgb(20 27 43 / var(--tw-bg-opacity, 1));
 }
+.hover\:bg-\[\#1E293B\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}
+.hover\:bg-\[\#A93624\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(169 54 36 / var(--tw-bg-opacity, 1));
+}
 .hover\:bg-\[\#F0EEE8\]:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(240 238 232 / var(--tw-bg-opacity, 1));
@@ -2523,14 +2543,6 @@ input:where([type='file']):focus {
 .hover\:bg-surface-container-highest:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(46 53 69 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-\[\#1E293B\]:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
-}
-.hover\:bg-\[\#A93624\]:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(169 54 36 / var(--tw-bg-opacity, 1));
 }
 .hover\:\!text-\[\#20252B\]:hover {
   --tw-text-opacity: 1 !important;

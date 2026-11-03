@@ -19,12 +19,16 @@ export default function RegistrationForm() {
         className={'flex flex-col gap-space-sm'}
         onSubmit={controller.submitRegistration}
         onInput={controller.clearRegistrationError}
+        aria-busy={controller.registrationBusy}
       >
         {'\n'}
         {'\n'}
         <div className={'flex flex-col gap-1'}>
           {'\n'}
-          <label className={'font-label-md text-label-md text-slate-200 font-semibold'} htmlFor={'reg-name'}>
+          <label
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
+            htmlFor={'reg-name'}
+          >
             {'Họ và Tên'}
           </label>
           {'\n'}
@@ -32,7 +36,7 @@ export default function RegistrationForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'person'}
@@ -40,12 +44,14 @@ export default function RegistrationForm() {
             {'\n'}
             <input
               className={
-                'w-full h-10 pl-11 pr-4 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-10 pl-11 pr-4 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'reg-name'}
               name="fullName"
               required
-              maxLength={100}
+              maxLength={150}
+              disabled={controller.registrationBusy}
+              aria-invalid={Boolean(controller.registrationFieldErrors.fullName)}
               autoComplete="name"
               placeholder={'Ví dụ: Nguyễn Văn A'}
               type={'text'}
@@ -61,7 +67,7 @@ export default function RegistrationForm() {
           <div className={'flex items-center justify-between'}>
             {'\n'}
             <label
-              className={'font-label-md text-label-md text-slate-200 font-semibold'}
+              className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
               htmlFor={'reg-email'}
             >
               {'Địa chỉ Email'}
@@ -74,7 +80,7 @@ export default function RegistrationForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'mail'}
@@ -82,12 +88,14 @@ export default function RegistrationForm() {
             {'\n'}
             <input
               className={
-                'w-full h-10 pl-11 pr-10 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-10 pl-11 pr-10 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'reg-email'}
               name="email"
               required
               maxLength={254}
+              disabled={controller.registrationBusy}
+              aria-invalid={Boolean(controller.registrationFieldErrors.email)}
               autoComplete="email"
               placeholder={'name@example.com'}
               type={'email'}
@@ -101,7 +109,10 @@ export default function RegistrationForm() {
         {'\n'}
         <div className={'flex flex-col gap-1'}>
           {'\n'}
-          <label className={'font-label-md text-label-md text-slate-200 font-semibold'} htmlFor={'reg-phone'}>
+          <label
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
+            htmlFor={'reg-phone'}
+          >
             {'Số điện thoại'}
           </label>
           {'\n'}
@@ -109,7 +120,7 @@ export default function RegistrationForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'call'}
@@ -117,12 +128,14 @@ export default function RegistrationForm() {
             {'\n'}
             <input
               className={
-                'w-full h-10 pl-11 pr-4 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-10 pl-11 pr-4 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'reg-phone'}
               name="phone"
               required
               maxLength={20}
+              disabled={controller.registrationBusy}
+              aria-invalid={Boolean(controller.registrationFieldErrors.phone)}
               autoComplete="tel"
               placeholder={'09xx xxx xxx'}
               type={'tel'}
@@ -136,7 +149,7 @@ export default function RegistrationForm() {
         <div className={'flex flex-col gap-1'}>
           {'\n'}
           <label
-            className={'font-label-md text-label-md text-slate-200 font-semibold'}
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
             htmlFor={'reg-password'}
           >
             {'Mật khẩu'}
@@ -146,7 +159,7 @@ export default function RegistrationForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'lock'}
@@ -154,21 +167,23 @@ export default function RegistrationForm() {
             {'\n'}
             <input
               className={
-                'w-full h-10 pl-11 pr-10 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-10 pl-11 pr-10 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'reg-password'}
               name="password"
               required
               minLength={8}
-              maxLength={128}
+              maxLength={72}
+              disabled={controller.registrationBusy}
+              aria-invalid={Boolean(controller.registrationFieldErrors.password)}
               autoComplete="new-password"
-              placeholder={'Tối thiểu 8 ký tự, gồm số và ký tự đặc biệt'}
+              placeholder={'Tối thiểu 8 ký tự, có chữ hoa, chữ thường và số'}
               type={controller.passwordVisibility['reg-password'] ? 'text' : 'password'}
             />
             {'\n'}
             <Button
               aria-label={'Ẩn hoặc hiện mật khẩu'}
-              className={'absolute right-3 text-slate-400 hover:text-white p-1 transition-colors'}
+              className={'absolute right-3 text-[var(--vv-muted)] hover:text-primary p-1 transition-colors'}
               type={'button'}
               onClick={() => controller.togglePasswordVisibility('reg-password')}
             >
@@ -189,7 +204,7 @@ export default function RegistrationForm() {
         <div className={'flex flex-col gap-1'}>
           {'\n'}
           <label
-            className={'font-label-md text-label-md text-slate-200 font-semibold'}
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
             htmlFor={'reg-confirm-password'}
           >
             {'Xác nhận mật khẩu'}
@@ -199,7 +214,7 @@ export default function RegistrationForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'lock_reset'}
@@ -207,12 +222,14 @@ export default function RegistrationForm() {
             {'\n'}
             <input
               className={
-                'w-full h-10 pl-11 pr-10 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-10 pl-11 pr-10 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'reg-confirm-password'}
               name="confirmation"
               required
-              maxLength={128}
+              maxLength={72}
+              disabled={controller.registrationBusy}
+              aria-invalid={Boolean(controller.registrationFieldErrors.confirmation)}
               autoComplete="new-password"
               placeholder={'Nhập lại mật khẩu'}
               type={'password'}
@@ -227,18 +244,26 @@ export default function RegistrationForm() {
         {'\n'}
         {'\n'}
         {controller.registrationError && (
-          <p role="alert" className="text-sm text-secondary">
-            {controller.registrationError}
-          </p>
+          <div role="alert" className="text-sm text-red-700" id="registration-error">
+            <p>{controller.registrationError}</p>
+            {Object.keys(controller.registrationFieldErrors).length > 0 && (
+              <ul className="list-disc pl-5 mt-1">
+                {[...new Set(Object.values(controller.registrationFieldErrors))].map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         <Button
           className={
-            'w-full h-12 bg-secondary-container hover:bg-[#ff7252] active:scale-[0.99] text-white font-label-lg text-label-lg rounded-xl shadow-[0_4px_20px_rgba(254,93,57,0.4)] transition-all flex items-center justify-center gap-2 mt-2 font-semibold'
+            'w-full h-12 auth-submit vv-cta-text active:scale-[0.99] text-white font-label-lg text-label-lg rounded-xl transition-all flex items-center justify-center gap-2 mt-2 font-semibold disabled:opacity-60 disabled:cursor-wait'
           }
           type={'submit'}
+          disabled={controller.registrationBusy}
         >
           {'\n'}
-          <span>{'Đăng Ký Tài Khoản'}</span>
+          <span>{controller.registrationBusy ? 'Đang đăng ký...' : 'Đăng Ký Tài Khoản'}</span>
           {'\n'}
           <Icon className={'material-symbols-outlined text-[20px]'}>{'how_to_reg'}</Icon>
           {'\n'}
@@ -249,7 +274,7 @@ export default function RegistrationForm() {
       {'\n'}
       <div
         className={
-          'flex items-start gap-space-xs p-space-sm bg-[#0f172a]/90 border border-slate-700/60 rounded-xl'
+          'flex items-start gap-space-xs p-space-sm bg-[var(--vv-accent-soft)] border border-[var(--vv-border)] rounded-xl'
         }
       >
         {'\n'}
@@ -260,10 +285,8 @@ export default function RegistrationForm() {
           {'verified_user'}
         </Icon>
         {'\n'}
-        <p className={'font-body-sm text-body-sm text-slate-300'}>
-          {
-            '\n              Bạn sẽ nhập mã OTP 6 số ở bước tiếp theo để xác thực email đăng ký.\n            '
-          }
+        <p className={'font-body-sm text-body-sm text-[var(--vv-muted)]'}>
+          {'Bạn sẽ nhập mã OTP được gửi đến email đăng ký để xác thực tài khoản (kiểm tra mục Thư rác).'}
         </p>
         {'\n'}
       </div>

@@ -10,7 +10,7 @@ export default function AuthPage() {
   return (
     <PageShell metadata={metadata} css={css}>
       <PageControllerContext.Provider value={controller}>
-        <main className="w-full bg-[#070e1d] min-h-screen">
+        <main className="w-full bg-[var(--vv-canvas)] min-h-screen">
           <AuthPanel />
         </main>
       </PageControllerContext.Provider>

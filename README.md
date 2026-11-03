@@ -8,7 +8,7 @@ Project hiện có thêm trang **Xác thực OTP**, **Quên mật khẩu**, **T�
 
 Yêu cầu Node.js từ **22.12** trở lên và npm. Đã cài dependencies và tạo bản build trong thư mục `dist/`.
 
-Mở terminal tại thư mục `Event_Booking_System/FE`:
+Mở terminal tại thư mục `Even_Booking_System/FE/natfuticket`:
 
 ```powershell
 npm install
@@ -16,6 +16,22 @@ npm run dev
 ```
 
 Mở **http://127.0.0.1:5173/**. Nếu dependencies đã được cài, chỉ cần `npm run dev`.
+
+### Test đăng ký với Backend
+
+Trang **http://127.0.0.1:5173/dang-nhap?tab=register** đã gọi API đăng ký thật.
+
+- Chạy BE Spring Boot tại cổng `8080`, cấu hình DB và Gmail trong `.env` của BE.
+- Redis local dùng container `natfu-redis-dev`, cổng `127.0.0.1:6379`. Sau khi container đã được tạo, chạy `docker start natfu-redis-dev` nếu đang dừng. BE mặc định dùng `redis://localhost:6379` khi chưa có `REDIS_URL`.
+- Vite chuyển tiếp `/api` sang `http://127.0.0.1:8080`. Nếu BE dùng địa chỉ khác, sao chép `.env.example` thành `.env.local`, sửa `API_PROXY_TARGET` và khởi động lại Vite.
+- FE lấy cookie CSRF qua `GET /api/auth/csrf`, sau đó gửi `POST /api/auth/register` kèm header `X-XSRF-TOKEN` và cookie.
+- Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số; tối đa 72 byte UTF-8 theo BCrypt. Không bắt buộc ký tự đặc biệt.
+- Đăng ký thành công mới chuyển sang trang OTP; email và thời hạn lấy từ BE. Chỉ lưu các thông tin này trong sessionStorage, không lưu mật khẩu hoặc mã OTP.
+- Nhập hoặc dán đủ 6 số ở trang OTP sẽ tự gọi `POST /api/auth/verify-otp`; trong lúc gửi khóa nút/ô nhập và chặn request trùng. Lỗi sẽ hiện thông báo và cho sửa mã hoặc nhấn xác nhận để thử lại, không tự gửi lặp cùng mã. Thành công xóa thông tin đăng ký đang chờ và về trang đăng nhập, chưa cấp JWT.
+- Nút Gửi lại được bật sau thời gian chờ do BE trả về (mặc định 60 giây). Chỉ khi người dùng nhấn mới gọi `POST /api/auth/resend-otp`; không tự gửi email khi đếm hết giờ. Thành công sẽ xóa các số đang nhập, cập nhật thời hạn mới từ BE, lưu lại thông tin đăng ký đang chờ và bắt đầu đếm ngược mới. Trong lúc gửi lại khóa cả hai thao tác gửi mã/xác thực để tránh request trùng.
+- Lỗi OTP hiển thị riêng theo BE: sai mã trả 400 “Mã OTP không chính xác.”; hết hạn trả 400 “Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.”; sai đủ 5 lần trả 429 “Bạn đã nhập sai OTP 5 lần. Vui lòng yêu cầu mã mới.”. BE giữ bộ đếm có TTL sau khi hủy mã vì quá số lần để request tiếp theo vẫn báo đúng giới hạn; mã mới đặt lại bộ đếm.
+
+Proxy trên chỉ dùng cho Vite dev server. Khi deploy bản build, cần cấu hình máy chủ chuyển tiếp `/api` tới BE.
 
 ### Mở nhanh các màn hình demo
 
@@ -165,15 +181,15 @@ Trang `/quen-mat-khau` mở từ liên kết **Quên mật khẩu?** ở tab Đ�
 
 **Chưa có API khôi phục mật khẩu**: `services/passwordRecovery.js` hiện báo chưa thể gửi yêu cầu sau khi email hợp lệ, không báo gửi thành công, gửi email, đặt lại mật khẩu hoặc thay đổi trạng thái đăng nhập. Email chỉ giữ trong state của trang và xóa khi tải lại/rời trang. Thay adapter bằng API thực tế khi backend sẵn sàng; thông báo thành công chỉ được hiển thị khi lời gọi đó thành công.
 
-Form đăng ký kiểm tra thông tin bắt buộc và mật khẩu xác nhận trước khi mở `/xac-thuc-otp`. `AuthFrame` dùng chung cho đăng nhập/đăng ký, Quên mật khẩu và OTP, giữ nền, màu, font, logo và không hiển thị Header/Footer. Trang OTP có sáu ô số, tự chuyển focus, dán toàn bộ mã, phím mũi tên/Backspace, lỗi thiếu/sai/hết hạn, gửi lại sau 60 giây và thời hạn 5 phút. Link Quay lại đăng ký mở `/dang-nhap?tab=register`.
+Form đăng ký kiểm tra dữ liệu theo quy tắc BE, lấy cookie CSRF rồi gọi API đăng ký. Chỉ mở `/xac-thuc-otp` khi BE trả thành công cùng email và thời hạn hợp lệ; lỗi từ ErrorResponse hiển thị trên form. Trong lúc gửi, khóa nút và các ô nhập để tránh gửi lặp. `AuthFrame` dùng chung cho đăng nhập/đăng ký, Quên mật khẩu và OTP; các trang này không hiển thị Header/Footer.
 
-Nhãn “Mã OTP gồm 6 số” được căn giữa; bộ đếm hiệu lực luôn hiển thị dạng MM:SS, về 00:00 thì báo hết hạn và đặt lại khi gửi mã mới. Khi mở trực tiếp chưa có phiên đăng ký, trang hiển thị bộ đếm xem thử 5 phút, không tạo phiên hoặc cho phép xác thực; tải lại trang xem thử bắt đầu bộ đếm mới. Phiên đăng ký vẫn giữ đúng mốc hết hạn ban đầu khi tải lại.
+Trang OTP có sáu ô số, chuyển focus, hỗ trợ dán mã và phím mũi tên/Backspace. Nhãn “Mã OTP gồm 6 số” được căn giữa. Bộ đếm MM:SS lấy mốc hết hạn từ BE, không tự tạo lại khi tải trang và không tự gửi lại khi hết 60 giây. Mở trực tiếp khi chưa đăng ký thì nhắc đăng ký trước, không tạo bộ đếm giả. Link Quay lại đăng ký mở `/dang-nhap?tab=register`.
 
-**OTP hiện là thử nghiệm FE**, chưa gửi email hoặc tạo tài khoản thật. Mã để test là **123456**; khung hướng dẫn thử nghiệm đã bỏ khỏi form theo yêu cầu. Cần đăng ký trước để bắt đầu phiên thử; mở trực tiếp trang OTP vẫn xem được giao diện và quay lại đăng ký. `registrationDemo.js` giữ adapter để thay bằng API đăng ký/gửi lại/xác minh OTP khi có backend. Chỉ email và mốc thời gian thử nghiệm được lưu trong sessionStorage, không lưu mật khẩu/token. Tải lại OTP giữ email/thời hạn, các ô mã để trống; hoàn tất thử sẽ xóa phiên, không tự đăng nhập hoặc cấp quyền xác thực thật.
+**Đăng ký, xác thực và gửi lại OTP đã gọi BE thật** qua `services/api.js` và `services/registration.js`; BE tạo tài khoản, lưu OTP vào Redis và gửi Gmail. Đã xóa `registrationDemo.js` và mã OTP demo. Chỉ email và mốc thời gian do BE trả về được lưu trong sessionStorage; không lưu mật khẩu, OTP hoặc JWT. Tải lại OTP giữ email/thời hạn, các ô mã để trống. Nhập đủ 6 số tự gọi `/api/auth/verify-otp`; thành công mới xóa thông tin đăng ký đang chờ và về đăng nhập kèm thông báo. Gửi lại gọi `/api/auth/resend-otp` khi người dùng nhấn sau thời gian chờ, mã mới thay mã cũ và đặt lại số lần nhập sai. FE không tự đánh dấu tài khoản đã xác thực hoặc tự đăng nhập.
 
 - `useAuth`: tab đăng nhập/đăng ký, ẩn/hiện mật khẩu; nội dung form vẫn được giữ khi đổi tab.
 - `usePasswordRecovery`: email, trạng thái gửi và phản hồi của adapter khôi phục mật khẩu.
-- `useOtpVerification`: nhập/dán mã, thao tác bàn phím, thời hạn và gửi lại mã, phản hồi xác thực thử nghiệm.
+- `useOtpVerification`: đọc thông tin đăng ký thật, nhập/dán mã, thao tác bàn phím, đếm ngược, tự xác thực khi đủ 6 số và xử lý thử lại/chặn gửi trùng.
 - Trang chi tiết sự kiện bỏ chọn số lượng/tóm tắt đặt vé và các nút chia sẻ/lưu, khối Bảo mật 100%. Nội dung được căn giữa; Mua vé ngay mở `/thanh-toan` ở bước chọn vé.
 - Trang chi tiết giữ phần hero hiện có, chỉ căn lại ba thẻ thời gian/địa điểm/giá: nội dung căn trái, icon không co, nhãn và nội dung cùng hàng, thẻ cùng chiều cao; từ 768px có ba cột đều nhau, màn nhỏ hơn xếp dọc. Phần bên dưới theo thứ tự **Giới thiệu → Sơ đồ (nếu có) → Lịch diễn → Thông tin vé → Ban tổ chức**, tham khảo cách trình bày của [Ticketbox](https://ticketbox.vn/ntpmm-year-end-hanoi-2026-26645) với màu/font NATFU. Giới thiệu có Xem thêm/Thu gọn để xem dàn nghệ sĩ và quy định; lịch diễn mở chi tiết timeline, Mua vé dẫn tới Thanh toán; mỗi hạng vé mở mô tả, không có ô chọn số lượng ở trang này.
 - `src/data/eventDetails.js` giữ nội dung demo từ thiết kế gốc, gồm bốn nghệ sĩ/ảnh gốc, sơ đồ Mỹ Đình, lịch trình và hồ sơ Yeah1 Entertainment & SpaceSpeakers từ bản HTML gốc. `seatingMap: null` sẽ bỏ phần Sơ đồ. Giá/mô tả GA/VIP/VVIP và phí dịch vụ dùng chung `booking.js` với Checkout. Không lấy nội dung/suất diễn/giá vé của sự kiện NTPMM để thay dữ liệu demo; tham số `event` trên URL vẫn chưa kết nối dữ liệu sự kiện khác.
@@ -206,7 +222,7 @@ npm test
 
 8 bài kiểm tra tương tác kiểm tra các hook, event handler và việc đổi trang không làm CSS của trang cũ ảnh hưởng trang mới. 4 bài kiểm tra layout dùng chung kiểm tra branding, menu khách/đăng nhập, đăng xuất, thao tác bàn phím và bố cục Header/Footer desktop/mobile. 10 bài kiểm tra khám phá sự kiện kiểm tra toàn bộ danh mục, tìm kiếm từ sáu Header, URL, bộ lọc, tải thêm, carousel, căn giữa cả ba banner và responsive. Kết quả đối chiếu được lưu trong `docs/verification/`; ảnh trang chủ, kết quả và Header/Footer mới ở `docs/verification/customization/`.
 
-6 bài kiểm tra OTP kiểm tra đăng ký→OTP, lỗi nhập, paste/bàn phím, gửi lại/hết hạn, reload, trạng thái thử nghiệm và ảnh desktop/mobile. OTP là màn hình mới, được kiểm tra riêng trong `otp.spec.js`, không đối chiếu với HTML gốc. Ảnh mới: `otp-input-1440.png`, `otp-input-390.png`, `otp-success-1440.png`, `otp-success-390.png`.
+27 bài kiểm tra trong `otp.spec.js` dùng HTTP response giả lập để kiểm tra hợp đồng API, cookie/header CSRF, quy tắc mật khẩu, ErrorResponse, khóa gửi lặp, lỗi mail/kết nối, mốc OTP từ BE, reload, bố cục desktop/mobile và câu hướng dẫn đã duyệt. Các test xác thực kiểm tra số thứ sáu/paste tự gửi một lần, khóa nút khi chờ, lỗi không tự gửi lặp, sửa mã hoặc nhấn thử lại, hết hạn và về đăng nhập/xóa thông tin đang chờ khi thành công. Không gọi API tạo tài khoản/gửi mail thật trong các bài kiểm tra này. Ảnh OTP demo cũ trong thư mục verification là kết quả lịch sử, không đại diện cho chức năng xác thực hiện tại.
 
 2 bài kiểm tra font trong `typography.spec.js` mở cả 18 màn hình ở 1440px/390px, kiểm tra font thực sự đã tải cho ba độ đậm với ký tự tiếng Việt, font của mọi chữ hiển thị, độ đậm theo vai trò, stylesheet font cũ, tràn ngang và lỗi React. Icon Material Symbols được kiểm tra riêng khỏi font chữ. Ảnh font mới ở `docs/verification/customization/font-{trang_chu,tim_kiem_su_kien,dang_nhap,quen_mat_khau,xac_thuc_otp,thanh_toan,soat_ve}-{1440,390}.png`.
 

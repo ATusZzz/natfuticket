@@ -1,8 +1,8 @@
 {
   "id": "xac_thuc_otp",
-  "htmlClass": "dark",
+  "htmlClass": "",
   "lang": "vi",
-  "bodyClass": "bg-background font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white",
+  "bodyClass": "bg-[var(--vv-canvas)] font-body-md text-[var(--vv-ink)] antialiased",
   "title": "Xác thực OTP | NATFU Ticket",
   "viewport": "width=device-width, initial-scale=1.0",
   "links": [
