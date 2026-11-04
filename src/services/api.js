@@ -21,7 +21,7 @@ async function readResponse(response) {
   return data;
 }
 
-export async function postJson(path, data) {
+export async function postJsonWithStatus(path, data) {
   try {
     const csrfResponse = await fetch('/api/auth/csrf', {
       credentials: 'include',
@@ -50,6 +50,24 @@ export async function postJson(path, data) {
       signal: AbortSignal.timeout(30000),
     });
 
+    return { status: response.status, data: await readResponse(response) };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError('Không thể kết nối máy chủ. Vui lòng thử lại sau.');
+  }
+}
+
+export async function postJson(path, data) {
+  return (await postJsonWithStatus(path, data)).data;
+}
+
+export async function getJson(path) {
+  try {
+    const response = await fetch(path, {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(30000),
+    });
     return await readResponse(response);
   } catch (error) {
     if (error instanceof ApiError) throw error;

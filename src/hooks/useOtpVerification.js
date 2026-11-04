@@ -22,7 +22,9 @@ export default function useOtpVerification() {
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(() =>
+    typeof location.state?.otpMessage === 'string' ? location.state.otpMessage : '',
+  );
   const inputRefs = useRef([]);
   const busyRef = useRef(false);
   const mountedRef = useRef(true);

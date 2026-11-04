@@ -70,7 +70,7 @@ export default function TicketPass() {
             </Icon>
             {'\n'}
             <span className={'font-headline-sm text-headline-sm text-primary font-extrabold tracking-tight'}>
-              {'VéViệt'}
+              {'NATFU Ticket'}
             </span>
             {'\n'}
           </div>

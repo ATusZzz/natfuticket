@@ -199,9 +199,12 @@ export default function BannerDrawer() {
           <div className={'relative'}>
             {'\n'}
             <span
-              className={'absolute left-3 top-3 text-on-surface-variant font-label-md font-mono select-none'}
+              className={
+                'absolute left-3 top-3 max-w-[120px] truncate text-on-surface-variant font-label-md font-mono select-none'
+              }
+              title={window.location.origin}
             >
-              {'https://veviet.vn'}
+              {window.location.origin}
             </span>
             {'\n'}
             <input

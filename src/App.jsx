@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import RequireRole from './components/auth/RequireRole.jsx';
 const HomePage = lazy(() => import('./pages/HomePage/index.jsx'));
 const SearchPage = lazy(() => import('./pages/SearchPage/index.jsx'));
 const CreateEventPage = lazy(() => import('./pages/CreateEventPage/index.jsx'));
@@ -23,6 +24,7 @@ export default function App() {
     <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path="/trang_chu" element={<Navigate to="/" replace />} />
         <Route path="/tim-kiem-su-kien" element={<SearchPage />} />
         <Route path="/tim_kiem_su_kien" element={<Navigate to="/tim-kiem-su-kien" replace />} />
@@ -31,26 +33,27 @@ export default function App() {
         <Route path="/chi-tiet-su-kien" element={<EventDetailsPage />} />
         <Route path="/chi_tiet_su_kien" element={<Navigate to="/chi-tiet-su-kien" replace />} />
         <Route path="/dang-nhap" element={<AuthPage />} />
-        <Route path="/dang_nhap" element={<Navigate to="/dang-nhap" replace />} />
         <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
-        <Route path="/quen_mat_khau" element={<Navigate to="/quen-mat-khau" replace />} />
         <Route path="/xac-thuc-otp" element={<OtpPage />} />
-        <Route path="/xac_thuc_otp" element={<Navigate to="/xac-thuc-otp" replace />} />
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
         <Route path="/ve_cua_toi" element={<Navigate to="/ve-cua-toi" replace />} />
         <Route path="/thanh-toan" element={<CheckoutPage />} />
         <Route path="/thanh_toan" element={<Navigate to="/thanh-toan" replace />} />
         <Route path="/ticket-qr" element={<ElectronicTicketPage />} />
         <Route path="/ticket_qr" element={<Navigate to="/ticket-qr" replace />} />
-        <Route path="/tong-quan-btc" element={<OrganizerDashboardPage />} />
+        <Route element={<RequireRole roles={['ORGANIZER']} />}>
+          <Route path="/tong-quan-btc" element={<OrganizerDashboardPage />} />
+        </Route>
         <Route path="/tong_quan_btc" element={<Navigate to="/tong-quan-btc" replace />} />
-        <Route path="/tong-quan-admin" element={<AdminDashboardPage />} />
+        <Route element={<RequireRole roles={['ADMIN']} />}>
+          <Route path="/tong-quan-admin" element={<AdminDashboardPage />} />
+          <Route path="/quan-ly-nguoi-dung" element={<AdminUsersPage />} />
+          <Route path="/cau-hinh-he-thong" element={<AdminSystemSettingsPage />} />
+          <Route path="/quan-ly-banner" element={<BannerManagementPage />} />
+          <Route path="/bao-cao-doanh-thu" element={<RevenueReportPage />} />
+        </Route>
         <Route path="/tong_quan_admin" element={<Navigate to="/tong-quan-admin" replace />} />
-        <Route path="/quan-ly-nguoi-dung" element={<AdminUsersPage />} />
-        <Route path="/cau-hinh-he-thong" element={<AdminSystemSettingsPage />} />
-        <Route path="/quan-ly-banner" element={<BannerManagementPage />} />
         <Route path="/quan_ly_banner" element={<Navigate to="/quan-ly-banner" replace />} />
-        <Route path="/bao-cao-doanh-thu" element={<RevenueReportPage />} />
         <Route path="/bao_cao_doanh_thu" element={<Navigate to="/bao-cao-doanh-thu" replace />} />
         <Route path="/soat-ve" element={<CheckInPage />} />
         <Route path="/soat_ve" element={<Navigate to="/soat-ve" replace />} />

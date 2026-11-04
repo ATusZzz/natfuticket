@@ -1,38 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AuthSessionContext } from './AuthSessionContext.js';
+import { fetchCurrentUser, logoutAccount } from '../services/auth.js';
 
-const storageKey = 'natfu-ticket.demo-user';
-
-function readDemoUser() {
-  try {
-    const user = JSON.parse(sessionStorage.getItem(storageKey));
-    return user?.mode === 'demo' && typeof user.email === 'string' && user.email.trim() ? user : null;
-  } catch {
-    return null;
-  }
-}
+const authenticationPaths = new Set(['/dang-nhap', '/quen-mat-khau', '/xac-thuc-otp']);
 
 export default function AuthSessionProvider({ children }) {
-  const [user, setUser] = useState(readDemoUser);
+  const { pathname } = useLocation();
+  const skipSessionRestore = authenticationPaths.has(pathname.replace(/\/+$/, ''));
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
+  const requestId = useRef(0);
+  const sessionRestored = useRef(false);
+  const invalidateRequests = useCallback(() => {
+    ++requestId.current;
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    const id = ++requestId.current;
+    setAuthLoading(true);
+    setAuthError('');
+    try {
+      const currentUser = await fetchCurrentUser();
+      if (id === requestId.current) setUser(currentUser);
+      return currentUser;
+    } catch (error) {
+      if (id === requestId.current) {
+        setUser(null);
+        if (error.status !== 401) setAuthError(error.message);
+      }
+      throw error;
+    } finally {
+      if (id === requestId.current) {
+        sessionRestored.current = true;
+        setAuthLoading(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     try {
-      if (user) sessionStorage.setItem(storageKey, JSON.stringify(user));
-      else sessionStorage.removeItem(storageKey);
+      sessionStorage.removeItem('natfu-ticket.demo-user');
     } catch {
-      // The menu still works in memory when browser storage is unavailable.
+      // Không cần browser storage để khôi phục phiên từ cookie.
     }
-  }, [user]);
+    if (skipSessionRestore) {
+      setAuthLoading(false);
+    } else if (!sessionRestored.current) {
+      void refreshUser().catch(() => {});
+    }
+    return invalidateRequests;
+  }, [skipSessionRestore, refreshUser, invalidateRequests]);
 
-  // UI-only session until the project's authentication API is connected.
-  // Passwords and authentication tokens are never stored by this demo.
-  function signInDemo(email) {
-    setUser({ email: email.trim(), mode: 'demo' });
+  async function signOut() {
+    await logoutAccount();
+    ++requestId.current;
+    sessionRestored.current = true;
+    setUser(null);
+    setAuthError('');
+    setAuthLoading(false);
   }
 
   return (
     <AuthSessionContext.Provider
-      value={{ user, isAuthenticated: Boolean(user), signInDemo, signOut: () => setUser(null) }}
+      value={{ user, isAuthenticated: Boolean(user), authLoading, authError, refreshUser, signOut }}
     >
       {children}
     </AuthSessionContext.Provider>

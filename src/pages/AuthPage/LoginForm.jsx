@@ -16,7 +16,11 @@ export default function LoginForm() {
       )}
     >
       {'\n'}
-      <form className={'flex flex-col gap-space-md'} onSubmit={controller.submitLogin}>
+      <form
+        className={'flex flex-col gap-space-md'}
+        onSubmit={controller.submitLogin}
+        aria-busy={controller.loginBusy}
+      >
         {'\n'}
         {'\n'}
         <div className={'flex flex-col gap-1.5'}>
@@ -44,12 +48,22 @@ export default function LoginForm() {
               }
               id={'login-email'}
               name="email"
+              autoComplete="username"
+              disabled={controller.loginBusy}
+              aria-invalid={Boolean(controller.loginFieldErrors.email)}
+              aria-describedby={controller.loginFieldErrors.email ? 'login-email-error' : undefined}
+              onChange={controller.clearLoginError}
               required
               placeholder={'Nhập địa chỉ email của bạn'}
               type={'email'}
             />
             {'\n'}
           </div>
+          {controller.loginFieldErrors.email && (
+            <p id="login-email-error" className="text-sm text-red-700">
+              {controller.loginFieldErrors.email}
+            </p>
+          )}
           {'\n'}
         </div>
         {'\n'}
@@ -79,6 +93,11 @@ export default function LoginForm() {
               }
               id={'login-password'}
               name="password"
+              autoComplete="current-password"
+              disabled={controller.loginBusy}
+              aria-invalid={Boolean(controller.loginFieldErrors.password)}
+              aria-describedby={controller.loginFieldErrors.password ? 'login-password-error' : undefined}
+              onChange={controller.clearLoginError}
               required
               placeholder={'Nhập mật khẩu của bạn'}
               type={controller.passwordVisibility['login-password'] ? 'text' : 'password'}
@@ -89,6 +108,7 @@ export default function LoginForm() {
               className={'absolute right-3 text-[var(--vv-muted)] hover:text-primary p-1 transition-colors'}
               type={'button'}
               onClick={() => controller.togglePasswordVisibility('login-password')}
+              disabled={controller.loginBusy}
             >
               {'\n'}
               <Icon className={'material-symbols-outlined text-[20px]'} id={'login-eye-icon'}>
@@ -98,19 +118,17 @@ export default function LoginForm() {
             </Button>
             {'\n'}
           </div>
+          {controller.loginFieldErrors.password && (
+            <p id="login-password-error" className="text-sm text-red-700">
+              {controller.loginFieldErrors.password}
+            </p>
+          )}
           {'\n'}
         </div>
         {'\n'}
         {'\n'}
-        <div className={'flex items-center justify-between text-body-sm font-body-sm pt-0.5'}>
+        <div className={'flex items-center justify-end text-body-sm font-body-sm pt-0.5'}>
           {'\n'}
-          <label className={'flex items-center gap-2 cursor-pointer text-[var(--vv-muted)] select-none'}>
-            {'\n'}
-            <input className={'auth-checkbox w-4 h-4 rounded cursor-pointer'} type={'checkbox'} />
-            {'\n'}
-            <span>{'Ghi nhớ đăng nhập'}</span>
-            {'\n'}
-          </label>
           {'\n'}
           <AppLink
             className={'text-primary font-label-md text-label-md hover:underline font-semibold'}
@@ -127,15 +145,24 @@ export default function LoginForm() {
             'w-full h-12 auth-submit vv-cta-text active:scale-[0.99] text-white font-label-lg text-label-lg rounded-xl transition-all flex items-center justify-center gap-2 mt-1 font-semibold'
           }
           type={'submit'}
+          disabled={controller.loginBusy}
         >
           {'\n'}
-          <span>{'Đăng Nhập'}</span>
+          <span>{controller.loginBusy ? 'Đang đăng nhập...' : 'Đăng Nhập'}</span>
           {'\n'}
           <Icon className={'material-symbols-outlined text-[20px]'}>{'arrow_forward'}</Icon>
           {'\n'}
         </Button>
         {'\n'}
       </form>
+      {controller.loginError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700"
+        >
+          {controller.loginError}
+        </p>
+      )}
       {'\n'}
       {controller.loginNotice && (
         <p

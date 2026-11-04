@@ -3,7 +3,7 @@
   "htmlClass": "dark",
   "lang": "vi",
   "bodyClass": "bg-obsidian-950 text-slate-100 font-sans antialiased min-h-screen flex justify-center selection:bg-neonEmerald selection:text-black",
-  "title": "VéViệt Scanner - Kiểm Soát Vé Sự Kiện",
+  "title": "NATFU Ticket Scanner - Kiểm Soát Vé Sự Kiện",
   "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
   "links": []
 }

@@ -35,7 +35,7 @@ test('password recovery validates email, reports service availability honestly a
   await expect(page).toHaveURL(/\/dang-nhap$/);
   await expect(page.locator('#login-email')).toHaveValue('');
   await expect(page.locator('#login-password')).toHaveValue('');
-  await page.goto('/quen_mat_khau');
+  await page.goto('/quen-mat-khau');
   await expect(page).toHaveURL(/\/quen-mat-khau$/);
   await expect(email).toHaveValue('');
   await email.fill('member@natfu.test');

@@ -12,6 +12,7 @@ export default function AuthPanel() {
       <div className="grid grid-cols-2 p-1 bg-[var(--vv-surface-soft)] border border-[var(--vv-border)] rounded-xl mb-space-md relative">
         <Button
           id="tab-btn-login"
+          disabled={controller.loginBusy || controller.registrationBusy}
           type="button"
           className={
             controller.authTab === 'login'
@@ -25,6 +26,7 @@ export default function AuthPanel() {
         </Button>
         <Button
           id="tab-btn-register"
+          disabled={controller.loginBusy || controller.registrationBusy}
           type="button"
           className={
             controller.authTab === 'register'

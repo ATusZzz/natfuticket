@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { registerAccount } from '../services/registration.js';
+import { loginAccount } from '../services/auth.js';
+import useAuthSession from './useAuthSession.js';
 
 export default function useAuth() {
   const location = useLocation();
@@ -15,6 +17,11 @@ export default function useAuth() {
   );
   const [passwordVisibility, setPasswordVisibility] = useState({});
   const navigate = useNavigate();
+  const { refreshUser } = useAuthSession();
+  const [loginError, setLoginError] = useState('');
+  const [loginFieldErrors, setLoginFieldErrors] = useState({});
+  const [loginBusy, setLoginBusy] = useState(false);
+  const loginBusyRef = useRef(false);
   const registrationBusyRef = useRef(false);
   const mountedRef = useRef(true);
 
@@ -91,9 +98,46 @@ export default function useAuth() {
     }
   }
 
-  function submitLogin(event) {
+  async function submitLogin(event) {
     event.preventDefault();
-    setLoginNotice('Đăng nhập chưa được kết nối với Backend. Biểu mẫu này không tạo phiên đăng nhập.');
+    if (loginBusyRef.current || registrationBusyRef.current) return;
+    const fields = new FormData(event.currentTarget);
+    const email = String(fields.get('email') || '')
+      .trim()
+      .toLowerCase();
+    const password = String(fields.get('password') || '');
+    setLoginError('');
+    setLoginFieldErrors({});
+    setLoginNotice('');
+    if (!/^\S+@\S+\.\S+$/.test(email) || !password.trim()) {
+      setLoginError('Vui lòng nhập email hợp lệ và mật khẩu.');
+      return;
+    }
+    loginBusyRef.current = true;
+    setLoginBusy(true);
+    try {
+      const result = await loginAccount({ email, password });
+      if (!mountedRef.current) return;
+      if (result.status === 202) {
+        navigate('/xac-thuc-otp', {
+          state: {
+            pendingRegistration: result.pendingRegistration,
+            otpMessage: result.message,
+          },
+        });
+      } else {
+        await refreshUser();
+        if (mountedRef.current) navigate('/home', { replace: true });
+      }
+    } catch (error) {
+      if (mountedRef.current) {
+        setLoginError(error.message || 'Chưa thể đăng nhập. Vui lòng thử lại.');
+        setLoginFieldErrors(error.validationErrors || {});
+      }
+    } finally {
+      loginBusyRef.current = false;
+      if (mountedRef.current) setLoginBusy(false);
+    }
   }
   return {
     authTab,
@@ -104,6 +148,13 @@ export default function useAuth() {
     registrationFieldErrors,
     registrationBusy,
     loginNotice,
+    loginError,
+    loginFieldErrors,
+    loginBusy,
+    clearLoginError: () => {
+      setLoginError('');
+      setLoginFieldErrors({});
+    },
     clearRegistrationError: () => {
       setRegistrationError('');
       setRegistrationFieldErrors({});

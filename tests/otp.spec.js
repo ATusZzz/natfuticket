@@ -33,6 +33,10 @@ async function mockApi(
   await page.route('**/api/auth/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === '/api/auth/me') {
+      await route.fulfill({ status: 401, json: { message: 'Bạn cần đăng nhập.' } });
+      return;
+    }
     calls.push({ path, method: request.method(), headers: request.headers(), body: request.postDataJSON() });
     if (path === '/api/auth/csrf') {
       await route.fulfill({
