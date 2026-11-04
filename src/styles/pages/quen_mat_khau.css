@@ -2,11 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .recovery-input {
+    color: var(--vv-ink);
+    background-color: var(--vv-surface);
+    border: 1px solid var(--vv-border);
+  }
+
+  .recovery-input::placeholder {
+    color: var(--vv-muted);
+    opacity: 1;
+  }
+
+  .recovery-input:focus {
+    border-color: var(--vv-accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(201 73 50 / 15%);
+  }
+
+  .recovery-submit {
+    background-color: var(--vv-accent);
+    box-shadow: 0 4px 12px rgb(201 73 50 / 15%);
+  }
+
+  .recovery-submit:hover {
+    background-color: var(--vv-accent-strong);
+  }
+
+  .recovery-error {
+    color: #a53d32;
+    background-color: #fff3ef;
+    border-color: #f0d6cd;
+  }
+
+  .recovery-summary {
+    background-color: var(--vv-canvas);
+    border-color: var(--vv-border);
+  }
+}
 
 @layer base {
-  html, body { margin: 0; padding: 0; }
-  body { overscroll-behavior: none; }
-  main > :first-child { margin-top: 0 !important; }
-  main > :last-child { margin-bottom: 0 !important; }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
 }
-::-webkit-scrollbar { display: none; }
+::-webkit-scrollbar {
+  display: none;
+}
