@@ -22,7 +22,7 @@ export default function LoginForm() {
         <div className={'flex flex-col gap-1.5'}>
           {'\n'}
           <label
-            className={'font-label-md text-label-md text-slate-200 font-semibold'}
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
             htmlFor={'login-email'}
           >
             {'Địa chỉ Email'}
@@ -32,7 +32,7 @@ export default function LoginForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'mail'}
@@ -40,7 +40,7 @@ export default function LoginForm() {
             {'\n'}
             <input
               className={
-                'w-full h-11 pl-11 pr-4 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-11 pl-11 pr-4 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'login-email'}
               name="email"
@@ -57,7 +57,7 @@ export default function LoginForm() {
         <div className={'flex flex-col gap-1.5'}>
           {'\n'}
           <label
-            className={'font-label-md text-label-md text-slate-200 font-semibold'}
+            className={'font-label-md text-label-md text-[var(--vv-ink)] font-semibold'}
             htmlFor={'login-password'}
           >
             {'Mật khẩu'}
@@ -67,7 +67,7 @@ export default function LoginForm() {
             {'\n'}
             <Icon
               className={
-                'material-symbols-outlined absolute left-3.5 text-slate-400 text-[20px] pointer-events-none'
+                'material-symbols-outlined absolute left-3.5 text-[var(--vv-muted)] text-[20px] pointer-events-none'
               }
             >
               {'lock'}
@@ -75,7 +75,7 @@ export default function LoginForm() {
             {'\n'}
             <input
               className={
-                'w-full h-11 pl-11 pr-11 bg-[#0f172a] border border-slate-700/80 rounded-xl font-body-md text-body-md text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 transition-all shadow-inner'
+                'w-full h-11 pl-11 pr-11 auth-input rounded-xl font-body-md text-body-md transition-all'
               }
               id={'login-password'}
               name="password"
@@ -86,7 +86,7 @@ export default function LoginForm() {
             {'\n'}
             <Button
               aria-label={'Ẩn hoặc hiện mật khẩu'}
-              className={'absolute right-3 text-slate-400 hover:text-white p-1 transition-colors'}
+              className={'absolute right-3 text-[var(--vv-muted)] hover:text-primary p-1 transition-colors'}
               type={'button'}
               onClick={() => controller.togglePasswordVisibility('login-password')}
             >
@@ -104,14 +104,9 @@ export default function LoginForm() {
         {'\n'}
         <div className={'flex items-center justify-between text-body-sm font-body-sm pt-0.5'}>
           {'\n'}
-          <label className={'flex items-center gap-2 cursor-pointer text-slate-300 select-none'}>
+          <label className={'flex items-center gap-2 cursor-pointer text-[var(--vv-muted)] select-none'}>
             {'\n'}
-            <input
-              className={
-                'w-4 h-4 rounded text-primary-container border-slate-700 bg-[#0f172a] focus:ring-0 focus:ring-offset-0 cursor-pointer'
-              }
-              type={'checkbox'}
-            />
+            <input className={'auth-checkbox w-4 h-4 rounded cursor-pointer'} type={'checkbox'} />
             {'\n'}
             <span>{'Ghi nhớ đăng nhập'}</span>
             {'\n'}
@@ -129,7 +124,7 @@ export default function LoginForm() {
         {'\n'}
         <Button
           className={
-            'w-full h-12 bg-primary-container hover:bg-primary hover:text-on-primary-fixed active:scale-[0.99] text-white font-label-lg text-label-lg rounded-xl shadow-[0_4px_20px_rgba(77,142,255,0.4)] transition-all flex items-center justify-center gap-2 mt-1 font-semibold'
+            'w-full h-12 auth-submit vv-cta-text active:scale-[0.99] text-white font-label-lg text-label-lg rounded-xl transition-all flex items-center justify-center gap-2 mt-1 font-semibold'
           }
           type={'submit'}
         >
@@ -142,7 +137,14 @@ export default function LoginForm() {
         {'\n'}
       </form>
       {'\n'}
-      {controller.loginNotice && <p role="status" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm leading-5 text-amber-100">{controller.loginNotice}</p>}
+      {controller.loginNotice && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-800"
+        >
+          {controller.loginNotice}
+        </p>
+      )}
       {'\n'}
     </div>
   );

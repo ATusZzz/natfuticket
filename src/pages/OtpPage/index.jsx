@@ -11,45 +11,44 @@ import css from '../../styles/generated/xac_thuc_otp.css?inline';
 function formatTime(seconds) {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
+
 export default function OtpPage() {
   const controller = useOtpVerification();
   return (
     <PageShell metadata={metadata} css={css}>
-      <main className="w-full bg-[#070e1d] min-h-screen">
-        <AuthFrame title="Xác thực tài khoản">
-          {controller.status === 'success' ? (
-            <div className="text-center space-y-5">
-              <Icon className="material-symbols-outlined text-tertiary text-[48px]" aria-hidden="true">
-                check_circle
-              </Icon>
-              <h2 className="text-white text-lg font-bold">Đã hoàn tất xác thực thử nghiệm</h2>
-              <p className="text-sm text-slate-400">
-                Bạn đã hoàn tất luồng nhập OTP. Tài khoản chưa được tạo thật trong chế độ thử nghiệm.
-              </p>
-              <AppLink
-                to="/dang-nhap"
-                className="inline-flex justify-center w-full py-3 rounded-xl bg-primary-container hover:bg-[#3b82f6] text-white font-semibold text-sm"
+      <main className="w-full bg-[var(--vv-canvas)] min-h-screen">
+        <AuthFrame title="Xác thực tài khoản" tone="light">
+          <div className="otp-content space-y-5">
+            <div className="text-center space-y-2 text-sm">
+              {controller.pending && (
+                <p className="otp-email font-semibold break-all">{controller.pending.email}</p>
+              )}
+              <p
+                role="status"
+                className={`otp-status text-sm${controller.pending ? '' : ' otp-status-empty'}`}
               >
-                Đăng nhập
-              </AppLink>
+                {controller.pending
+                  ? controller.notice || 'Đăng ký thành công. Mã OTP đã được gửi đến email của bạn.'
+                  : 'Vui lòng đăng ký tài khoản trước khi xác thực email.'}
+              </p>
             </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="text-center space-y-2 text-sm">
-                <p className="text-slate-400">Nhập mã 6 số để xác thực email đăng ký.</p>
-                {controller.pending && (
-                  <p className="text-white font-semibold break-all">{controller.pending.email}</p>
-                )}
-              </div>
-              <form onSubmit={controller.submit} className="space-y-4" aria-label="Xác thực OTP">
-                <OtpInputs controller={controller} />
-                {controller.error && (
-                  <p id="otp-error" role="alert" className="text-sm text-secondary">
-                    {controller.error}
-                  </p>
-                )}
+            <form
+              onSubmit={controller.submit}
+              className="space-y-4"
+              aria-label="Xác thực OTP"
+              aria-busy={controller.busy}
+            >
+              <OtpInputs controller={controller} />
+              {controller.error && (
+                <p id="otp-error" role="alert" className="otp-error text-sm text-center">
+                  {controller.error}
+                </p>
+              )}
+              {controller.pending && (
                 <div className="text-center space-y-2">
-                  <p className="flex items-center justify-center gap-2 text-sm text-slate-400">
+                  <p
+                    className={`otp-timer inline-flex items-center justify-center gap-2 text-sm${controller.expirySeconds === 0 ? ' otp-timer-expired' : ''}`}
+                  >
                     <Icon className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       schedule
                     </Icon>
@@ -59,54 +58,49 @@ export default function OtpPage() {
                       aria-live="off"
                       aria-label="Thời gian hiệu lực mã OTP"
                       data-testid="otp-expiry"
-                      className="font-semibold text-primary tabular-nums"
+                      className="otp-time-value font-semibold tabular-nums"
                     >
                       {formatTime(controller.expirySeconds)}
                     </span>
                   </p>
                   {controller.expirySeconds === 0 && (
-                    <p className="text-xs text-secondary">Mã đã hết hạn. Vui lòng gửi lại mã.</p>
+                    <p className="otp-expired-text text-xs">Mã OTP đã hết hạn.</p>
                   )}
                 </div>
-                <Button
-                  type="submit"
-                  disabled={controller.busy}
-                  className="w-full h-12 rounded-xl bg-primary-container hover:bg-[#3b82f6] text-white font-semibold text-sm disabled:opacity-60 disabled:cursor-wait shadow-[0_4px_20px_rgba(77,142,255,0.4)]"
-                >
-                  {controller.status === 'verifying' ? 'Đang kiểm tra...' : 'Xác nhận mã OTP'}
-                </Button>
-              </form>
-              <div className="text-center space-y-2">
-                <p className="text-xs text-slate-400">Cần mã xác thực mới?</p>
-                <Button
-                  type="button"
-                  onClick={controller.resend}
-                  disabled={!controller.pending || controller.busy || controller.resendSeconds > 0}
-                  className="text-sm font-semibold text-primary hover:text-white disabled:text-slate-500 disabled:cursor-not-allowed"
-                >
-                  {controller.status === 'resending'
-                    ? 'Đang tạo lại mã...'
-                    : controller.resendSeconds
-                      ? `Gửi lại mã sau ${controller.resendSeconds}s`
-                      : 'Gửi lại mã'}
-                </Button>
-                {controller.notice && (
-                  <p role="status" className="text-xs text-tertiary">
-                    {controller.notice}
-                  </p>
-                )}
-              </div>
-              <AppLink
-                to="/dang-nhap?tab=register"
-                className="flex justify-center items-center gap-1 text-sm text-slate-400 hover:text-white"
+              )}
+              <Button
+                type="submit"
+                disabled={controller.verificationDisabled}
+                className="otp-submit w-full h-12 rounded-xl bg-[var(--vv-accent)] hover:bg-[var(--vv-accent-strong)] vv-cta-text text-white font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Icon className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  arrow_back
-                </Icon>
-                Quay lại đăng ký
-              </AppLink>
+                {controller.verifying ? 'Đang xác thực...' : 'Xác nhận mã OTP'}
+              </Button>
+            </form>
+            <div className="text-center space-y-2">
+              <p className="otp-muted text-xs">Cần mã xác thực mới?</p>
+              <Button
+                type="button"
+                disabled={controller.resendDisabled}
+                onClick={controller.resend}
+                className="text-sm font-semibold text-[var(--vv-accent)] disabled:text-[var(--vv-muted)] disabled:cursor-not-allowed"
+              >
+                {controller.resending
+                  ? 'Đang gửi lại mã...'
+                  : controller.resendSeconds > 0
+                    ? `Gửi lại mã sau ${controller.resendSeconds}s`
+                    : 'Gửi lại mã'}
+              </Button>
             </div>
-          )}
+            <AppLink
+              to="/dang-nhap?tab=register"
+              className="otp-back-link flex justify-center items-center gap-1 text-sm"
+            >
+              <Icon className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                arrow_back
+              </Icon>
+              Quay lại đăng ký
+            </AppLink>
+          </div>
         </AuthFrame>
       </main>
     </PageShell>

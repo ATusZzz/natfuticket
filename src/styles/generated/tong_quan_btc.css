@@ -1218,6 +1218,9 @@ input:where([type='file']):focus {
   --tw-border-opacity: 1;
   border-color: rgb(234 230 222 / var(--tw-border-opacity, 1));
 }
+.border-\[var\(--vv-border\)\] {
+  border-color: var(--vv-border);
+}
 .border-amber-300\/30 {
   border-color: rgb(252 211 77 / 0.3);
 }
@@ -1316,6 +1319,9 @@ input:where([type='file']):focus {
 .bg-\[\#fe5d39\] {
   --tw-bg-opacity: 1;
   background-color: rgb(254 93 57 / var(--tw-bg-opacity, 1));
+}
+.bg-\[var\(--vv-canvas\)\] {
+  background-color: var(--vv-canvas);
 }
 .bg-amber-400\/5 {
   background-color: rgb(251 191 36 / 0.05);
@@ -1880,6 +1886,9 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(201 73 50 / var(--tw-text-opacity, 1));
 }
+.text-\[var\(--vv-ink\)\] {
+  color: var(--vv-ink);
+}
 .text-amber-100 {
   --tw-text-opacity: 1;
   color: rgb(254 243 199 / var(--tw-text-opacity, 1));
@@ -2155,6 +2164,9 @@ input:where([type='file']):focus {
 }
 .duration-700 {
   transition-duration: 700ms;
+}
+.\[box-shadow\:var\(--vv-shadow\)\] {
+  box-shadow: var(--vv-shadow);
 }
 ::-webkit-scrollbar { display: none; }
 .selection\:bg-primary-container *::selection {

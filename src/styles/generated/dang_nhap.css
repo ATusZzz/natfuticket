@@ -670,10 +670,60 @@ input:where([type='file']):focus {
   outline: 1px solid ButtonText;
   outline: 1px auto -webkit-focus-ring-color;
 }
-  html, body { margin: 0; padding: 0; }
-  body { overscroll-behavior: none; }
-  main > :first-child { margin-top: 0 !important; }
-  main > :last-child { margin-bottom: 0 !important; }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+  .auth-input {
+    color: var(--vv-ink);
+    background-color: var(--vv-surface);
+    border: 1px solid var(--vv-border);
+  }
+
+  .auth-input::placeholder {
+    color: var(--vv-muted);
+    opacity: 1;
+  }
+
+  .auth-input:focus {
+    border-color: var(--vv-accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(201 73 50 / 15%);
+  }
+
+  .auth-checkbox {
+    color: var(--vv-accent);
+    background-color: var(--vv-surface);
+    border-color: var(--vv-border);
+  }
+
+  .auth-checkbox:checked {
+    background-color: var(--vv-accent);
+    border-color: var(--vv-accent);
+  }
+
+  .auth-checkbox:focus {
+    --tw-ring-color: var(--vv-accent);
+  }
+
+  .auth-submit {
+    background-color: var(--vv-accent);
+    box-shadow: 0 4px 12px rgb(201 73 50 / 15%);
+  }
+
+  .auth-submit:hover {
+    background-color: var(--vv-accent-strong);
+  }
 .pointer-events-none {
   pointer-events: none;
 }
@@ -971,6 +1021,9 @@ input:where([type='file']):focus {
 .select-none {
   user-select: none;
 }
+.list-disc {
+  list-style-type: disc;
+}
 .grid-cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
 }
@@ -1141,8 +1194,12 @@ input:where([type='file']):focus {
   --tw-border-opacity: 1;
   border-color: rgb(234 230 222 / var(--tw-border-opacity, 1));
 }
-.border-amber-400\/30 {
-  border-color: rgb(251 191 36 / 0.3);
+.border-\[var\(--vv-border\)\] {
+  border-color: var(--vv-border);
+}
+.border-amber-200 {
+  --tw-border-opacity: 1;
+  border-color: rgb(253 230 138 / var(--tw-border-opacity, 1));
 }
 .border-amber-500\/30 {
   border-color: rgb(245 158 11 / 0.3);
@@ -1252,8 +1309,18 @@ input:where([type='file']):focus {
   --tw-bg-opacity: 1;
   background-color: rgb(254 93 57 / var(--tw-bg-opacity, 1));
 }
-.bg-amber-400\/10 {
-  background-color: rgb(251 191 36 / 0.1);
+.bg-\[var\(--vv-accent-soft\)\] {
+  background-color: var(--vv-accent-soft);
+}
+.bg-\[var\(--vv-canvas\)\] {
+  background-color: var(--vv-canvas);
+}
+.bg-\[var\(--vv-surface-soft\)\] {
+  background-color: var(--vv-surface-soft);
+}
+.bg-amber-50 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1));
 }
 .bg-background {
   --tw-bg-opacity: 1;
@@ -1459,6 +1526,9 @@ input:where([type='file']):focus {
 }
 .pl-11 {
   padding-left: 2.75rem;
+}
+.pl-5 {
+  padding-left: 1.25rem;
 }
 .pl-space-xs {
   padding-left: 0.25rem;
@@ -1711,13 +1781,19 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(248 250 252 / var(--tw-text-opacity, 1));
 }
-.text-amber-100 {
-  --tw-text-opacity: 1;
-  color: rgb(254 243 199 / var(--tw-text-opacity, 1));
+.text-\[var\(--vv-ink\)\] {
+  color: var(--vv-ink);
+}
+.text-\[var\(--vv-muted\)\] {
+  color: var(--vv-muted);
 }
 .text-amber-400 {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity, 1));
+}
+.text-amber-800 {
+  --tw-text-opacity: 1;
+  color: rgb(146 64 14 / var(--tw-text-opacity, 1));
 }
 .text-cyan-400 {
   --tw-text-opacity: 1;
@@ -1750,6 +1826,10 @@ input:where([type='file']):focus {
 .text-primary-container {
   --tw-text-opacity: 1;
   color: rgb(77 142 255 / var(--tw-text-opacity, 1));
+}
+.text-red-700 {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
 }
 .text-secondary {
   --tw-text-opacity: 1;
@@ -2005,7 +2085,12 @@ input:where([type='file']):focus {
 .duration-500 {
   transition-duration: 500ms;
 }
-::-webkit-scrollbar { display: none; }
+.\[box-shadow\:var\(--vv-shadow\)\] {
+  box-shadow: var(--vv-shadow);
+}
+::-webkit-scrollbar {
+  display: none;
+}
 .selection\:bg-primary-container *::selection {
   --tw-bg-opacity: 1;
   background-color: rgb(77 142 255 / var(--tw-bg-opacity, 1));
@@ -2228,6 +2313,12 @@ input:where([type='file']):focus {
 .active\:bg-slate-700:active {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}
+.disabled\:cursor-wait:disabled {
+  cursor: wait;
+}
+.disabled\:opacity-60:disabled {
+  opacity: 0.6;
 }
 .group:hover .group-hover\:pointer-events-auto {
   pointer-events: auto;

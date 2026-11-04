@@ -1,9 +1,7 @@
 export default function OtpInputs({ controller }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="w-full text-center text-sm font-semibold text-slate-200 mb-3">
-        Mã OTP gồm 6 số
-      </legend>
+      <legend className="otp-label w-full text-center text-sm font-semibold mb-3">Mã OTP gồm 6 số</legend>
       <div className="grid grid-cols-6 gap-2 sm:gap-3">
         {controller.digits.map((digit, index) => (
           <input
@@ -16,10 +14,10 @@ export default function OtpInputs({ controller }) {
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             maxLength={6}
             aria-label={`Số OTP ${index + 1}`}
+            value={digit}
+            disabled={!controller.pending || controller.busy}
             aria-invalid={Boolean(controller.error)}
             aria-describedby={controller.error ? 'otp-error' : undefined}
-            value={digit}
-            disabled={controller.busy}
             onChange={(event) => controller.enterDigits(index, event.target.value)}
             onFocus={(event) => event.target.select()}
             onKeyDown={(event) => controller.handleKey(index, event)}
@@ -27,7 +25,7 @@ export default function OtpInputs({ controller }) {
               event.preventDefault();
               controller.enterDigits(index, event.clipboardData.getData('text'));
             }}
-            className="min-w-0 w-full h-12 sm:h-14 rounded-xl bg-[#0f172a] border border-slate-700/80 text-center text-xl sm:text-2xl font-bold text-white p-0 focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary/20 disabled:opacity-60 shadow-inner"
+            className="otp-input min-w-0 w-full h-12 sm:h-14 rounded-xl text-center text-xl sm:text-2xl font-bold p-0 disabled:opacity-60"
           />
         ))}
       </div>

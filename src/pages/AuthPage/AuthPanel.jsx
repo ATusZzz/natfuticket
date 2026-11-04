@@ -8,15 +8,15 @@ import RegistrationForm from './RegistrationForm.jsx';
 export default function AuthPanel() {
   const controller = usePageController();
   return (
-    <AuthFrame title="Chào mừng bạn đến với NATFU Ticket">
-      <div className="grid grid-cols-2 p-1 bg-[#0f172a] border border-slate-700/60 rounded-xl mb-space-md relative">
+    <AuthFrame title="Chào mừng bạn đến với NATFU Ticket" tone="light">
+      <div className="grid grid-cols-2 p-1 bg-[var(--vv-surface-soft)] border border-[var(--vv-border)] rounded-xl mb-space-md relative">
         <Button
           id="tab-btn-login"
           type="button"
           className={
             controller.authTab === 'login'
-              ? 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-primary-container text-white shadow-[0_0_18px_rgba(77,142,255,0.45)] font-semibold'
-              : 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-slate-400 hover:text-white'
+              ? 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-white text-primary shadow-sm font-semibold'
+              : 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-[var(--vv-muted)] hover:text-primary'
           }
           onClick={() => controller.switchAuthTab('login')}
         >
@@ -28,8 +28,8 @@ export default function AuthPanel() {
           type="button"
           className={
             controller.authTab === 'register'
-              ? 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-primary-container text-white shadow-[0_0_18px_rgba(77,142,255,0.45)] font-semibold'
-              : 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-slate-400 hover:text-white'
+              ? 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 bg-white text-primary shadow-sm font-semibold'
+              : 'py-2.5 rounded-lg font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-1.5 text-[var(--vv-muted)] hover:text-primary'
           }
           onClick={() => controller.switchAuthTab('register')}
         >

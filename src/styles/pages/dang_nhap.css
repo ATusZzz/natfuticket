@@ -2,11 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .auth-input {
+    color: var(--vv-ink);
+    background-color: var(--vv-surface);
+    border: 1px solid var(--vv-border);
+  }
+
+  .auth-input::placeholder {
+    color: var(--vv-muted);
+    opacity: 1;
+  }
+
+  .auth-input:focus {
+    border-color: var(--vv-accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(201 73 50 / 15%);
+  }
+
+  .auth-checkbox {
+    color: var(--vv-accent);
+    background-color: var(--vv-surface);
+    border-color: var(--vv-border);
+  }
+
+  .auth-checkbox:checked {
+    background-color: var(--vv-accent);
+    border-color: var(--vv-accent);
+  }
+
+  .auth-checkbox:focus {
+    --tw-ring-color: var(--vv-accent);
+  }
+
+  .auth-submit {
+    background-color: var(--vv-accent);
+    box-shadow: 0 4px 12px rgb(201 73 50 / 15%);
+  }
+
+  .auth-submit:hover {
+    background-color: var(--vv-accent-strong);
+  }
+}
 
 @layer base {
-  html, body { margin: 0; padding: 0; }
-  body { overscroll-behavior: none; }
-  main > :first-child { margin-top: 0 !important; }
-  main > :last-child { margin-bottom: 0 !important; }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    overscroll-behavior: none;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
 }
-::-webkit-scrollbar { display: none; }
+::-webkit-scrollbar {
+  display: none;
+}
