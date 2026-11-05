@@ -62,9 +62,26 @@ export default function AuthSessionProvider({ children }) {
     setAuthLoading(false);
   }
 
+  function clearUserForEmail(email) {
+    if (user?.email?.toLowerCase() !== email) return;
+    ++requestId.current;
+    sessionRestored.current = true;
+    setUser(null);
+    setAuthError('');
+    setAuthLoading(false);
+  }
+
   return (
     <AuthSessionContext.Provider
-      value={{ user, isAuthenticated: Boolean(user), authLoading, authError, refreshUser, signOut }}
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        authLoading,
+        authError,
+        refreshUser,
+        signOut,
+        clearUserForEmail,
+      }}
     >
       {children}
     </AuthSessionContext.Provider>

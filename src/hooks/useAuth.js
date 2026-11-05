@@ -13,7 +13,11 @@ export default function useAuth() {
   const [registrationFieldErrors, setRegistrationFieldErrors] = useState({});
   const [registrationBusy, setRegistrationBusy] = useState(false);
   const [loginNotice, setLoginNotice] = useState(() =>
-    typeof location.state?.verificationMessage === 'string' ? location.state.verificationMessage : '',
+    typeof location.state?.verificationMessage === 'string'
+      ? location.state.verificationMessage
+      : typeof location.state?.passwordRecoveryMessage === 'string'
+        ? location.state.passwordRecoveryMessage
+        : '',
   );
   const [passwordVisibility, setPasswordVisibility] = useState({});
   const navigate = useNavigate();
