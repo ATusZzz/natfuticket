@@ -10,8 +10,18 @@ const itemClassName =
   'flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#414A52] transition-colors hover:bg-[#F6F4EF] hover:text-[#20252B] focus-visible:bg-[#F6F4EF] focus-visible:text-[#20252B] focus-visible:outline-none';
 
 export default function AccountMenu({ className = '', buttonClassName = '' }) {
-  const { isAuthenticated, signOut } = useAuthSession();
+  const { user, isAuthenticated, authLoading, signOut } = useAuthSession();
+  const displayName = user?.fullName?.trim() || user?.email || 'Tài khoản';
+  const roleLink =
+    user?.role === 'ORGANIZER'
+      ? { label: 'Quản lý sự kiện', to: '/tong-quan-btc', icon: 'event' }
+      : user?.role === 'ADMIN'
+        ? { label: 'Quản trị', to: '/tong-quan-admin', icon: 'admin_panel_settings' }
+        : null;
   const [open, setOpen] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const logoutBusyRef = useRef(false);
   const wrapperRef = useRef(null);
   const triggerRef = useRef(null);
   const itemsRef = useRef([]);
@@ -45,14 +55,15 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
   }, [open]);
 
   function handleArrowKeys(event) {
-    const count = isAuthenticated ? 3 : 1;
+    const items = itemsRef.current.filter((node) => node && !node.disabled);
+    const count = open ? items.length : isAuthenticated ? (roleLink ? 4 : 3) : 1;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!open) {
         pendingFocus.current = event.key === 'ArrowDown' ? 0 : count - 1;
         setOpen(true);
       } else {
-        const index = itemsRef.current.indexOf(event.target);
+        const index = items.indexOf(event.target);
         const next =
           index < 0
             ? event.key === 'ArrowDown'
@@ -61,19 +72,30 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
             : event.key === 'ArrowDown'
               ? (index + 1) % count
               : (index - 1 + count) % count;
-        itemsRef.current[next]?.focus();
+        items[next]?.focus();
       }
     }
     if (open && (event.key === 'Home' || event.key === 'End')) {
       event.preventDefault();
-      itemsRef.current[event.key === 'Home' ? 0 : count - 1]?.focus();
+      items[event.key === 'Home' ? 0 : count - 1]?.focus();
     }
   }
 
-  function logout() {
-    setOpen(false);
-    signOut();
-    navigate('/');
+  async function logout() {
+    if (logoutBusyRef.current) return;
+    logoutBusyRef.current = true;
+    setLogoutBusy(true);
+    setLogoutError('');
+    try {
+      await signOut();
+      setOpen(false);
+      navigate('/home', { replace: true });
+    } catch (error) {
+      setLogoutError(error.message || 'Chưa thể đăng xuất. Vui lòng thử lại.');
+    } finally {
+      logoutBusyRef.current = false;
+      setLogoutBusy(false);
+    }
   }
 
   return (
@@ -82,13 +104,14 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
       className={`relative flex items-center shrink-0 ${className}`}
       onKeyDown={handleArrowKeys}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (!logoutBusyRef.current && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <Button
         ref={triggerRef}
         type="button"
         aria-label="Tài khoản"
+        disabled={authLoading}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -106,6 +129,9 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
         >
           {isAuthenticated ? (
             <>
+              <div role="presentation" className="border-b border-[#E2DED5] px-4 py-3">
+                <p className="break-words text-sm font-semibold text-[#20252B]">{displayName}</p>
+              </div>
               {/* Account management stays a placeholder until its page is requested. */}
               <Button
                 ref={(node) => {
@@ -133,20 +159,42 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
                 </Icon>
                 <span>Vé của tôi</span>
               </AppLink>
+              {roleLink && (
+                <AppLink
+                  ref={(node) => {
+                    itemsRef.current[2] = node;
+                  }}
+                  to={roleLink.to}
+                  role="menuitem"
+                  className={itemClassName}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {roleLink.icon}
+                  </Icon>
+                  <span>{roleLink.label}</span>
+                </AppLink>
+              )}
               <Button
                 ref={(node) => {
-                  itemsRef.current[2] = node;
+                  itemsRef.current[roleLink ? 3 : 2] = node;
                 }}
                 type="button"
                 role="menuitem"
                 className={`${itemClassName} border-t border-[#E2DED5] text-[#A93624]`}
                 onClick={logout}
+                disabled={logoutBusy}
               >
                 <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
                   logout
                 </Icon>
-                <span>Đăng xuất</span>
+                <span>{logoutBusy ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
               </Button>
+              {logoutError && (
+                <p role="alert" className="px-4 py-2 text-sm text-red-700">
+                  {logoutError}
+                </p>
+              )}
             </>
           ) : (
             <AppLink

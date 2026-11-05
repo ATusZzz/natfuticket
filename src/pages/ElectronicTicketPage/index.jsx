@@ -582,7 +582,7 @@ export default function ElectronicTicketPage() {
                     }
                   >
                     {'\n'}
-                    <span>{'Hệ thống vé: VéViệt Engine v4.2.0 • Hash: #VV-HASH-0941a8'}</span>
+                    <span>{'Hệ thống vé: NATFU Ticket Engine v4.2.0 • Hash: #VV-HASH-0941a8'}</span>
                     {'\n'}
                     <span>{'Phát hành lúc: 14:20:11 - 10/03/2025'}</span>
                     {'\n'}

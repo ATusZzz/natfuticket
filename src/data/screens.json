@@ -3,13 +3,13 @@
     "page": "trang_chu",
     "pageName": "HomePage",
     "route": "/",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "tim_kiem_su_kien",
     "pageName": "SearchPage",
     "route": "/tim-kiem-su-kien",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "tao_su_kien",
@@ -21,13 +21,13 @@
     "page": "chi_tiet_su_kien",
     "pageName": "EventDetailsPage",
     "route": "/chi-tiet-su-kien",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "dang_nhap",
     "pageName": "AuthPage",
     "route": "/dang-nhap",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "quen_mat_khau",
@@ -45,66 +45,66 @@
     "page": "ve_cua_toi",
     "pageName": "MyTicketsPage",
     "route": "/ve-cua-toi",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "thanh_toan",
     "pageName": "CheckoutPage",
     "route": "/thanh-toan",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "ticket_qr",
     "pageName": "ElectronicTicketPage",
     "route": "/ticket-qr",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "tong_quan_btc",
     "pageName": "OrganizerDashboardPage",
     "route": "/tong-quan-btc",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "tong_quan_admin",
     "pageName": "AdminDashboardPage",
     "route": "/tong-quan-admin",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "quan_ly_nguoi_dung",
     "pageName": "AdminUsersPage",
     "route": "/quan-ly-nguoi-dung",
-    "title": "Quản lý người dùng & vai trò | VéViệt"
+    "title": "Quản lý người dùng & vai trò | NATFU Ticket"
   },
   {
     "page": "cau_hinh_he_thong",
     "pageName": "AdminSystemSettingsPage",
     "route": "/cau-hinh-he-thong",
-    "title": "Cấu hình hệ thống | VéViệt"
+    "title": "Cấu hình hệ thống | NATFU Ticket"
   },
   {
     "page": "quan_ly_banner",
     "pageName": "BannerManagementPage",
     "route": "/quan-ly-banner",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "bao_cao_doanh_thu",
     "pageName": "RevenueReportPage",
     "route": "/bao-cao-doanh-thu",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "soat_ve",
     "pageName": "CheckInPage",
     "route": "/soat-ve",
-    "title": "VéViệt"
+    "title": "NATFU Ticket"
   },
   {
     "page": "giao_dien_mobile",
     "pageName": "MobileScannerPage",
     "route": "/giao-dien-mobile",
-    "title": "VéViệt Scanner - Kiểm Soát Vé Sự Kiện"
+    "title": "NATFU Ticket Scanner - Kiểm Soát Vé Sự Kiện"
   }
 ]

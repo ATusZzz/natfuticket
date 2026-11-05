@@ -1610,6 +1610,9 @@ input:where([type='file']):focus {
 .p-6 {
   padding: 1.5rem;
 }
+.p-8 {
+  padding: 2rem;
+}
 .p-gutter-mobile {
   padding: 1rem;
 }
@@ -1984,6 +1987,10 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(59 130 246 / var(--tw-text-opacity, 1));
 }
+.text-red-700 {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
 .text-slate-100 {
   --tw-text-opacity: 1;
   color: rgb(241 245 249 / var(--tw-text-opacity, 1));
@@ -2010,6 +2017,9 @@ input:where([type='file']):focus {
 }
 .text-white\/85 {
   color: rgb(255 255 255 / 0.85);
+}
+.underline {
+  text-decoration-line: underline;
 }
 .opacity-55 {
   opacity: 0.55;

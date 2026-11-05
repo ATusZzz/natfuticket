@@ -45,7 +45,7 @@ test('login and register tabs, both password visibility controls', async ({ page
   await expect(page.locator('#view-login')).toBeVisible();
   for (const input of await page.locator('main input:not([type="checkbox"])').all())
     await expect(input).toHaveValue('');
-  await expect(page.locator('#view-login').getByRole('checkbox')).not.toBeChecked();
+  await expect(page.locator('#view-login').getByRole('checkbox')).toHaveCount(0);
   await expect(page.locator('#view-register')).not.toContainText('Email hợp lệ');
   await page.locator('#login-password').fill('test-password');
   await page.locator('#view-login').getByRole('button', { name: 'Ẩn hoặc hiện mật khẩu' }).click();
@@ -132,10 +132,7 @@ test('ticket states and sample ticket details open and close', async ({ page }) 
   await page.getByRole('tab').nth(1).click();
   await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tab').nth(0)).toHaveAttribute('aria-selected', 'false');
-  await page
-    .getByRole('button', { name: 'Xem chi tiết vé mẫu', exact: true })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Xem chi tiết vé mẫu', exact: true }).first().click();
   await expect(page.locator('#ticket-qr-modal')).toBeVisible();
   await expect(page.getByRole('dialog')).toContainText('Mã QR chưa được cấp');
   await page.locator('#ticket-qr-modal button').first().click();
@@ -198,7 +195,9 @@ test('manual check-in demo accepts only its sample code and cannot confirm it tw
   await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText('Mã mẫu đã được xác nhận');
   await page.locator('#manualInput').fill('VV-AT-998812');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText('đã được xác nhận trong phiên demo');
+  await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText(
+    'đã được xác nhận trong phiên demo',
+  );
   await expect(page.locator('#checkedInCount')).toHaveText('1');
 });
 

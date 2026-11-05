@@ -90,7 +90,7 @@ export default function TopEventsTable() {
               <th className={'py-3 px-4 font-bold text-right'}>{'Tổng Doanh Thu (GMV)'}</th>
 
               <th className={'py-3 px-4 font-bold text-right rounded-r-lg text-primary'}>
-                {'Hoa Hồng VéViệt'}
+                {'Hoa Hồng NATFU Ticket'}
               </th>
             </tr>
           </thead>

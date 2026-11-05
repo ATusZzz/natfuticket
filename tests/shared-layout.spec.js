@@ -12,8 +12,45 @@ const footerPages = new Set([
   'ticket_qr',
 ]);
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/**', async (route) => {
+    if (new URL(route.request().url()).pathname === '/api/auth/csrf') {
+      return route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=layout-test; Path=/' } });
+    }
+    return route.fulfill({ status: 401, json: { message: 'Email hoặc mật khẩu không chính xác.' } });
+  });
+});
+
 test('NATFU branding and shared user menu on every existing header/footer', async ({ page }) => {
+  let role = null;
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: role ? 200 : 401,
+      json: role
+        ? {
+            accountId: 1,
+            userId: 1,
+            email: 'layout@natfu.test',
+            role,
+            fullName: 'Layout test',
+            phone: null,
+            avatarUrl: null,
+          }
+        : { message: 'Bạn cần đăng nhập.' },
+    }),
+  );
   for (const screen of screens) {
+    role = [
+      'tong_quan_admin',
+      'quan_ly_nguoi_dung',
+      'cau_hinh_he_thong',
+      'quan_ly_banner',
+      'bao_cao_doanh_thu',
+    ].includes(screen.page)
+      ? 'ADMIN'
+      : screen.page === 'tong_quan_btc'
+        ? 'ORGANIZER'
+        : null;
     await page.goto(screen.route);
     if (['dang_nhap', 'xac_thuc_otp', 'quen_mat_khau'].includes(screen.page)) {
       await expect(page.locator('header, footer')).toHaveCount(0);
@@ -27,8 +64,10 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
     await expect(page.locator('header')).not.toContainText('VéViệt');
     if (screen.page !== 'giao_dien_mobile') {
       await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
-      await expect(page.getByRole('menuitem')).toHaveCount(1);
-      await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeVisible();
+      await expect(page.getByRole('menuitem')).toHaveCount(role ? 4 : 1);
+      await expect(
+        page.getByRole('menuitem', { name: role ? 'Đăng xuất' : 'Đăng nhập', exact: true }),
+      ).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('menu')).toHaveCount(0);
     }
@@ -43,7 +82,7 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
   }
 });
 
-test('login form does not create a session before Backend authentication exists', async ({ page }) => {
+test('rejected login cannot create frontend session', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Đăng nhập', exact: true }).click();
@@ -52,7 +91,7 @@ test('login form does not create a session before Backend authentication exists'
   await page.locator('#login-password').fill('demo-password');
   await page.locator('#view-login button[type="submit"]').click();
   await expect(page).toHaveURL(/\/dang-nhap$/);
-  await expect(page.getByRole('status')).toContainText('không tạo phiên đăng nhập');
+  await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu không chính xác.');
   const demoUser = await page.evaluate(() => sessionStorage.getItem('natfu-ticket.demo-user'));
   expect(demoUser).toBeNull();
   await page.goto('/');
@@ -142,7 +181,9 @@ test('customer headers match Home across page themes at desktop and mobile width
         ? 'Khám phá'
         : ['tickets', 'qr'].includes(label)
           ? 'Vé của tôi'
-          : label === 'create' ? 'Tạo sự kiện' : null;
+          : label === 'create'
+            ? 'Tạo sự kiện'
+            : null;
       const active = header.locator('nav a[aria-current="page"]');
       if (expectedActive) await expect(active).toHaveText(expectedActive);
       else await expect(active).toHaveCount(0);

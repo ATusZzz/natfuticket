@@ -177,7 +177,7 @@ Các ô đăng nhập/đăng ký khởi tạo trống, không điền sẵn emai
 
 Placeholder trong `AuthFrame` dùng 13px theo yêu cầu, áp dụng cho Đăng nhập/Đăng ký và Quên mật khẩu; chữ người dùng nhập vẫn dùng 16px. Rule chỉ tác động pseudo-element `::placeholder`, không thay đổi kích thước ô nhập hoặc thanh tìm kiếm Header.
 
-Trang `/quen-mat-khau` mở từ liên kết **Quên mật khẩu?** ở tab Đăng nhập. Trang dùng chung AuthFrame, logo NATFU Ticket, nền và font hiện tại; không Header/Footer. Có ô email trống, kiểm tra bắt buộc/định dạng, nút Gửi yêu cầu khôi phục và Quay lại đăng nhập. `/quen_mat_khau` chuyển tới cùng trang.
+Trang `/quen-mat-khau` mở từ liên kết **Quên mật khẩu?** ở tab Đăng nhập. Trang dùng chung AuthFrame, logo NATFU Ticket, nền và font hiện tại; không Header/Footer. Có ô email trống, kiểm tra bắt buộc/định dạng, nút Gửi yêu cầu khôi phục và Quay lại đăng nhập.
 
 **Chưa có API khôi phục mật khẩu**: `services/passwordRecovery.js` hiện báo chưa thể gửi yêu cầu sau khi email hợp lệ, không báo gửi thành công, gửi email, đặt lại mật khẩu hoặc thay đổi trạng thái đăng nhập. Email chỉ giữ trong state của trang và xóa khi tải lại/rời trang. Thay adapter bằng API thực tế khi backend sẵn sàng; thông báo thành công chỉ được hiển thị khi lời gọi đó thành công.
 

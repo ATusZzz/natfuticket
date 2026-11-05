@@ -7,7 +7,12 @@ import Icon from '../common/Icon.jsx';
 import AppLink from '../common/AppLink.jsx';
 
 const links = [
-  { id: 'kham-pha', label: 'Khám phá', to: '/', paths: ['/', '/tim-kiem-su-kien', '/chi-tiet-su-kien'] },
+  {
+    id: 'kham-pha',
+    label: 'Khám phá',
+    to: '/',
+    paths: ['/', '/home', '/tim-kiem-su-kien', '/chi-tiet-su-kien'],
+  },
   { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] },
   { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] },
 ];

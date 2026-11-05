@@ -1607,6 +1607,9 @@ input:where([type='file']):focus {
 .p-6 {
   padding: 1.5rem;
 }
+.p-8 {
+  padding: 2rem;
+}
 .p-space-md {
   padding: 1rem;
 }
@@ -2083,6 +2086,10 @@ input:where([type='file']):focus {
   --tw-text-opacity: 1;
   color: rgb(216 226 255 / var(--tw-text-opacity, 1));
 }
+.text-red-700 {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}
 .text-secondary {
   --tw-text-opacity: 1;
   color: rgb(255 180 163 / var(--tw-text-opacity, 1));
@@ -2114,6 +2121,9 @@ input:where([type='file']):focus {
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+.underline {
+  text-decoration-line: underline;
 }
 .antialiased {
   -webkit-font-smoothing: antialiased;
