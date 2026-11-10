@@ -6,13 +6,15 @@ import Button from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
 import AppLink from '../common/AppLink.jsx';
 
+const discoveryLink = {
+  id: 'kham-pha',
+  label: 'Khám phá',
+  to: '/tim-kiem-su-kien',
+  paths: ['/tim-kiem-su-kien', '/chi-tiet-su-kien'],
+};
+
 const links = [
-  {
-    id: 'kham-pha',
-    label: 'Khám phá',
-    to: '/',
-    paths: ['/', '/home', '/tim-kiem-su-kien', '/chi-tiet-su-kien'],
-  },
+  discoveryLink,
   { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] },
   { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] },
 ];
@@ -31,7 +33,7 @@ export default function CustomerHeader() {
             linkClassName="flex items-center gap-1"
           />
         </div>
-        <HeaderSearch />
+        <HeaderSearch discoveryActive={discoveryLink.paths.includes(pathname)} />
         <div className="flex shrink-0 items-center gap-3 lg:gap-8">
           <nav aria-label="Điều hướng chính" className="hidden items-center gap-2 lg:flex">
             {links.map((link) => {

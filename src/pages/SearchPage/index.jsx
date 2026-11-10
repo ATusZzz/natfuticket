@@ -11,8 +11,21 @@ import metadata from './metadata.json';
 import css from '../../styles/generated/tim_kiem_su_kien.css?inline';
 
 export default function SearchPage() {
-  const { filters, total, events, hasMore, updateFilters, clearFilters, loadMore } =
-    useEventResults();
+  const {
+    filters,
+    total,
+    events,
+    hasMore,
+    loading,
+    error,
+    provinces,
+    provinceError,
+    retryProvinces,
+    updateFilters,
+    clearFilters,
+    loadMore,
+    retrySearch,
+  } = useEventResults();
   const [query, setQuery] = useState(filters.q);
 
   useLayoutEffect(() => {
@@ -46,9 +59,7 @@ export default function SearchPage() {
               <h1 className="text-2xl font-extrabold tracking-tight text-[#20252B] sm:text-3xl">
                 Khám phá sự kiện
               </h1>
-              <p className="mt-1 text-sm text-[#68727C]">
-                Tìm kiếm theo tên sự kiện hoặc từ khóa liên quan
-              </p>
+              <p className="mt-1 text-sm text-[#68727C]">Tìm kiếm theo tên sự kiện, có dấu hoặc không dấu</p>
             </div>
 
             {/* Search bar lớn */}
@@ -70,7 +81,7 @@ export default function SearchPage() {
                 aria-label="Từ khóa tìm kiếm"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm sự kiện, nghệ sĩ, địa điểm..."
+                placeholder="Nhập tên sự kiện..."
                 className="min-w-0 flex-1 border-0 bg-transparent text-base text-[#20252B] placeholder:text-[#899199] focus:ring-0"
               />
               {query && (
@@ -107,9 +118,12 @@ export default function SearchPage() {
           {/* Toolbar: tiêu đề kết quả + bộ lọc */}
           <ResultsToolbar
             filters={filters}
-            total={total}
+            total={!events.length && (loading || error) ? null : total}
             onChange={updateFilters}
             onClear={clearFilters}
+            provinces={provinces}
+            provinceError={provinceError}
+            retryProvinces={retryProvinces}
           />
 
           {/* Danh sách sự kiện */}
@@ -131,14 +145,15 @@ export default function SearchPage() {
                 </div>
 
                 {/* Nút xem thêm */}
-                {hasMore && (
+                {hasMore && !error && (
                   <div className="flex justify-center pt-2">
                     <Button
                       type="button"
                       onClick={loadMore}
-                      className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A93624]"
+                      disabled={loading}
+                      className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A93624] disabled:opacity-60"
                     >
-                      Xem thêm sự kiện
+                      {loading ? 'Đang tải thêm…' : 'Xem thêm sự kiện'}
                       <Icon className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         expand_more
                       </Icon>
@@ -146,38 +161,53 @@ export default function SearchPage() {
                   </div>
                 )}
               </>
+            ) : loading ? (
+              <p role="status" className="py-12 text-center text-sm text-[#68727C]">
+                Đang tải sự kiện…
+              </p>
             ) : (
-              /* Exception Flow: Không tìm thấy sự kiện */
-              <div
-                className="flex flex-col items-center space-y-4 rounded-[24px] border border-[#E2DED5] bg-white px-6 py-20 text-center shadow-sm"
-                role="status"
-                aria-live="polite"
-              >
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E2DED5] bg-[#F6F4EF]">
-                  <Icon
-                    className="material-symbols-outlined text-[36px] text-[#899199]"
-                    aria-hidden="true"
+              !error && (
+                /* Exception Flow: Không tìm thấy sự kiện */
+                <div
+                  className="flex flex-col items-center space-y-4 rounded-[24px] border border-[#E2DED5] bg-white px-6 py-20 text-center shadow-sm"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E2DED5] bg-[#F6F4EF]">
+                    <Icon className="material-symbols-outlined text-[36px] text-[#899199]" aria-hidden="true">
+                      search_off
+                    </Icon>
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold text-[#20252B]">Không tìm thấy sự kiện phù hợp</h3>
+                    <p className="mt-1 text-sm text-[#68727C]">
+                      Thử từ khóa khác hoặc thay đổi bộ lọc để khám phá thêm sự kiện.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={clearFilters}
+                    className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A93624]"
                   >
-                    search_off
-                  </Icon>
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold text-[#20252B]">
-                    Không tìm thấy sự kiện phù hợp
-                  </h3>
-                  <p className="mt-1 text-sm text-[#68727C]">
-                    Thử từ khóa khác hoặc thay đổi bộ lọc để khám phá thêm sự kiện.
-                  </p>
+                    <Icon className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                      filter_alt_off
+                    </Icon>
+                    Xóa bộ lọc
+                  </Button>
                 </div>
+              )
+            )}
+            {error && (
+              <div className="space-y-3 rounded-2xl border border-[#E2DED5] bg-white p-6 text-center">
+                <p role="alert" className="text-sm text-[#A93624]">
+                  {error}
+                </p>
                 <Button
                   type="button"
-                  onClick={clearFilters}
-                  className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A93624]"
+                  onClick={retrySearch}
+                  className="vv-cta-text rounded-full bg-[#C94932] px-4 py-2 text-sm font-semibold text-white hover:bg-[#A93624]"
                 >
-                  <Icon className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    filter_alt_off
-                  </Icon>
-                  Xóa bộ lọc
+                  Thử lại
                 </Button>
               </div>
             )}

@@ -2505,6 +2505,10 @@ input:where([type='file']):focus {
     display: flex;
   }
 
+  .lg\:hidden {
+    display: none;
+  }
+
   .lg\:w-60 {
     width: 15rem;
   }

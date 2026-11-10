@@ -11,11 +11,9 @@ export default function EventHero({ event, canPurchase }) {
         className={
           'absolute inset-0 z-0 bg-cover bg-center opacity-35 scale-105 transform hover:scale-100 transition-transform duration-1000'
         }
-        role="img"
-        aria-label={`Hình ảnh sự kiện ${event.title}`}
-        style={{
-          backgroundImage: `url('${event.image}')`,
-        }}
+        role={event.image ? 'img' : undefined}
+        aria-label={event.image ? `Hình ảnh sự kiện ${event.title}` : undefined}
+        style={event.image ? { backgroundImage: `url('${event.image}')` } : undefined}
       >
         {'\n'}
       </div>

@@ -2,74 +2,63 @@ import { useState } from 'react';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { categories, cities } from '../../data/categories.js';
+import { provinceCode } from '../../services/provinces.js';
+import { dateFilterLabel } from '../../utils/eventDates.js';
+import EventDatePicker from './EventDatePicker.jsx';
 
 const selectClass =
   'h-11 w-full rounded-xl border border-[#E2DED5] bg-white px-3 text-sm text-[#20252B] focus:border-[#C94932] focus:outline-none focus:ring-2 focus:ring-[#C94932]/20 transition';
 
-const prices = [
-  { id: 'all', label: 'Tất cả mức giá' },
+const ticketTypes = [
+  { id: 'all', label: 'Tất cả' },
   { id: 'free', label: 'Miễn phí' },
-  { id: 'under-500k', label: 'Dưới 500.000đ' },
-  { id: '500k-1m', label: '500.000đ – 1.000.000đ' },
-  { id: 'over-1m', label: 'Trên 1.000.000đ' },
+  { id: 'fee', label: 'Có phí' },
 ];
 
-const sorts = [
-  { id: 'date-asc', label: 'Ngày diễn ra gần nhất' },
-  { id: 'price-asc', label: 'Giá: Thấp đến cao' },
-  { id: 'price-desc', label: 'Giá: Cao đến thấp' },
-];
-
-export default function ResultsToolbar({ filters, total, onChange, onClear }) {
+export default function ResultsToolbar({
+  filters,
+  total,
+  onChange,
+  onClear,
+  provinces,
+  provinceError,
+  retryProvinces,
+}) {
   const [expanded, setExpanded] = useState(false);
 
-  const category = categories.find((c) => c.id === filters.category);
-  const city = cities.find((c) => c.id === filters.city);
-  const price = prices.find((p) => p.id === filters.price);
-
+  const category = categories.find((item) => item.id === filters.category);
+  const province = provinces.find((item) => item.id === filters.city);
+  const cityLabel = cities.find(({ id }) => provinceCode(id) === filters.city)?.label || province?.label;
+  const price = ticketTypes.find((item) => item.id === filters.price);
   const chips = [
-    filters.q && { key: 'q', label: `"${filters.q}"` },
-    filters.category !== 'all' && { key: 'category', label: category?.label },
-    filters.city !== 'all' && { key: 'city', label: city?.label },
-    filters.price !== 'all' && { key: 'price', label: price?.label },
-    filters.date !== 'all' && {
-      key: 'date',
-      label:
-        filters.date === 'week'
-          ? '7 ngày tới'
-          : filters.date === 'month'
-            ? '30 ngày tới'
-            : 'Khoảng ngày tùy chọn',
-    },
+    filters.q && { key: 'q', label: '"' + filters.q + '"' },
+    filters.city !== 'all' && { key: 'city', label: cityLabel || 'Khu vực ' + filters.city },
+    filters.category !== 'all' && { key: 'category', label: category.label },
+    filters.price !== 'all' && { key: 'price', label: price.label },
+    filters.date !== 'all' && { key: 'date', label: dateFilterLabel(filters) },
   ].filter(Boolean);
-
-  const activeFilterCount = [
-    filters.category !== 'all',
-    filters.city !== 'all',
-    filters.price !== 'all',
-    filters.date !== 'all',
-  ].filter(Boolean).length;
+  const activeFilterCount = [filters.city, filters.category, filters.price].filter(
+    (value) => value !== 'all',
+  ).length;
 
   return (
     <div className="space-y-4">
-      {/* Header thanh kết quả */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-        <div className="space-y-1">
-          <h1 className="font-headline-md text-headline-md font-bold text-[#20252B]">
+        <div className="min-w-0 space-y-1">
+          <h2 className="font-headline-md text-headline-md font-bold break-words text-[#20252B]">
             {filters.q ? (
               <>
-                Kết quả tìm kiếm:{' '}
-                <span className="text-[#C94932]">{filters.q}</span>
+                Kết quả tìm kiếm: <span className="text-[#C94932]">{filters.q}</span>
               </>
             ) : (
               'Khám phá sự kiện'
             )}
-          </h1>
+          </h2>
           <p className="text-sm text-[#68727C]" aria-live="polite">
-            {total > 0 ? (
+            {total === null ? null : total > 0 ? (
               <>
                 <span className="font-semibold text-[#20252B]">{total}</span> sự kiện phù hợp
-                {filters.category !== 'all' ? ` · ${category?.label}` : ''}
+                {filters.category !== 'all' ? ' · ' + category.label : ''}
               </>
             ) : (
               'Không tìm thấy sự kiện phù hợp'
@@ -77,43 +66,24 @@ export default function ResultsToolbar({ filters, total, onChange, onClear }) {
           </p>
         </div>
 
-        {/* Bộ điều khiển filter nhanh */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Lọc theo thời gian nhanh */}
-          <div className="relative">
-            <Icon
-              className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#68727C]"
-              aria-hidden="true"
-            >
-              calendar_today
-            </Icon>
-            <select
-              aria-label="Thời gian diễn ra"
-              value={filters.date}
-              onChange={(e) => onChange({ date: e.target.value })}
-              className="h-10 cursor-pointer rounded-full border border-[#E2DED5] bg-white pl-9 pr-8 text-xs text-[#414A52] focus:border-[#C94932] focus:outline-none sm:text-sm"
-            >
-              <option value="all">Tất cả các ngày</option>
-              <option value="week">7 ngày tới</option>
-              <option value="month">30 ngày tới</option>
-              <option value="custom">Chọn khoảng ngày</option>
-            </select>
-          </div>
-
-          {/* Nút mở/đóng bộ lọc nâng cao */}
+        <div className="relative flex w-full items-center justify-end gap-2 lg:w-auto lg:shrink-0">
+          <EventDatePicker filters={filters} onChange={onChange} />
           <Button
             type="button"
             aria-expanded={expanded}
             aria-controls="event-filter-panel"
-            onClick={() => setExpanded((prev) => !prev)}
-            className="vv-cta-text relative inline-flex h-10 items-center gap-1.5 rounded-full bg-[#C94932] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#A93624]"
+            onClick={() => setExpanded((previous) => !previous)}
+            className="vv-cta-text relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#C94932] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#A93624]"
           >
             <Icon className="material-symbols-outlined text-[18px]" aria-hidden="true">
               tune
             </Icon>
             <span>Bộ lọc</span>
             {activeFilterCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#20252B] text-[10px] font-bold text-white">
+              <span
+                aria-hidden="true"
+                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#20252B] text-[10px] font-bold text-white"
+              >
                 {activeFilterCount}
               </span>
             )}
@@ -121,37 +91,112 @@ export default function ResultsToolbar({ filters, total, onChange, onClear }) {
               {expanded ? 'expand_less' : 'expand_more'}
             </Icon>
           </Button>
-
-          {/* Nút xóa tất cả nếu có filter đang bật */}
-          {chips.length > 0 && (
-            <Button
-              type="button"
-              onClick={onClear}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E2DED5] bg-white px-4 text-sm font-semibold text-[#68727C] transition-colors hover:border-[#C94932]/40 hover:bg-[#FAE8E1] hover:text-[#A93624]"
-            >
-              <Icon className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                filter_alt_off
-              </Icon>
-              Xóa bộ lọc
-            </Button>
-          )}
         </div>
       </div>
 
-      {/* Chips bộ lọc đang bật */}
+      {expanded && (
+        <div
+          id="event-filter-panel"
+          role="group"
+          aria-label="Bộ lọc nâng cao"
+          className="grid grid-cols-2 items-end gap-3 rounded-2xl border border-[#E2DED5] bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+        >
+          <label className="col-span-2 flex min-w-0 flex-col gap-2 text-sm font-medium text-[#414A52] lg:col-span-1">
+            Khu vực
+            <select
+              value={filters.city}
+              onChange={(event) => onChange({ city: event.target.value })}
+              className={selectClass}
+              aria-busy={!provinceError && provinces.length === 0}
+            >
+              <option value="all">Toàn quốc</option>
+              {filters.city !== 'all' && !province && (
+                <option value={filters.city}>{cityLabel || 'Khu vực ' + filters.city}</option>
+              )}
+              {provinces.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-[#414A52]">
+            Danh mục
+            <select
+              value={filters.category}
+              onChange={(event) => onChange({ category: event.target.value })}
+              className={selectClass}
+            >
+              {categories.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-[#414A52]">
+            Loại vé
+            <select
+              value={filters.price}
+              onChange={(event) => onChange({ price: event.target.value })}
+              className={selectClass}
+            >
+              {ticketTypes.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <Button
+            type="button"
+            onClick={onClear}
+            disabled={!chips.length}
+            className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E2DED5] px-4 text-sm font-semibold text-[#68727C] hover:border-[#C94932]/40 hover:text-[#A93624] disabled:cursor-not-allowed disabled:opacity-50 lg:col-span-1"
+          >
+            <Icon className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              filter_alt_off
+            </Icon>
+            Xóa bộ lọc
+          </Button>
+
+          {provinces.length === 0 && (
+            <p className="col-span-full text-xs text-[#68727C]" role="status">
+              {provinceError ? (
+                <>
+                  Không tải được danh sách tỉnh thành.{' '}
+                  <button
+                    type="button"
+                    className="font-semibold text-[#A93624] underline"
+                    onClick={retryProvinces}
+                  >
+                    Thử lại
+                  </button>
+                </>
+              ) : (
+                'Đang tải danh sách tỉnh thành…'
+              )}
+            </p>
+          )}
+        </div>
+      )}
+
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {chips.map((chip) => (
+          {chips.map(({ key, label }) => (
             <div
-              key={chip.key}
+              key={key}
               className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-[#E7C2B7] bg-[#FAE8E1] pl-3 pr-2 text-xs text-[#A93624]"
             >
-              <span className="max-w-[180px] truncate">{chip.label}</span>
+              <span className="max-w-[180px] truncate">{label}</span>
               <Button
                 type="button"
-                aria-label={`Xóa bộ lọc ${chip.label}`}
-                onClick={() => onChange({ [chip.key]: '' })}
-                className="inline-flex rounded-full p-0.5 hover:bg-[#C94932]/20"
+                aria-label={'Xóa bộ lọc ' + (key === 'q' ? filters.q : label)}
+                onClick={() => onChange({ [key]: '' })}
+                className="inline-flex rounded-full p-0.5 hover:bg-[#E7C2B7]"
               >
                 <Icon className="material-symbols-outlined text-[14px]" aria-hidden="true">
                   close
@@ -159,116 +204,6 @@ export default function ResultsToolbar({ filters, total, onChange, onClear }) {
               </Button>
             </div>
           ))}
-        </div>
-      )}
-
-      {/* Picker khoảng ngày tùy chọn */}
-      {filters.date === 'custom' && (
-        <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#E2DED5] bg-white p-4">
-          <label className="flex flex-col gap-1 text-sm text-[#414A52]">
-            Từ ngày
-            <input
-              type="date"
-              value={filters.from}
-              max={filters.to || undefined}
-              onChange={(e) => onChange({ from: e.target.value })}
-              className={selectClass}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm text-[#414A52]">
-            Đến ngày
-            <input
-              type="date"
-              value={filters.to}
-              min={filters.from || undefined}
-              onChange={(e) => onChange({ to: e.target.value })}
-              className={selectClass}
-            />
-          </label>
-        </div>
-      )}
-
-      {/* Panel bộ lọc nâng cao */}
-      {expanded && (
-        <div
-          id="event-filter-panel"
-          role="group"
-          aria-label="Bộ lọc nâng cao"
-          className="grid grid-cols-1 gap-4 rounded-2xl border border-[#E2DED5] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <label className="flex flex-col gap-2 text-sm font-medium text-[#414A52]">
-            Danh mục
-            <select
-              value={filters.category}
-              onChange={(e) => onChange({ category: e.target.value })}
-              className={selectClass}
-              aria-label="Lọc theo danh mục"
-            >
-              {categories.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-medium text-[#414A52]">
-            Khu vực
-            <select
-              value={filters.city}
-              onChange={(e) => onChange({ city: e.target.value })}
-              className={selectClass}
-              aria-label="Lọc theo khu vực"
-            >
-              {cities.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-medium text-[#414A52]">
-            Giá vé
-            <select
-              value={filters.price}
-              onChange={(e) => onChange({ price: e.target.value })}
-              className={selectClass}
-              aria-label="Lọc theo giá vé"
-            >
-              {prices.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-2 text-sm font-medium text-[#414A52]">
-            Sắp xếp
-            <select
-              value={filters.sort}
-              onChange={(e) => onChange({ sort: e.target.value })}
-              className={selectClass}
-              aria-label="Thứ tự sắp xếp"
-            >
-              {sorts.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="flex justify-end sm:col-span-2 lg:col-span-4">
-            <Button
-              type="button"
-              className="text-sm font-semibold text-[#A93624] transition-colors hover:text-[#20252B]"
-              onClick={onClear}
-            >
-              Xóa tất cả bộ lọc
-            </Button>
-          </div>
         </div>
       )}
     </div>

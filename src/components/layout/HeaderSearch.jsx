@@ -5,7 +5,7 @@ import Button from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
 import { eventSearchUrl } from '../../utils/eventSearch.js';
 
-export default function HeaderSearch() {
+export default function HeaderSearch({ discoveryActive }) {
   const [params] = useSearchParams();
   const q = params.get('q') || '';
   const [keyword, setKeyword] = useState(q);
@@ -44,9 +44,10 @@ export default function HeaderSearch() {
         </div>
       </form>
       <AppLink
-        to="/tim-kiem-su-kien"
-        aria-label="Tìm kiếm sự kiện"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2DED5] text-[#68727C] hover:bg-[#F0EEE8] hover:text-[#20252B] md:hidden"
+        to={eventSearchUrl()}
+        aria-label="Khám phá"
+        aria-current={discoveryActive ? 'page' : undefined}
+        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E2DED5] lg:hidden ${discoveryActive ? 'bg-[#FAE8E1] text-[#A93624]' : 'text-[#68727C] hover:bg-[#F0EEE8] hover:text-[#20252B]'}`}
       >
         <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
           search

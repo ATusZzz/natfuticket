@@ -30,7 +30,9 @@ export default function EventHeroDetails({ event, canPurchase }) {
         </div>
       ) : (
         <p role="status" className="mx-auto max-w-xl rounded-xl border border-white/10 bg-[#0c1322]/80 px-4 py-3 text-sm text-on-surface-variant">
-          Bản demo hiện có thông tin giới thiệu cho sự kiện này, nhưng chưa có dữ liệu hạng vé để tiếp tục.
+          {event.startsAt
+            ? 'Thông tin đặt vé chưa có trên trang này.'
+            : 'Bản demo hiện có thông tin giới thiệu cho sự kiện này, nhưng chưa có dữ liệu hạng vé để tiếp tục.'}
         </p>
       )}
     </div>
