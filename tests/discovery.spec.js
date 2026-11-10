@@ -3,9 +3,70 @@ import fs from 'node:fs/promises';
 import { categories } from '../src/data/categories.js';
 
 const errors = new WeakMap();
+const sampleEvents = JSON.parse(await fs.readFile(new URL('../src/data/events.json', import.meta.url), 'utf8'));
+const provinceNames = { hn: 'Thành phố Hà Nội', dn: 'Thành phố Đà Nẵng', hcm: 'Thành phố Hồ Chí Minh' };
+const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
+
+function eventApiPage(url) {
+  const { q, category, city, ticketType, from, to, page, size } = Object.fromEntries(url.searchParams);
+  const terms = q ? normalize(q).split(/\s+/) : [];
+  const events = sampleEvents
+    .filter(
+      (event) =>
+        terms.every((term) => normalize(event.title).includes(term)) &&
+        (!category || event.categories.includes(category)) &&
+        (!city || provinceNames[event.city] === city) &&
+        (!ticketType || (ticketType === 'free' ? event.price === 0 : event.price > 0)) &&
+        (!from || event.date >= from) &&
+        (!to || event.date <= to),
+    )
+    .sort((first, second) => first.date.localeCompare(second.date));
+  const offset = Number(page) * Number(size);
+  const items = events.slice(offset, offset + Number(size)).map((event) => {
+    const categorySlug = category || event.categories[0];
+    return {
+      id: 100 + sampleEvents.indexOf(event),
+      slug: event.id,
+      title: event.title,
+      thumbnailUrl: event.image,
+      categorySlug,
+      categoryName: categories.find(({ id }) => id === categorySlug).label,
+      startsAt: new Date(event.date + 'T' + event.time + ':00+07:00').toISOString(),
+      venueName: event.venue,
+      city: provinceNames[event.city],
+      priceFrom: event.price,
+    };
+  });
+  return {
+    items,
+    page: Number(page),
+    size: Number(size),
+    total: events.length,
+    hasMore: offset + items.length < events.length,
+  };
+}
+
 test.beforeEach(async ({ page }) => {
   errors.set(page, []);
   page.on('pageerror', (error) => errors.get(page).push(error.message));
+  await page.route('https://provinces.open-api.vn/api/v2/**', (route) =>
+    route.fulfill({
+      json: [
+        { code: 1, name: 'Thành phố Hà Nội' },
+        { code: 22, name: 'Tỉnh Quảng Ninh' },
+        { code: 48, name: 'Thành phố Đà Nẵng' },
+        { code: 79, name: 'Thành phố Hồ Chí Minh' },
+      ],
+    }),
+  );
+  await page.route('**/api/events?**', (route) => {
+    const url = new URL(route.request().url());
+    const ticketType = url.searchParams.get('ticketType');
+    if (ticketType && !['free', 'fee'].includes(ticketType)) {
+      return route.fulfill({ status: 400, json: { message: 'Loại vé phải là free hoặc fee.' } });
+    }
+    return route.fulfill({ json: eventApiPage(url) });
+  });
 });
 test.afterEach(async ({ page }) => {
   expect(errors.get(page), 'React runtime errors').toEqual([]);
@@ -56,6 +117,22 @@ test('all six customer headers submit accent-insensitive search using Enter or t
     await expect(page.getByTestId('event-result')).toHaveCount(1);
     await expect(page.getByTestId('event-result')).toContainText('HÀ ANH TUẤN');
   }
+
+  const query = page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' });
+  await query.fill('Hà Anh Tuấn');
+  await query.press('Enter');
+  await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'Hà Anh Tuấn');
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'ha-anh-tuan');
+  await page.getByTestId('event-result').getByRole('link').click();
+  await expect(page).toHaveURL(/\/chi-tiet-su-kien\?slug=ha-anh-tuan$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('HÀ ANH TUẤN');
+  await page.goBack();
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'ha-anh-tuan');
+
+  await query.fill('Nhà hát Hòa Bình');
+  await query.press('Enter');
+  await expect(page).toHaveURL((url) => url.searchParams.get('q') === 'Nhà hát Hòa Bình');
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy sự kiện phù hợp' })).toBeVisible();
 });
 
 test('URL state persists through reload, removing a chip and browser back', async ({ page }) => {
@@ -72,51 +149,116 @@ test('URL state persists through reload, removing a chip and browser back', asyn
 });
 
 test('show more displays the remaining events and resets after a filter change', async ({ page }) => {
+  let failNextPage = true;
+  await page.route('**/api/events?**', (route) => {
+    const url = new URL(route.request().url());
+    return failNextPage && url.searchParams.get('page') === '1'
+      ? route.fulfill({ status: 503, json: { message: 'Tạm thời không tải được sự kiện.' } })
+      : route.fallback();
+  });
   await page.goto('/tim-kiem-su-kien');
   await expect(page.getByTestId('event-result')).toHaveCount(8);
   await expect(page.getByText('11 sự kiện phù hợp', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Xem thêm sự kiện' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Tạm thời không tải được sự kiện.');
+  await expect(page.getByTestId('event-result')).toHaveCount(8);
+  failNextPage = false;
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
   await expect(page.getByTestId('event-result')).toHaveCount(11);
   await expect(page.getByRole('button', { name: 'Xem thêm sự kiện' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await page.getByRole('combobox', { name: 'Danh mục', exact: true }).selectOption('music');
   await expect(page.getByTestId('event-result')).toHaveCount(5);
-  await page.getByRole('button', { name: 'Xóa tất cả bộ lọc' }).click();
+  await page.getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click();
   await expect(page.getByTestId('event-result')).toHaveCount(8);
 });
 
-test('price, city and date filters compose, sort correctly and support an empty state', async ({ page }) => {
+test('province, category, ticket type and calendar range compose on the results page', async ({ page }) => {
+  let provinceApiUnavailable = true;
+  await page.route('https://provinces.open-api.vn/api/v2/**', (route) =>
+    provinceApiUnavailable ? route.fulfill({ status: 503 }) : route.fallback(),
+  );
+  await page.clock.install({ time: new Date('2025-04-20T12:00:00+07:00') });
   await page.goto('/tim-kiem-su-kien');
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Khu vực', exact: true }).selectOption('hcm');
-  await page.getByRole('combobox', { name: 'Giá vé', exact: true }).selectOption('under-500k');
-  await page.getByRole('combobox', { name: 'Sắp xếp', exact: true }).selectOption('price-desc');
+  const toolbar = page.getByRole('group', { name: 'Bộ lọc nâng cao' });
+  const region = toolbar.getByRole('combobox', { name: 'Khu vực' });
+  const category = toolbar.getByRole('combobox', { name: 'Danh mục' });
+  const ticketType = toolbar.getByRole('combobox', { name: 'Loại vé' });
+  const clear = toolbar.getByRole('button', { name: 'Xóa bộ lọc' });
+  await expect(toolbar.getByText('Không tải được danh sách tỉnh thành.', { exact: false })).toBeVisible();
+  provinceApiUnavailable = false;
+  await toolbar.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(region.locator('option')).toContainText(['Tỉnh Quảng Ninh']);
+  await expect(ticketType.locator('option')).toHaveText(['Tất cả', 'Miễn phí', 'Có phí']);
+  const boxes = await Promise.all([region, category, ticketType, clear].map((field) => field.boundingBox()));
+  expect(boxes.map((box) => Math.round(box.y))).toEqual(Array(4).fill(Math.round(boxes[0].y)));
+  expect(boxes.map((box) => box.x)).toEqual(boxes.map((box) => box.x).sort((a, b) => a - b));
+  await region.selectOption('79');
+  await ticketType.selectOption('fee');
   await expect(page.getByTestId('event-result')).toHaveCount(5);
-  await expect(page.getByTestId('event-result').first()).toHaveAttribute('data-event-id', 'vu-kich');
-  await page.getByLabel('Thời gian diễn ra').selectOption('custom');
-  await page.getByLabel('Từ ngày', { exact: true }).fill('2025-04-23');
-  await page.getByLabel('Đến ngày', { exact: true }).fill('2025-04-26');
-  await expect(page.getByTestId('event-result')).toHaveCount(2);
-  await expect(page.getByTestId('event-result').first()).toHaveAttribute('data-event-id', 'van-gogh');
-  await expect(page.getByTestId('event-result').nth(1)).toHaveAttribute('data-event-id', 'book-fair');
-  await page.getByRole('combobox', { name: 'Giá vé', exact: true }).selectOption('over-1m');
-  await expect(page.getByRole('heading', { name: 'Chưa tìm thấy sự kiện phù hợp' })).toBeVisible();
+  await page.getByRole('button', { name: /^Thời gian diễn ra/ }).click();
+  const calendar = page.getByRole('region', { name: 'Lọc theo ngày' });
+  const apply = calendar.getByRole('button', { name: 'Áp dụng' });
+  await expect(calendar.getByRole('heading')).toHaveCount(2);
+  await calendar.getByRole('button', { name: '23/04/2025', exact: true }).click();
+  await expect(apply).toBeDisabled();
+  await calendar.getByRole('button', { name: '26/04/2025', exact: true }).click();
+  await expect(apply).toBeEnabled();
+  await expect(page.getByTestId('event-result')).toHaveCount(5);
+  const rangeRequest = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return url.pathname === '/api/events' && url.searchParams.has('from');
+  });
+  await apply.click();
+  expect(Object.fromEntries(new URL((await rangeRequest).url()).searchParams)).toMatchObject({
+    city: 'Thành phố Hồ Chí Minh',
+    ticketType: 'fee',
+    from: '2025-04-23',
+    to: '2025-04-26',
+    page: '0',
+  });
+  await expect(page.getByTestId('event-result')).toHaveCount(1);
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'van-gogh');
+  await ticketType.selectOption('free');
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'book-fair');
+  await category.selectOption('music');
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy sự kiện phù hợp' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Xem thêm sự kiện' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click();
+  await clear.click();
   await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
   await expect(page.getByTestId('event-result')).toHaveCount(8);
 });
 
-test('relative date filters exclude past events and use the selected 7 or 30 day range', async ({ page }) => {
-  await page.clock.install({ time: new Date('2025-04-20T12:00:00+07:00') });
-  await page.goto('/tim-kiem-su-kien?date=week');
-  await expect(page.getByTestId('event-result')).toHaveCount(4);
-  await page.getByLabel('Thời gian diễn ra').selectOption('month');
+test('mobile calendar applies Vietnamese date presets and resets independently', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: new Date('2025-04-20T00:05:00+07:00') });
+  await page.goto('/tim-kiem-su-kien');
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
+  const toolbar = page.getByRole('group', { name: 'Bộ lọc nâng cao' });
+  const clear = await toolbar.getByRole('button', { name: 'Xóa bộ lọc' }).boundingBox();
+  const ticketType = await toolbar.getByRole('combobox', { name: 'Loại vé' }).boundingBox();
+  expect(clear.y).toBeGreaterThan(ticketType.y);
+  const trigger = page.getByRole('button', { name: /^Thời gian diễn ra/ });
+  const calendar = page.getByRole('region', { name: 'Lọc theo ngày' });
+  await trigger.click();
+  await expect(calendar.getByRole('heading')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await calendar.getByRole('button', { name: 'Ngày mai', exact: true }).click();
   await expect(page.getByTestId('event-result')).toHaveCount(8);
-  await expect(page.getByTestId('event-result').locator('time')).not.toContainText([
-    '15/04/2025',
-    '19/04/2025',
-  ]);
+  await calendar.getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(page.getByTestId('event-result')).toHaveCount(1);
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'saigon-teu');
+  await trigger.click();
+  await calendar.getByRole('button', { name: 'Cuối tuần này', exact: true }).click();
+  await calendar.getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(page.getByTestId('event-result')).toHaveCount(1);
+  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'chillies');
+  await trigger.click();
+  await calendar.getByRole('button', { name: 'Thiết lập lại' }).click();
+  await calendar.getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
+  await expect(page.getByTestId('event-result')).toHaveCount(8);
 });
 
 test('banner rotates every three seconds, loops and continues after hover or manual selection', async ({
@@ -200,18 +342,31 @@ test('all banner slides center their title, ticket button and dots on desktop an
   }
 });
 
-test('mobile header opens results and the mobile form submits a keyword', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await page.locator('header').getByRole('link', { name: 'Tìm kiếm sự kiện', exact: true }).click();
-  await page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }).fill('chillies');
-  await page
-    .getByRole('search', { name: 'Tìm sự kiện trên điện thoại' })
-    .getByRole('button', { name: 'Tìm kiếm', exact: true })
-    .click();
-  await expect(page).toHaveURL(/q=chillies$/);
-  await expect(page.getByTestId('event-result')).toHaveCount(1);
-  await expect(page.getByTestId('event-result')).toContainText('CHILLIES');
+test('header discovery opens unfiltered results and the logo returns Home at every breakpoint', async ({ page }) => {
+  for (const width of [1440, 834, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const header = page.locator('header[data-customer-header]');
+    const discovery = header.getByRole('link', { name: 'Khám phá', exact: true });
+    await expect(discovery).not.toHaveAttribute('aria-current', 'page');
+    await discovery.click();
+    await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
+    await expect(discovery).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('event-result')).toHaveCount(8);
+
+    const search = page.getByRole('search', { name: 'Tìm sự kiện', exact: true });
+    await search.getByRole('searchbox').fill('chillies');
+    await search.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
+    await expect(page).toHaveURL(/q=chillies$/);
+    await expect(page.getByTestId('event-result')).toHaveCount(1);
+    await expect(page.getByTestId('event-result')).toContainText('CHILLIES');
+
+    await discovery.click();
+    await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
+    await expect(page.getByTestId('event-result')).toHaveCount(8);
+    await header.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).click();
+    await expect(page).toHaveURL(/127\.0\.0\.1:5173\/$/);
+  }
 });
 
 test('home and results have consistent branding, responsive grids and no page overflow', async ({ page }) => {

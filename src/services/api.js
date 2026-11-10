@@ -61,12 +61,13 @@ export async function postJson(path, data) {
   return (await postJsonWithStatus(path, data)).data;
 }
 
-export async function getJson(path) {
+export async function getJson(path, { signal, credentials = 'include' } = {}) {
   try {
+    const timeout = AbortSignal.timeout(30000);
     const response = await fetch(path, {
-      credentials: 'include',
+      credentials,
       cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     return await readResponse(response);
   } catch (error) {

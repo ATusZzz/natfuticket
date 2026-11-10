@@ -9,28 +9,30 @@ export default function ResultEventCard({ event }) {
       className="group min-w-0 overflow-hidden rounded-[20px] border border-[#E2DED5] bg-white shadow-[0_8px_24px_rgba(32,37,43,0.045)] transition duration-300 hover:-translate-y-1 hover:border-[#C94932]/40 hover:shadow-[0_18px_38px_rgba(32,37,43,0.12)]"
       data-testid="event-result"
       data-event-id={event.id}
+      data-event-slug={event.slug}
       data-categories={event.categories.join(' ')}
     >
       <AppLink
-        to={`/chi-tiet-su-kien?event=${encodeURIComponent(event.id)}`}
+        to={`/chi-tiet-su-kien?slug=${encodeURIComponent(event.slug)}`}
+        state={{ eventPreview: event }}
         aria-label={`Xem chi tiết ${event.title}`}
         className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C94932]"
       >
         {/* Ảnh bìa – tỉ lệ 16:10 đồng nhất với EventPreviewCard trang chủ */}
         <div className="relative aspect-[16/10] overflow-hidden bg-[#F0EEE8]">
-          <img
-            src={event.image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          {event.badge && (
-            <span
-              data-visual-tone="dark"
-              className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/30 bg-[#20252B]/78 px-3 py-1 text-xs font-semibold text-white backdrop-blur"
-            >
-              {event.badge}
-            </span>
+          {event.image ? (
+            <img
+              src={event.image}
+              alt=""
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-[#899199]">
+              <Icon className="material-symbols-outlined text-[36px]" aria-hidden="true">
+                image
+              </Icon>
+            </div>
           )}
         </div>
 
@@ -42,8 +44,9 @@ export default function ResultEventCard({ event }) {
               <Icon className="material-symbols-outlined text-base text-[#C94932]" aria-hidden="true">
                 calendar_month
               </Icon>
-              <time dateTime={event.date}>
-                {formatEventDate(event.date)}{event.time ? ` · ${event.time}` : ''}
+              <time dateTime={event.startsAt}>
+                {formatEventDate(event.date)}
+                {event.time ? ` · ${event.time}` : ''}
               </time>
             </p>
 
@@ -54,7 +57,10 @@ export default function ResultEventCard({ event }) {
 
             {/* Địa điểm */}
             <p className="mt-2 flex items-center gap-2 truncate text-sm text-[#68727C]">
-              <Icon className="material-symbols-outlined shrink-0 text-base text-[#C94932]" aria-hidden="true">
+              <Icon
+                className="material-symbols-outlined shrink-0 text-base text-[#C94932]"
+                aria-hidden="true"
+              >
                 location_on
               </Icon>
               <span className="truncate">{event.venue}</span>
@@ -65,10 +71,14 @@ export default function ResultEventCard({ event }) {
           <div className="flex items-end justify-between gap-3 border-t border-[#EAE6DE] pt-3">
             <div>
               <span className="block text-xs text-[#68727C]">
-                {event.price === 0 ? 'Vé vào cửa' : 'Giá từ'}
+                {event.price == null || event.price === 0 ? 'Giá vé' : 'Giá từ'}
               </span>
               <span className="font-bold text-[#A93624]">
-                {event.price === 0 ? 'Miễn phí' : formatVND(event.price)}
+                {event.price == null
+                  ? 'Chưa công bố'
+                  : event.price === 0
+                    ? 'Miễn phí'
+                    : formatVND(event.price)}
               </span>
             </div>
             <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#C94932]">

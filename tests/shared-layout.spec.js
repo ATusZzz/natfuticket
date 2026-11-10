@@ -177,7 +177,7 @@ test('customer headers match Home across page themes at desktop and mobile width
           rect.forEach((value, index) => expect(value).toBeCloseTo(homeRect[index], 0));
         }
       }
-      const expectedActive = ['home', 'search', 'event'].includes(label)
+      const expectedActive = ['search', 'event'].includes(label)
         ? 'Khám phá'
         : ['tickets', 'qr'].includes(label)
           ? 'Vé của tôi'

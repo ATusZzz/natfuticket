@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import AppLink from '../../components/common/AppLink.jsx';
 import Header from '../../components/layout/Header.jsx';
@@ -17,12 +17,15 @@ import css from '../../styles/generated/chi_tiet_su_kien.css?inline';
 
 export default function EventDetailsPage() {
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
   const requestedId = searchParams.get('event');
-  const event = requestedId ? getPublicEventById(requestedId) : getPublicEventById('anh-trai');
-  const details = event ? getPublicEventDetails(event.id) : null;
+  const slug = searchParams.get('slug');
+  const preview = slug && state?.eventPreview?.slug === slug ? state.eventPreview : null;
+  const event = slug ? preview : getPublicEventById(requestedId || 'anh-trai');
+  const details = event && !preview ? getPublicEventDetails(event.id) : null;
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [requestedId]);
+  }, [requestedId, slug]);
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -37,7 +40,7 @@ export default function EventDetailsPage() {
                 </AppLink>
                 <Icon className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</Icon>
                 <AppLink to={`/tim-kiem-su-kien?category=${event.categories[0] || 'all'}`} className="hover:text-primary">
-                  {categories.find((category) => category.id === event.categories[0])?.label || 'Sự kiện'}
+                  {event.categoryName || categories.find((category) => category.id === event.categories[0])?.label || 'Sự kiện'}
                 </AppLink>
                 <Icon className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</Icon>
                 <span className="font-semibold text-white">{event.title}</span>
@@ -51,7 +54,9 @@ export default function EventDetailsPage() {
                 <EventSection id="event-demo-information" title="Thông tin sự kiện">
                   <div className="space-y-4">
                     <p className="text-sm leading-6 text-on-surface-variant">
-                      Dữ liệu trình diễn hiện chỉ có các thông tin niêm yết cơ bản cho sự kiện này. Lịch diễn, nội dung giới thiệu và loại vé chưa được khai báo.
+                      {preview
+                        ? 'Thông tin hiển thị được lấy từ suất diễn trong kết quả tìm kiếm.'
+                        : 'Dữ liệu trình diễn hiện chỉ có các thông tin niêm yết cơ bản cho sự kiện này. Lịch diễn, nội dung giới thiệu và loại vé chưa được khai báo.'}
                     </p>
                     <dl className="grid gap-4 sm:grid-cols-3">
                       <div className="rounded-xl border border-[#334155] bg-[#0c1322] p-4">
@@ -64,7 +69,7 @@ export default function EventDetailsPage() {
                       </div>
                       <div className="rounded-xl border border-[#334155] bg-[#0c1322] p-4">
                         <dt className="text-xs text-on-surface-variant">Giá từ</dt>
-                        <dd className="mt-1 text-sm font-semibold text-white">{event.price === 0 ? 'Miễn phí' : formatVND(event.price)}</dd>
+                        <dd className="mt-1 text-sm font-semibold text-white">{event.price == null ? 'Chưa công bố' : event.price === 0 ? 'Miễn phí' : formatVND(event.price)}</dd>
                       </div>
                     </dl>
                     <AppLink to="/tim-kiem-su-kien" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-white">
@@ -79,8 +84,10 @@ export default function EventDetailsPage() {
         ) : (
           <div className="mx-auto max-w-2xl px-4 py-24 text-center">
             <Icon className="material-symbols-outlined text-5xl text-primary" aria-hidden="true">event_busy</Icon>
-            <h1 className="mt-4 text-2xl font-bold text-white">Không tìm thấy sự kiện</h1>
-            <p className="mt-2 text-sm text-on-surface-variant">Sự kiện này không có trong dữ liệu trình diễn hiện tại.</p>
+            <h1 className="mt-4 text-2xl font-bold text-white">{slug ? 'Chưa có thông tin chi tiết' : 'Không tìm thấy sự kiện'}</h1>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              {slug ? 'Mở sự kiện từ trang Khám phá để xem thông tin của suất diễn.' : 'Sự kiện này không có trong dữ liệu trình diễn hiện tại.'}
+            </p>
             <AppLink to="/tim-kiem-su-kien" className="mt-6 inline-flex rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-container">
               Khám phá sự kiện
             </AppLink>

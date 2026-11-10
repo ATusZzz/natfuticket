@@ -8,7 +8,7 @@ export default function EventHeroFacts({ event }) {
       icon: 'calendar_clock',
       label: 'Thời gian',
       value: `${event.time} · ${formatEventDate(event.date)}`,
-      note: 'Thời gian theo dữ liệu trình diễn',
+      note: event.startsAt ? 'Thời gian bắt đầu suất diễn' : 'Thời gian theo dữ liệu trình diễn',
       color: 'text-secondary-container',
     },
     {
@@ -21,8 +21,8 @@ export default function EventHeroFacts({ event }) {
     {
       icon: 'confirmation_number',
       label: 'Giá hiển thị',
-      value: event.price === 0 ? 'Miễn phí' : `Từ ${formatVND(event.price)}`,
-      note: 'Giá tham khảo từ danh sách demo',
+      value: event.price == null ? 'Chưa công bố' : event.price === 0 ? 'Miễn phí' : `Từ ${formatVND(event.price)}`,
+      note: event.startsAt ? 'Giá theo hạng vé trong kết quả' : 'Giá tham khảo từ danh sách demo',
       color: 'text-secondary-container',
     },
   ];

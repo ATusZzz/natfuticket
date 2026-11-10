@@ -2038,6 +2038,10 @@ input:where([type='file']):focus {
     display: flex;
   }
 
+  .lg\:hidden {
+    display: none;
+  }
+
   .lg\:gap-8 {
     gap: 2rem;
   }
