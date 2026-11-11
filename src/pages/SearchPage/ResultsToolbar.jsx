@@ -31,6 +31,11 @@ export default function ResultsToolbar({
   const cityLabel = cities.find(({ id }) => provinceCode(id) === filters.city)?.label || province?.label;
   const price = ticketTypes.find((item) => item.id === filters.price);
   const chips = [
+    filters.upcoming && { key: 'upcoming', label: 'Sự kiện sắp tới' },
+    filters.featured && {
+      key: 'featured',
+      label: filters.featured === 'true' ? 'Sự kiện nổi bật' : 'Sự kiện không nổi bật',
+    },
     filters.q && { key: 'q', label: '"' + filters.q + '"' },
     filters.city !== 'all' && { key: 'city', label: cityLabel || 'Khu vực ' + filters.city },
     filters.category !== 'all' && { key: 'category', label: category.label },

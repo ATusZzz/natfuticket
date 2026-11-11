@@ -918,6 +918,9 @@ input:where([type='file']):focus {
 .aspect-\[16\/10\] {
   aspect-ratio: 16/10;
 }
+.aspect-\[4\/3\] {
+  aspect-ratio: 4/3;
+}
 .h-10 {
   height: 2.5rem;
 }
@@ -2053,6 +2056,9 @@ input:where([type='file']):focus {
 .text-\[28px\] {
   font-size: 28px;
 }
+.text-\[36px\] {
+  font-size: 36px;
+}
 .text-base {
   font-size: 1rem;
   line-height: 1.5rem;
@@ -2182,6 +2188,10 @@ input:where([type='file']):focus {
 .text-\[\#7A858D\] {
   --tw-text-opacity: 1;
   color: rgb(122 133 141 / var(--tw-text-opacity, 1));
+}
+.text-\[\#899199\] {
+  --tw-text-opacity: 1;
+  color: rgb(137 145 153 / var(--tw-text-opacity, 1));
 }
 .text-\[\#8B6A2B\] {
   --tw-text-opacity: 1;

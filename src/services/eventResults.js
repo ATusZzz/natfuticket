@@ -8,10 +8,10 @@ const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
 });
 
-export async function fetchEventResults(query, page, signal) {
+export async function fetchEventResults(query, page, signal, size = 8) {
   const params = new URLSearchParams(query);
   params.set('page', String(page));
-  params.set('size', '8');
+  params.set('size', String(size));
 
   const response = await getJson('/api/events?' + params, { signal, credentials: 'omit' });
   if (

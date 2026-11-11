@@ -80,7 +80,7 @@ test('home categories contain plain labels and every category opens matching res
     await expect(section.locator('svg, img, .material-symbols-outlined')).toHaveCount(0);
     await expect(page.getByText('Xem Teaser', { exact: false })).toHaveCount(0);
     await expect(page.getByText('Đang Thịnh Hành', { exact: false })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Xem tất cả/i })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Xem tất cả/i })).toHaveCount(2);
     await section.locator(`[data-category="${category.id}"]`).click();
     await expect(page).toHaveURL(
       category.id === 'all' ? /\/tim-kiem-su-kien$/ : new RegExp(`category=${category.id}`),

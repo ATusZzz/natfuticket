@@ -1106,6 +1106,11 @@ input:where([type='file']):focus {
   margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
 }
+.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.75rem * var(--tw-space-y-reverse));
+}
 .space-y-space-md > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
@@ -1763,6 +1768,9 @@ input:where([type='file']):focus {
 .text-\[28px\] {
   font-size: 28px;
 }
+.text-\[36px\] {
+  font-size: 36px;
+}
 .text-base {
   font-size: 1rem;
   line-height: 1.5rem;
@@ -1919,6 +1927,10 @@ input:where([type='file']):focus {
 .text-\[\#7A838B\] {
   --tw-text-opacity: 1;
   color: rgb(122 131 139 / var(--tw-text-opacity, 1));
+}
+.text-\[\#899199\] {
+  --tw-text-opacity: 1;
+  color: rgb(137 145 153 / var(--tw-text-opacity, 1));
 }
 .text-\[\#94A3B8\] {
   --tw-text-opacity: 1;
@@ -2351,6 +2363,10 @@ input:where([type='file']):focus {
   --tw-bg-opacity: 1;
   background-color: rgb(56 63 69 / var(--tw-bg-opacity, 1));
 }
+.hover\:bg-\[\#A93624\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(169 54 36 / var(--tw-bg-opacity, 1));
+}
 .hover\:bg-\[\#E04D2B\]:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(224 77 43 / var(--tw-bg-opacity, 1));
@@ -2557,10 +2573,6 @@ input:where([type='file']):focus {
 
   .md\:flex {
     display: flex;
-  }
-
-  .md\:hidden {
-    display: none;
   }
 
   .md\:grid-cols-2 {
