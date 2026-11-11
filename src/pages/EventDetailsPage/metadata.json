@@ -1,8 +1,8 @@
 {
   "id": "chi_tiet_su_kien",
-  "htmlClass": "dark",
+  "htmlClass": "light",
   "lang": "vi",
-  "bodyClass": "bg-[#0c1322] font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-white",
+  "bodyClass": "bg-[#F6F4EF] font-body-md text-[#20252B] antialiased selection:bg-[#FAE8E1] selection:text-[#A93624]",
   "title": "Chi tiết sự kiện | NATFU Ticket",
   "viewport": "width=device-width, initial-scale=1.0",
   "links": [

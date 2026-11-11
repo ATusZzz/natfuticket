@@ -1,73 +1,46 @@
-import { useId, useState } from 'react';
-import AppLink from '../../components/common/AppLink.jsx';
-import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import { formatEventDate } from '../../utils/eventSearch.js';
+import { formatShowTime } from '../../utils/eventDetails.js';
 import EventSection from './EventSection.jsx';
+import EventTicketInformation from './EventTicketInformation.jsx';
 
-function Performance({ performance, eventId }) {
-  const [expanded, setExpanded] = useState(false);
-  const contentId = useId();
+export default function EventSchedule({ shows, eventStatus }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-[#334155] bg-[#0c1322]">
-      <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <Button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          aria-controls={contentId}
-          className="flex flex-1 min-w-0 items-center gap-3 text-left text-white hover:text-primary"
-        >
-          <Icon
-            className={`material-symbols-outlined text-[22px] shrink-0 transition-transform ${expanded ? 'rotate-90' : ''}`}
-            aria-hidden="true"
-          >
-            chevron_right
-          </Icon>
-          <span className="min-w-0 space-y-1">
-            <span className="block text-sm sm:text-base">
-              {performance.startTime} – {performance.endTime},{' '}
-              <time dateTime={performance.date}>{formatEventDate(performance.date)}</time>
-            </span>
-            <span className="block text-xs text-on-surface-variant">{performance.venue}</span>
-          </span>
-        </Button>
-        <AppLink
-          to={`/thanh-toan?event=${encodeURIComponent(eventId)}`}
-          className="inline-flex justify-center items-center rounded-lg bg-secondary-container hover:bg-[#ea4a27] px-5 py-2.5 text-sm font-semibold text-white shrink-0"
-        >
-          Mua vé
-        </AppLink>
-      </div>
-      <div id={contentId} hidden={!expanded} className="border-t border-[#334155] p-4 space-y-4">
-        <p className="text-sm text-on-surface-variant">{performance.address}</p>
-        <ol className="space-y-4" aria-label="Lịch trình đêm diễn">
-          {performance.timeline.map((item) => (
-            <li
-              key={item.time}
-              className="flex flex-col sm:flex-row gap-2 sm:gap-5 border-l-2 border-primary/50 pl-4"
-            >
-              <p className="text-sm font-semibold text-primary sm:w-28 shrink-0">{item.time}</p>
-              <div className="min-w-0 space-y-1">
-                <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                <p className="text-sm text-on-surface-variant">{item.description}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </article>
-  );
-}
-
-export default function EventSchedule({ performances, eventId }) {
-  return (
-    <EventSection id="event-schedule" title="Lịch diễn">
-      <div className="space-y-3">
-        {performances.map((performance) => (
-          <Performance key={performance.id} performance={performance} eventId={eventId} />
-        ))}
-      </div>
+    <EventSection id="event-schedule" title="Lịch diễn và loại vé">
+      {shows.length === 0 ? (
+        <p className="text-sm text-[#68727C]">Lịch diễn chưa được công bố.</p>
+      ) : (
+        <div className="space-y-4">
+          {shows.map((show, index) => {
+            const ended = eventStatus === 'COMPLETED' || show.status === 'COMPLETED' || new Date(show.endTime).getTime() <= Date.now();
+            const { venue } = show;
+            const coordinates = Number.isFinite(venue.latitude) && Number.isFinite(venue.longitude);
+            const mapQuery = coordinates ? venue.latitude + ',' + venue.longitude : venue.address + ', ' + venue.city;
+            return (
+              <details key={show.id} open={index === 0} className="group overflow-hidden rounded-2xl border border-[#E2DED5]" data-show-id={show.id}>
+                <summary className="cursor-pointer bg-[#F6F4EF] p-4 text-sm text-[#20252B] marker:text-[#C94932]">
+                  <span className="font-bold">{show.name}</span>
+                  {ended && <span className="ml-2 text-xs font-medium text-[#68727C]">Đã kết thúc</span>}
+                  <span className="mt-2 block pl-4 text-[#68727C]">
+                    <time dateTime={show.startTime}>{formatShowTime(show.startTime)}</time>
+                    {' – '}
+                    <time dateTime={show.endTime}>{formatShowTime(show.endTime)}</time>
+                  </span>
+                  <span className="mt-1 block pl-4 text-[#414A52]">{venue.name} · {venue.city}</span>
+                </summary>
+                <div className="space-y-5 border-t border-[#E2DED5] p-4 sm:p-5">
+                  <div className="space-y-2 text-sm">
+                    <p className="flex items-start gap-2 text-[#414A52]"><Icon className="material-symbols-outlined shrink-0 text-lg text-[#C94932]" aria-hidden="true">location_on</Icon>{venue.address}</p>
+                    <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#A93624] hover:underline">
+                      Xem đường đi <Icon className="material-symbols-outlined text-base" aria-hidden="true">open_in_new</Icon>
+                    </a>
+                  </div>
+                  <EventTicketInformation tickets={show.ticketTypes} show={show} eventStatus={eventStatus} />
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      )}
     </EventSection>
   );
 }

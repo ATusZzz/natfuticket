@@ -990,20 +990,17 @@ input:where([type='file']):focus {
 .hidden {
   display: none;
 }
-.aspect-\[16\/10\] {
-  aspect-ratio: 16/10;
-}
 .aspect-\[16\/9\] {
   aspect-ratio: 16/9;
+}
+.aspect-\[4\/3\] {
+  aspect-ratio: 4/3;
 }
 .aspect-square {
   aspect-ratio: 1 / 1;
 }
 .aspect-video {
   aspect-ratio: 16 / 9;
-}
-.aspect-\[4\/3\] {
-  aspect-ratio: 4/3;
 }
 .h-10 {
   height: 2.5rem;
@@ -1049,9 +1046,6 @@ input:where([type='file']):focus {
 }
 .min-h-11 {
   min-height: 2.75rem;
-}
-.min-h-12 {
-  min-height: 3rem;
 }
 .min-h-44 {
   min-height: 11rem;
@@ -1115,9 +1109,6 @@ input:where([type='file']):focus {
 }
 .max-w-\[520px\] {
   max-width: 520px;
-}
-.max-w-\[calc\(100\%-1\.5rem\)\] {
-  max-width: calc(100% - 1.5rem);
 }
 .max-w-full {
   max-width: 100%;

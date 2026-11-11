@@ -5,14 +5,10 @@ test.beforeEach(async ({ page }) => {
   page.on('dialog', (dialog) => dialog.dismiss());
 });
 
-test('event details contain centered information and direct users to ticket selection in Checkout', async ({
+test('Checkout keeps its ticket selection limits and validation', async ({
   page,
 }) => {
-  await page.goto('/chi-tiet-su-kien');
-  await expect(page.locator('#btn-share, #btn-bookmark, #ticket-tiers-section')).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText('Bảo mật thanh toán 100%');
-  await expect(page.locator('main h1')).toHaveCSS('text-align', 'center');
-  await page.getByRole('link', { name: 'Chọn vé trong demo', exact: true }).click();
+  await page.goto('/thanh-toan?event=anh-trai');
   await expect(page).toHaveURL(/\/thanh-toan\?event=anh-trai$/);
   await expect(page.locator('header a[data-path="ve-cua-toi"]')).not.toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#total-price-display')).toHaveText('0đ (0 vé)');

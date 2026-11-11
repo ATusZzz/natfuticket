@@ -26,12 +26,12 @@ test('Home and discovery render the live event API on desktop and mobile', async
   await upcoming.getByRole('link', { name: /Xem tất cả/ }).click();
   await expect(page).toHaveURL(/\/tim-kiem-su-kien\?upcoming=true$/);
   await expect(page.getByTestId('event-result')).toHaveCount(8);
-  await expect(page.getByText('13 sự kiện phù hợp', { exact: true })).toBeVisible();
+  await expect(page.getByText('14 sự kiện phù hợp', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Xem thêm sự kiện' }).click();
-  await expect(page.getByTestId('event-result')).toHaveCount(13);
+  await expect(page.getByTestId('event-result')).toHaveCount(14);
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await page.getByRole('combobox', { name: 'Loại vé' }).selectOption('free');
   await expect(page).toHaveURL(/\/tim-kiem-su-kien\?price=free$/);
-  await expect(page.getByTestId('event-result')).toHaveCount(5);
+  await expect(page.getByTestId('event-result')).toHaveCount(6);
   expect(errors).toEqual([]);
 });

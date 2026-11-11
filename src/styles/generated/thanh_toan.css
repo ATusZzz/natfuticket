@@ -761,9 +761,6 @@ input:where([type='file']):focus {
 .top-20 {
   top: 5rem;
 }
-.top-3 {
-  top: 0.75rem;
-}
 .top-5 {
   top: 1.25rem;
 }
@@ -886,9 +883,6 @@ input:where([type='file']):focus {
 .aspect-\[1\.586\] {
   aspect-ratio: 1.586;
 }
-.aspect-\[16\/10\] {
-  aspect-ratio: 16/10;
-}
 .aspect-\[4\/3\] {
   aspect-ratio: 4/3;
 }
@@ -945,9 +939,6 @@ input:where([type='file']):focus {
 }
 .h-full {
   height: 100%;
-}
-.min-h-12 {
-  min-height: 3rem;
 }
 .min-h-44 {
   min-height: 11rem;
@@ -1029,9 +1020,6 @@ input:where([type='file']):focus {
 }
 .max-w-\[520px\] {
   max-width: 520px;
-}
-.max-w-\[calc\(100\%-1\.5rem\)\] {
-  max-width: calc(100% - 1.5rem);
 }
 .max-w-lg {
   max-width: 32rem;
@@ -1375,9 +1363,6 @@ input:where([type='file']):focus {
 }
 .border-white\/10 {
   border-color: rgb(255 255 255 / 0.1);
-}
-.border-white\/30 {
-  border-color: rgb(255 255 255 / 0.3);
 }
 .bg-\[\#070e1d\] {
   --tw-bg-opacity: 1;

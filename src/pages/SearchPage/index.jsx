@@ -24,7 +24,6 @@ export default function SearchPage() {
     updateFilters,
     clearFilters,
     loadMore,
-    retrySearch,
   } = useEventResults();
   const [query, setQuery] = useState(filters.q);
 
@@ -196,20 +195,6 @@ export default function SearchPage() {
                   </Button>
                 </div>
               )
-            )}
-            {error && (
-              <div className="space-y-3 rounded-2xl border border-[#E2DED5] bg-white p-6 text-center">
-                <p role="alert" className="text-sm text-[#A93624]">
-                  {error}
-                </p>
-                <Button
-                  type="button"
-                  onClick={retrySearch}
-                  className="vv-cta-text rounded-full bg-[#C94932] px-4 py-2 text-sm font-semibold text-white hover:bg-[#A93624]"
-                >
-                  Thử lại
-                </Button>
-              </div>
             )}
           </section>
         </div>

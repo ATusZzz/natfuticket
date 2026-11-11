@@ -1,16 +1,16 @@
 import EventIntroduction from './EventIntroduction.jsx';
 import VenueSeatingMap from './VenueSeatingMap.jsx';
 import EventSchedule from './EventSchedule.jsx';
-import EventTicketInformation from './EventTicketInformation.jsx';
 import EventOrganizer from './EventOrganizer.jsx';
 
 export default function EventInformation({ event }) {
+  const maps = event.images.filter((image) => image.type === 'SEAT_MAP');
+
   return (
     <>
-      <EventIntroduction introduction={event.introduction} artists={event.artists} rules={event.rules} />
-      {event.seatingMap && <VenueSeatingMap map={event.seatingMap} />}
-      <EventSchedule performances={event.performances} eventId={event.eventId} />
-      <EventTicketInformation tickets={event.tickets} serviceFee={event.serviceFee} />
+      {event.description && <EventIntroduction description={event.description} />}
+      {maps.length > 0 && <VenueSeatingMap maps={maps} />}
+      <EventSchedule shows={event.shows} eventStatus={event.status} />
       <EventOrganizer organizer={event.organizer} />
     </>
   );

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { categories } from '../src/data/categories.js';
+import { eventDetailFromItem } from './fixtures/eventDetail.js';
 
 const errors = new WeakMap();
 const sampleEvents = JSON.parse(await fs.readFile(new URL('../src/data/events.json', import.meta.url), 'utf8'));
@@ -47,6 +48,11 @@ function eventApiPage(url) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/events/*', (route) => {
+    const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1));
+    const item = eventApiPage(new URL('http://fixture.test/api/events?page=0&size=50')).items.find((event) => event.slug === slug);
+    return route.fulfill(item ? { json: eventDetailFromItem(item) } : { status: 404, json: { message: 'Không tìm thấy sự kiện.' } });
+  });
   errors.set(page, []);
   page.on('pageerror', (error) => errors.get(page).push(error.message));
   await page.route('https://provinces.open-api.vn/api/v2/**', (route) =>
@@ -160,10 +166,14 @@ test('show more displays the remaining events and resets after a filter change',
   await expect(page.getByTestId('event-result')).toHaveCount(8);
   await expect(page.getByText('11 sự kiện phù hợp', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Xem thêm sự kiện' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Tạm thời không tải được sự kiện.');
+  await expect(page.getByRole('button', { name: 'Xem thêm sự kiện' })).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Thử lại', exact: true })).toHaveCount(0);
   await expect(page.getByTestId('event-result')).toHaveCount(8);
   failNextPage = false;
-  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  await page.reload();
+  await expect(page.getByTestId('event-result')).toHaveCount(8);
+  await page.getByRole('button', { name: 'Xem thêm sự kiện' }).click();
   await expect(page.getByTestId('event-result')).toHaveCount(11);
   await expect(page.getByRole('button', { name: 'Xem thêm sự kiện' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
@@ -196,6 +206,9 @@ test('province, category, ticket type and calendar range compose on the results 
   expect(boxes.map((box) => box.x)).toEqual(boxes.map((box) => box.x).sort((a, b) => a - b));
   await region.selectOption('79');
   await ticketType.selectOption('fee');
+  const filterCount = page.getByRole('button', { name: 'Bộ lọc', exact: true }).locator('span[aria-hidden="true"]').filter({ hasText: /^2$/ });
+  await expect(filterCount).toHaveCSS('background-color', 'rgb(250, 232, 225)');
+  await expect(filterCount).toHaveCSS('color', 'rgb(169, 54, 36)');
   await expect(page.getByTestId('event-result')).toHaveCount(5);
   await page.getByRole('button', { name: /^Thời gian diễn ra/ }).click();
   const calendar = page.getByRole('region', { name: 'Lọc theo ngày' });

@@ -1,56 +1,33 @@
-import { useId, useState } from 'react';
-import Button from '../../components/common/Button.jsx';
-import Icon from '../../components/common/Icon.jsx';
 import { formatVND } from '../../utils/classes.js';
-import EventSection from './EventSection.jsx';
+import { formatShowTime, ticketSaleStatus } from '../../utils/eventDetails.js';
 
-function TicketInformation({ ticket }) {
-  const [expanded, setExpanded] = useState(false);
-  const contentId = useId();
+export default function EventTicketInformation({ tickets, show, eventStatus }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-[#334155] bg-[#0c1322]">
-      <Button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={contentId}
-        onClick={() => setExpanded((value) => !value)}
-        className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-[#191f2f] transition-colors"
-      >
-        <span className="min-w-0 flex items-center gap-3 text-white">
-          <Icon
-            className={`material-symbols-outlined text-[20px] shrink-0 text-on-surface-variant transition-transform ${expanded ? 'rotate-90' : ''}`}
-            aria-hidden="true"
-          >
-            chevron_right
-          </Icon>
-          <span className="text-sm">{ticket.name}</span>
-        </span>
-        <span className="text-sm sm:text-base text-primary font-bold whitespace-nowrap shrink-0">
-          {formatVND(ticket.price)}
-        </span>
-      </Button>
-      <div
-        id={contentId}
-        hidden={!expanded}
-        className="border-t border-[#334155] p-4 text-sm text-on-surface-variant leading-6"
-      >
-        {ticket.description}
-      </div>
-    </article>
-  );
-}
-
-export default function EventTicketInformation({ tickets, serviceFee }) {
-  return (
-    <EventSection id="event-ticket-information" title="Thông tin vé">
-      <div className="space-y-3">
-        {tickets.map((ticket) => (
-          <TicketInformation key={ticket.id} ticket={ticket} />
-        ))}
-      </div>
-      <p className="mt-4 text-xs text-on-surface-variant leading-5">
-        Phí dịch vụ: {formatVND(serviceFee)}/vé. Tổng tiền được hiển thị tại bước Thanh toán.
-      </p>
-    </EventSection>
+    <div className="space-y-3">
+      <h3 className="text-sm font-bold text-[#20252B]">Loại vé</h3>
+      {tickets.length === 0 ? (
+        <p className="text-sm text-[#68727C]">Loại vé chưa được công bố.</p>
+      ) : tickets.map((ticket) => {
+        const status = ticketSaleStatus(eventStatus, show, ticket);
+        return (
+          <details key={ticket.id} className="rounded-xl border border-[#E2DED5] bg-white" data-ticket-id={ticket.id}>
+            <summary className="cursor-pointer p-4 text-sm marker:text-[#C94932]">
+              <span className="font-semibold text-[#20252B]">{ticket.name}</span>
+              <span className="ml-3 font-bold text-[#A93624]">{ticket.price === 0 ? 'Miễn phí' : formatVND(ticket.price)}</span>
+              <span className="mt-2 block pl-4 text-xs text-[#68727C]">{status}</span>
+            </summary>
+            <div className="space-y-3 border-t border-[#EAE6DE] px-4 pb-4 pt-3 text-sm text-[#68727C]">
+              {ticket.description && <p className="whitespace-pre-line leading-6">{ticket.description}</p>}
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div><dt>Còn lại</dt><dd className="mt-1 font-semibold text-[#20252B]">{ticket.remainingQuantity} vé</dd></div>
+                <div><dt>Tối đa mỗi đơn</dt><dd className="mt-1 font-semibold text-[#20252B]">{ticket.maxPerOrder} vé</dd></div>
+                <div><dt>Mở bán</dt><dd className="mt-1 text-[#414A52]">{formatShowTime(ticket.saleStartAt)}</dd></div>
+                <div><dt>Đóng bán</dt><dd className="mt-1 text-[#414A52]">{formatShowTime(ticket.saleEndAt)}</dd></div>
+              </dl>
+            </div>
+          </details>
+        );
+      })}
+    </div>
   );
 }

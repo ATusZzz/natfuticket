@@ -14,7 +14,6 @@ export default function EventItemCard({ event, ...props }) {
     >
       <AppLink
         to={`/chi-tiet-su-kien?slug=${encodeURIComponent(event.slug)}`}
-        state={{ eventPreview: event }}
         aria-label={`Xem chi tiết ${event.title}`}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C94932]"
       >
