@@ -30,6 +30,8 @@ export default function useEventResults() {
     date: known(params.get('date'), dateModes),
     from: validDate(params.get('from')),
     to: validDate(params.get('to')),
+    upcoming: params.get('upcoming') === 'true',
+    featured: ['true', 'false'].includes(params.get('featured')) ? params.get('featured') : '',
   };
 
   useEffect(() => {
@@ -59,6 +61,8 @@ export default function useEventResults() {
   if (filters.price !== 'all') query.set('ticketType', filters.price);
   if (from) query.set('from', from);
   if (to) query.set('to', to);
+  if (filters.upcoming) query.set('upcoming', 'true');
+  if (filters.featured) query.set('featured', filters.featured);
   const key = missingCity ? null : query.toString();
   const current = result?.key === key ? result : null;
   const shown = current ?? emptyPage;
@@ -111,6 +115,7 @@ export default function useEventResults() {
 
   function updateFilters(changes) {
     const next = new URLSearchParams(params);
+    next.delete('upcoming');
     for (const [name, value] of Object.entries(changes)) {
       if (!value || value === 'all') next.delete(name);
       else next.set(name, value);

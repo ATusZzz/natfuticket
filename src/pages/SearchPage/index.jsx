@@ -6,7 +6,7 @@ import Footer from '../../components/layout/Footer.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
 import useEventResults from '../../hooks/useEventResults.js';
 import ResultsToolbar from './ResultsToolbar.jsx';
-import ResultEventCard from './ResultEventCard.jsx';
+import EventItemCard from '../../components/common/EventItemCard.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tim_kiem_su_kien.css?inline';
 
@@ -140,7 +140,7 @@ export default function SearchPage() {
                   data-testid="event-results-grid"
                 >
                   {events.map((event) => (
-                    <ResultEventCard key={event.id} event={event} />
+                    <EventItemCard key={event.id} event={event} data-testid="event-result" />
                   ))}
                 </div>
 

@@ -851,6 +851,9 @@ input:where([type='file']):focus {
 .aspect-\[16\/10\] {
   aspect-ratio: 16/10;
 }
+.aspect-\[4\/3\] {
+  aspect-ratio: 4/3;
+}
 .h-10 {
   height: 2.5rem;
 }
@@ -1421,6 +1424,9 @@ input:where([type='file']):focus {
 .text-\[22px\] {
   font-size: 22px;
 }
+.text-\[36px\] {
+  font-size: 36px;
+}
 .text-base {
   font-size: 1rem;
   line-height: 1.5rem;
@@ -1544,6 +1550,10 @@ input:where([type='file']):focus {
 .text-\[\#7A838B\] {
   --tw-text-opacity: 1;
   color: rgb(122 131 139 / var(--tw-text-opacity, 1));
+}
+.text-\[\#899199\] {
+  --tw-text-opacity: 1;
+  color: rgb(137 145 153 / var(--tw-text-opacity, 1));
 }
 .text-\[\#94A3B8\] {
   --tw-text-opacity: 1;
@@ -1947,10 +1957,6 @@ input:where([type='file']):focus {
 
   .md\:flex {
     display: flex;
-  }
-
-  .md\:hidden {
-    display: none;
   }
 }
 @media (min-width: 1024px) {
