@@ -87,7 +87,7 @@ export default function ResultsToolbar({
             {activeFilterCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#20252B] text-[10px] font-bold text-white"
+                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[#E7C2B7] bg-[#FAE8E1] text-[10px] font-bold text-[#A93624]"
               >
                 {activeFilterCount}
               </span>

@@ -148,9 +148,5 @@ export default function useEventResults() {
     loadMore: () => {
       if (shown.hasMore) void loadPage(shown.page + 1);
     },
-    retrySearch: () => {
-      if (missingCity) retryProvinces();
-      else void loadPage(shown.page + 1);
-    },
   };
 }

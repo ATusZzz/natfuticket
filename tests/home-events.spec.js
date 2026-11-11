@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { eventDetailFromItem } from './fixtures/eventDetail.js';
 
 const events = Array.from({ length: 14 }, (_, index) => ({
   id: 1000 + index,
@@ -39,6 +40,11 @@ function responseFor(url) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/events/*', (route) => {
+    const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1));
+    const item = events.find((event) => event.slug === slug);
+    return route.fulfill(item ? { json: eventDetailFromItem(item) } : { status: 404, json: { message: 'Không tìm thấy sự kiện.' } });
+  });
   await page.clock.install({ time: new Date('2026-11-11T12:00:00+07:00') });
   await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: {} }));
   await page.route('https://provinces.open-api.vn/api/v2/**', (route) => route.fulfill({ json: [
@@ -50,7 +56,7 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
-test('Home loads four API cards per section and opens a slug preview', async ({ page }) => {
+test('Home loads four API cards per section and opens details by slug', async ({ page }) => {
   const requests = [];
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/api/events') requests.push(new URL(request.url()));
@@ -60,6 +66,11 @@ test('Home loads four API cards per section and opens a slug preview', async ({ 
   const upcoming = page.getByRole('region', { name: 'Sự kiện sắp tới', exact: true });
   await expect(featured.locator('article')).toHaveCount(4);
   await expect(upcoming.locator('article')).toHaveCount(4);
+  const viewAllStyles = await Promise.all([featured, upcoming].map((section) => section.getByRole('link', { name: /Xem tất cả/ }).evaluate((link) => {
+    const style = getComputedStyle(link);
+    return [style.backgroundColor, style.borderColor, style.borderRadius, style.color, style.padding];
+  })));
+  expect(viewAllStyles[0]).toEqual(viewAllStyles[1]);
   expect(new Set(requests.map((url) => url.search))).toHaveProperty('size', 2);
   expect(requests.every((url) => url.searchParams.get('size') === '4')).toBe(true);
   expect(requests.every((url) => url.searchParams.get('upcoming') === 'true')).toBe(true);
@@ -121,16 +132,23 @@ test('Date popup keeps upcoming until Apply and explicit dates can find past eve
   await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'su-kien-14');
 });
 
-test('Featured view can be cleared and Home handles API failure, retry and empty results', async ({ page }) => {
+test('Featured view can be cleared and Home distinguishes API failure from empty results', async ({ page }) => {
   let unavailable = true;
   await page.route('**/api/events?**', (route) => unavailable
     ? route.fulfill({ status: 503, json: { message: 'Không tải được sự kiện.' } })
     : route.fallback());
   await page.goto('/home');
   const featured = page.getByRole('region', { name: 'Sự kiện nổi bật', exact: true });
-  await expect(featured.getByRole('alert')).toHaveText('Không tải được sự kiện.');
+  const upcoming = page.getByRole('region', { name: 'Sự kiện sắp tới', exact: true });
+  for (const section of [featured, upcoming]) {
+    await expect(section.getByRole('heading')).toBeVisible();
+    await expect(section.getByRole('status')).toHaveCount(0);
+    await expect(section.getByRole('alert')).toHaveCount(0);
+    await expect(section.getByRole('button', { name: 'Thử lại' })).toHaveCount(0);
+    await expect(section.locator('article')).toHaveCount(0);
+  }
   unavailable = false;
-  await featured.getByRole('button', { name: 'Thử lại' }).click();
+  await page.reload();
   await expect(featured.locator('article')).toHaveCount(4);
   await featured.getByRole('link', { name: /Xem tất cả/ }).click();
   await expect(page).toHaveURL(/featured=true&upcoming=true/);
@@ -146,4 +164,37 @@ test('Featured view can be cleared and Home handles API failure, retry and empty
   });
   await page.goto('/home');
   await expect(featured.getByRole('status')).toHaveText('Chưa có sự kiện nổi bật sắp diễn ra.');
+  await expect(upcoming.getByRole('status')).toHaveText('Chưa có sự kiện sắp tới.');
 });
+
+for (const failure of ['server', 'network']) {
+  test(`Initial ${failure} failure leaves Home and discovery empty without error or empty-state messages`, async ({ page }) => {
+    let unavailable = true;
+    await page.route('**/api/events?**', (route) => {
+      if (!unavailable) return route.fallback();
+      return failure === 'network'
+        ? route.abort('failed')
+        : route.fulfill({ status: 502, contentType: 'text/plain', body: 'Bad Gateway' });
+    });
+
+    for (const path of ['/home', '/tim-kiem-su-kien']) {
+      unavailable = true;
+      await page.goto(path);
+      await expect(page.getByRole('heading', {
+        name: path === '/home' ? 'Sự kiện nổi bật' : 'Khám phá sự kiện', level: path === '/home' ? 2 : 1,
+      })).toBeVisible();
+      await expect(page.getByText('Đang tải sự kiện…', { exact: true })).toHaveCount(0);
+      await expect(page.locator('article[data-event-id]')).toHaveCount(0);
+      await expect(page.getByRole('alert')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Thử lại', exact: true })).toHaveCount(0);
+      await expect(page.getByText('Không tìm thấy sự kiện phù hợp', { exact: true })).toHaveCount(0);
+      await expect(page.getByText(/^Chưa có sự kiện/)).toHaveCount(0);
+      await expect(page.getByText('Máy chủ chưa sẵn sàng. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
+      await expect(page.getByText('Không thể kết nối máy chủ. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
+
+      unavailable = false;
+      await page.reload();
+      await expect(page.locator('article[data-event-id]')).toHaveCount(8);
+    }
+  });
+}

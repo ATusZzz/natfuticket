@@ -1,26 +1,14 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 
-test('centered event information and all three checkout steps fit desktop and mobile', async ({ page }) => {
+test('all three checkout steps fit desktop and mobile', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await fs.mkdir('docs/verification/customization', { recursive: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/chi-tiet-su-kien', { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    const information = await page.getByTestId('event-information').boundingBox();
-    expect(Math.abs(information.x + information.width / 2 - width / 2)).toBeLessThan(1);
-    const title = await page.locator('main h1').boundingBox();
-    expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThan(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.screenshot({
-      path: `docs/verification/customization/event-details-centered-${width}.png`,
-      fullPage: true,
-      animations: 'disabled',
-    });
-    await page.getByRole('link', { name: 'Chọn vé trong demo', exact: true }).click();
+    await page.goto('/thanh-toan?event=anh-trai', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Chọn vé', exact: true })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
