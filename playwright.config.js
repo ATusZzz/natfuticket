@@ -7,14 +7,15 @@ export default defineConfig({
   fullyParallel: false,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    // Keep E2E isolated from the normal Vite development server (5173).
+    baseURL: 'http://127.0.0.1:5180',
     viewport: { width: 1440, height: 1000 },
     headless: true,
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:5173',
+    command: 'npm run dev -- --port 5180',
+    url: 'http://127.0.0.1:5180',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

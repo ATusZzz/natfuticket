@@ -16,9 +16,85 @@ const continueStep = (page) => page.getByRole('button', { name: 'Tiếp tục', 
 const showPanel = (page, number) =>
   page.locator('section').filter({ has: page.getByRole('heading', { name: `Suất diễn ${number}`, exact: true }) });
 
+const mockCategories = [
+  { categoryId: 1, name: 'Âm nhạc', slug: 'music' },
+  { categoryId: 2, name: 'Thể thao', slug: 'sports' },
+  { categoryId: 3, name: 'Sân khấu & Kịch', slug: 'stage' },
+  { categoryId: 4, name: 'Hội thảo & Workshop', slug: 'workshop' },
+  { categoryId: 5, name: 'Triển lãm & Nghệ thuật', slug: 'exhibition' },
+  { categoryId: 6, name: 'Lễ hội & Ẩm thực', slug: 'festival' },
+  { categoryId: 7, name: 'Đêm nhạc Acoustic', slug: 'acoustic' },
+];
+
+// The creation routes are available to an authenticated organizer. Keep these
+// UI tests independent of a separately running Spring Boot server.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        accountId: 2,
+        userId: 2,
+        email: 'organizer@example.test',
+        role: 'ORGANIZER',
+        fullName: 'Test Organizer',
+        phone: null,
+        avatarUrl: null,
+      },
+    }),
+  );
+});
+
+async function mockEventCreationApis(page) {
+  const calls = [];
+  let nextEventId = 42;
+  let nextImageId = 1;
+  await page.route('**/api/auth/csrf', (route) =>
+    route.fulfill({
+      status: 204,
+      headers: { 'set-cookie': 'XSRF-TOKEN=create-event-csrf; Path=/; SameSite=Lax' },
+    }),
+  );
+  await page.route('**/api/categories', (route) => route.fulfill({ status: 200, json: mockCategories }));
+  await page.route('**/api/images/upload', (route) => {
+    const id = nextImageId++;
+    calls.push({ method: 'POST', path: '/api/images/upload' });
+    return route.fulfill({
+      status: 201,
+      json: { imageUrl: `/uploads/mock-${id}.png`, imagePublicId: `mock-${id}` },
+    });
+  });
+  await page.route('**/api/events**', (route) => {
+    const request = route.request();
+    const method = request.method();
+    if (method !== 'POST' && method !== 'PUT') return route.continue();
+    const body = request.postDataJSON();
+    const path = new URL(request.url()).pathname;
+    calls.push({ method, path, body });
+    const eventId = method === 'PUT' ? Number(path.split('/').pop()) : nextEventId++;
+    const submit = body?.status === 'PENDING_REVIEW';
+    return route.fulfill({
+      status: method === 'PUT' ? 200 : 201,
+      json: {
+        eventId,
+        slug: `dem-nhac-natfu-${eventId}`,
+        status: body?.status || 'DRAFT',
+        message: submit
+          ? 'Sự kiện đã được gửi kiểm duyệt. Admin sẽ xem xét trong thời gian sớm nhất.'
+          : method === 'PUT'
+            ? 'Đã cập nhật bản nháp thành công.'
+            : 'Đã lưu bản nháp thành công.',
+      },
+    });
+  });
+  return calls;
+}
+
 async function enterInformation(page, { optionalImages = false } = {}) {
   await page.locator('#cover').setInputFiles(image);
   await expect(page.getByAltText('Xem trước ảnh bìa', { exact: true })).toBeVisible();
+  await page.locator('#description').setInputFiles({ ...image, name: 'event-description.png' });
+  await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện', { exact: true })).toBeVisible();
   if (optionalImages) {
     await page.locator('#logo').setInputFiles({ ...image, name: 'event-logo.png' });
     await page.locator('#seatingMap').setInputFiles({ ...image, name: 'event-map.png' });
@@ -26,7 +102,6 @@ async function enterInformation(page, { optionalImages = false } = {}) {
   }
   await page.locator('#name').fill('Đêm nhạc NATFU');
   await page.locator('#category').selectOption('music');
-  await page.locator('#description').fill('Chương trình âm nhạc dành cho cộng đồng.\nVui lòng đến trước giờ diễn 30 phút.');
   await page.locator('[id="venue.name"]').fill('Nhà hát NATFU');
   await page.locator('[id="venue.city"]').fill('TP. Hồ Chí Minh');
   await page.locator('[id="venue.address"]').fill('12 Nguyễn Huệ, Phường Sài Gòn');
@@ -165,6 +240,7 @@ test('show and ticket type fields validate dates, quantities and duplicate names
 
 for (const width of [1440, 390]) {
   test(`event review, edits and local draft persistence work at ${width}px`, async ({ page }) => {
+    const apiCalls = await mockEventCreationApis(page);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
@@ -201,6 +277,7 @@ for (const width of [1440, 390]) {
     await expect(review).toContainText('1.200 người');
     await expect(review).not.toContainText('VNPay');
     await expect(review).not.toContainText('Riêng tư');
+  await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await assertNoOverflow(page);
     await captureStep(page, 'review', width);
@@ -216,12 +293,15 @@ for (const width of [1440, 390]) {
     await page.locator('#name').fill('Đêm nhạc NATFU — Bản cập nhật');
     await page.getByRole('button', { name: 'Bước 3: Kiểm tra bản nháp', exact: true }).click();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');
-    await page.getByRole('button', { name: 'Hoàn tất bản nháp', exact: true }).click();
-    await expect(page.getByText('Bản nháp đã lưu trên thiết bị này', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Đã hoàn tất bản nháp', exact: true })).toBeDisabled();
+    await page.getByRole('button', { name: /Lưu nháp/, exact: false }).click();
+    await expect(page.getByText('Đã lưu bản nháp thành công.', { exact: true })).toBeVisible();
+    await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
+    expect(apiCalls.filter((call) => call.path === '/api/events')).toHaveLength(1);
+    expect(apiCalls.find((call) => call.path === '/api/events').body.status).toBe('DRAFT');
     await page.reload();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');
-    await expect(page.getByText('Bản nháp đã lưu trên thiết bị này', { exact: true })).toBeVisible();
+    await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
+  await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await assertNoOverflow(page);
     expect(errors).toEqual([]);
@@ -241,7 +321,18 @@ test('partial drafts save and restore without passing validation', async ({ page
   await expect(page.locator('#name')).toHaveValue('Sự kiện đang soạn');
   await expect(page.getByAltText('Xem trước ảnh bìa', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bước 3: Kiểm tra bản nháp', exact: true })).toBeDisabled();
-  await expect(page.locator('#description')).toHaveValue('');
+  await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện', { exact: true })).toHaveCount(0);
+});
+
+test('unauthenticated users are redirected to login when opening event creation', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 401,
+      json: { message: 'Bạn cần đăng nhập.' },
+    }),
+  );
+  await page.goto(route);
+  await expect(page).toHaveURL(/\/dang-nhap$/);
 });
 
 test('a draft storage failure preserves entered data and does not report saved', async ({ page }) => {

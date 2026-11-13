@@ -38,15 +38,15 @@ export default function EventInfoStep({ draft, errors, updateInfo, updateVenue, 
               <option key={id} value={id}>{label}</option>
             ))}
           </FormField>
-          <FormField
-            as="textarea"
-            label="Mô tả sự kiện"
+          <ImageUpload
+            id="description"
+            label="Ảnh giới thiệu sự kiện"
+            caption="Ảnh mô tả chi tiết nội dung chương trình và lưu ý khi tham dự"
             required
-            rows={7}
-            maxLength={20000}
-            hint="Mô tả nội dung và thông tin cần biết khi tham dự."
-            placeholder="Giới thiệu chương trình, nội dung nổi bật và lưu ý dành cho người tham dự…"
-            {...field('description')}
+            value={draft.description}
+            error={errors.description}
+            onBusyChange={setImageUploading}
+            onChange={(value) => updateInfo('description', value)}
           />
         </FormPanel>
 

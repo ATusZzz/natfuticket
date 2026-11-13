@@ -86,6 +86,7 @@ for (const size of [
         'xac_thuc_otp',
         'chi_tiet_su_kien',
         'thanh_toan',
+        'tong_quan_btc',
         'quan_ly_nguoi_dung',
         'cau_hinh_he_thong',
       ].includes(page),
