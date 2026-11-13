@@ -1,0 +1,130 @@
+import { getJson, postJson } from './api.js';
+import { getEventsForOrganizer, demoOrganizer } from './mockOrganizerService.js';
+
+export const EVENT_STATUS_META = {
+  DRAFT: {
+    code: 'DRAFT',
+    label: 'Bản nháp',
+    fullLabel: 'Bản nháp (DRAFT)',
+    badgeClass: 'border-[#D5CFC2] bg-[#F0EEE8] text-[#414A52]',
+    dotClass: 'bg-[#68727C]',
+    salesStatus: 'Chưa mở bán (Đang soạn thảo)',
+  },
+  PENDING_REVIEW: {
+    code: 'PENDING_REVIEW',
+    label: 'Chờ duyệt',
+    fullLabel: 'Chờ duyệt (PENDING_REVIEW)',
+    badgeClass: 'border-amber-300 bg-amber-50 text-amber-900',
+    dotClass: 'bg-amber-500',
+    salesStatus: 'Đang chờ Admin phê duyệt mở bán',
+  },
+  PUBLISHED: {
+    code: 'PUBLISHED',
+    label: 'Đang mở bán',
+    fullLabel: 'Đang mở bán (PUBLISHED)',
+    badgeClass: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+    dotClass: 'bg-emerald-600',
+    salesStatus: 'Đang mở bán vé công khai',
+  },
+  REJECTED: {
+    code: 'REJECTED',
+    label: 'Bị từ chối',
+    fullLabel: 'Bị từ chối (REJECTED)',
+    badgeClass: 'border-rose-300 bg-rose-50 text-rose-900',
+    dotClass: 'bg-rose-600',
+    salesStatus: 'Không được duyệt mở bán',
+  },
+  CANCELLED: {
+    code: 'CANCELLED',
+    label: 'Đã hủy',
+    fullLabel: 'Đã hủy (CANCELLED)',
+    badgeClass: 'border-red-300 bg-red-50 text-red-900',
+    dotClass: 'bg-red-600',
+    salesStatus: 'Đã ngừng mở bán (Sự kiện đã hủy)',
+  },
+  COMPLETED: {
+    code: 'COMPLETED',
+    label: 'Đã kết thúc',
+    fullLabel: 'Đã kết thúc (COMPLETED)',
+    badgeClass: 'border-slate-300 bg-slate-100 text-slate-800',
+    dotClass: 'bg-slate-600',
+    salesStatus: 'Đã kết thúc mở bán',
+  },
+};
+
+export const EVENT_STATUS_FILTERS = [
+  { value: 'ALL', label: 'Tất cả' },
+  { value: 'DRAFT', label: 'Bản nháp' },
+  { value: 'PENDING_REVIEW', label: 'Chờ duyệt' },
+  { value: 'PUBLISHED', label: 'Đang mở bán' },
+  { value: 'REJECTED', label: 'Bị từ chối' },
+  { value: 'CANCELLED', label: 'Đã hủy' },
+  { value: 'COMPLETED', label: 'Đã kết thúc' },
+];
+
+export function canCancelEventStatus(status) {
+  return Boolean(status) && status !== 'COMPLETED' && status !== 'CANCELLED';
+}
+
+export function normalizeOrganizerEvent(item, index = 0) {
+  const status = EVENT_STATUS_META[item?.status] ? item.status : 'PUBLISHED';
+  const resolvedId = item?.id ?? item?.eventId ?? item?.slug ?? `event-${index + 1}`;
+  return {
+    id: resolvedId,
+    slug: item?.slug || String(resolvedId),
+    title: item?.title || 'Sự kiện chưa đặt tên',
+    thumbnailUrl: item?.thumbnailUrl || item?.bannerUrl || '',
+    startDate: item?.startDate || item?.startTime || item?.date || null,
+    endDate: item?.endDate || item?.endTime || null,
+    timeLabel: item?.time || '',
+    status,
+    categoryName: item?.categoryName || item?.categoryLabel || 'Sự kiện',
+    venueName: item?.venueName || item?.venue || 'Chưa cập nhật địa điểm',
+    city: item?.city || '',
+    totalTickets: Number(item?.totalTickets ?? 0),
+    soldTickets: Number(item?.soldTickets ?? 0),
+    revenue: Number(item?.revenue ?? 0),
+    showCount: Number(item?.showCount ?? 1),
+    createdAt: item?.createdAt || null,
+    updatedAt: item?.updatedAt || null,
+  };
+}
+
+export function getFallbackOrganizerEvents() {
+  return getEventsForOrganizer(demoOrganizer.id).map((event) =>
+    normalizeOrganizerEvent({
+      id: event.id,
+      slug: event.id,
+      title: event.title,
+      thumbnailUrl: event.image || '',
+      startDate: event.date,
+      time: event.time,
+      status: 'PUBLISHED',
+      categoryName: event.categoryLabel || 'Âm nhạc',
+      venueName: event.venue,
+      totalTickets: 6000,
+      soldTickets: 5200,
+      revenue: 3420000000,
+      showCount: 1,
+    }),
+  );
+}
+
+export async function fetchOrganizerEvents({ status = 'ALL', signal } = {}) {
+  const params = new URLSearchParams();
+  if (status && status !== 'ALL') {
+    params.set('status', status);
+  }
+  const query = params.toString();
+  const path = query ? `/api/organizer/events?${query}` : '/api/organizer/events';
+  const rows = await getJson(path, { signal, credentials: 'include' });
+  if (!Array.isArray(rows)) return [];
+  return rows.map(normalizeOrganizerEvent);
+}
+
+export async function cancelOrganizerEvent(eventId, { reason }) {
+  return postJson(`/api/organizer/events/${encodeURIComponent(eventId)}/cancel`, {
+    reason: reason.trim(),
+  });
+}
+

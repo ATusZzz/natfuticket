@@ -28,7 +28,9 @@ export default function App() {
         <Route path="/trang_chu" element={<Navigate to="/" replace />} />
         <Route path="/tim-kiem-su-kien" element={<SearchPage />} />
         <Route path="/tim_kiem_su_kien" element={<Navigate to="/tim-kiem-su-kien" replace />} />
-        <Route path="/tao-su-kien" element={<CreateEventPage />} />
+        <Route element={<RequireRole roles={['CUSTOMER', 'ORGANIZER', 'ADMIN']} />}>
+          <Route path="/tao-su-kien" element={<CreateEventPage />} />
+        </Route>
         <Route path="/tao_su_kien" element={<Navigate to="/tao-su-kien?step=info" replace />} />
         <Route path="/chi-tiet-su-kien" element={<EventDetailsPage />} />
         <Route path="/chi_tiet_su_kien" element={<Navigate to="/chi-tiet-su-kien" replace />} />

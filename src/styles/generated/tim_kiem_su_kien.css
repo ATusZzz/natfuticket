@@ -1428,10 +1428,6 @@ input:where([type='file']):focus {
 .bg-\[\#1e293b\]\/70 {
   background-color: rgb(30 41 59 / 0.7);
 }
-.bg-\[\#20252B\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(32 37 43 / var(--tw-bg-opacity, 1));
-}
 .bg-\[\#C94932\] {
   --tw-bg-opacity: 1;
   background-color: rgb(201 73 50 / var(--tw-bg-opacity, 1));

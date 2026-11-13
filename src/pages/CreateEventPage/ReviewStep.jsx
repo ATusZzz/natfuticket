@@ -112,10 +112,16 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
             )}
           </div>
         </div>
-        <div>
-          <h3 className="mb-2 text-sm font-bold text-[#20252B]">Mô tả</h3>
-          <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#4F5B60]">{draft.description}</p>
-        </div>
+        {draft.description && (
+          <div>
+            <h3 className="mb-3 text-sm font-bold text-[#20252B]">Mô tả</h3>
+            <img
+              src={draft.description.url}
+              alt="Ảnh giới thiệu sự kiện"
+              className="max-h-[640px] w-full rounded-xl border border-[#E7E2D8] bg-[#FCFBF9] object-contain"
+            />
+          </div>
+        )}
         {draft.seatingMap && (
           <div>
             <h3 className="mb-3 text-sm font-bold text-[#20252B]">Sơ đồ chỗ ngồi</h3>

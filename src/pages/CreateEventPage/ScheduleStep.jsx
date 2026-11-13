@@ -151,6 +151,16 @@ export default function ScheduleStep({
               </Button>
             )}
           >
+            <FormField
+              label="Tên suất diễn (không bắt buộc)"
+              id={`${key}.name`}
+              maxLength={160}
+              placeholder={`Suất diễn ${index + 1}`}
+              hint="Nếu để trống, hệ thống đặt tên theo thứ tự suất diễn."
+              value={show.name ?? ''}
+              error={errors[`${key}.name`]}
+              onChange={(event) => updateShow(show.id, 'name', event.target.value)}
+            />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <FormField label="Bắt đầu suất diễn" {...dateField('start')} />
               <FormField label="Kết thúc suất diễn" {...dateField('end')} />

@@ -50,7 +50,9 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
       ? 'ADMIN'
       : screen.page === 'tong_quan_btc'
         ? 'ORGANIZER'
-        : null;
+        : screen.page === 'tao_su_kien'
+          ? 'CUSTOMER'
+          : null;
     await page.goto(screen.route);
     if (['dang_nhap', 'xac_thuc_otp', 'quen_mat_khau'].includes(screen.page)) {
       await expect(page.locator('header, footer')).toHaveCount(0);
@@ -118,6 +120,20 @@ test('user menu opens only on click and closes outside or with Escape; keyboard 
 });
 
 test('customer headers match Home across page themes at desktop and mobile widths', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        accountId: 4,
+        userId: 4,
+        email: 'customer@natfu.test',
+        role: 'CUSTOMER',
+        fullName: 'Customer Layout',
+        phone: null,
+        avatarUrl: null,
+      },
+    }),
+  );
   await fs.mkdir('docs/verification/customization', { recursive: true });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });

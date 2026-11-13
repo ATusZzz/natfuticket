@@ -37,10 +37,14 @@ export const writeEventDraft = (value) =>
 
 const validImage = (image) =>
   image === null ||
-  (typeof image?.name === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(image.url));
+  (typeof image?.name === 'string' &&
+    typeof image?.url === 'string' &&
+    (/^data:image\/(png|jpeg|webp);base64,/.test(image.url) || /^(\/uploads\/|https?:\/\/)/.test(image.url)));
 
 function isCurrentDraft(draft) {
-  if (!draft || !['name', 'category', 'description'].every((key) => typeof draft[key] === 'string'))
+  if (!draft || !['name', 'category'].every((key) => typeof draft[key] === 'string'))
+    return false;
+  if (typeof draft.description !== 'string' && !validImage(draft.description))
     return false;
   if (
     !draft.venue ||
@@ -101,7 +105,15 @@ export function isEventDraftRecord(record) {
 
 export function normalizeEventDraftRecord(record) {
   if (!isEventDraftRecord(record)) return null;
-  if (record.version === 2) return record;
+  if (record.version === 2) {
+    if (typeof record.draft.description === 'string') {
+      return {
+        ...record,
+        draft: { ...record.draft, description: null },
+      };
+    }
+    return record;
+  }
 
   const source = record.draft;
   const onlineLegacy = source.locationType === 'online';
@@ -109,7 +121,7 @@ export function normalizeEventDraftRecord(record) {
   const migrated = {
     name: source.name,
     category: source.category,
-    description: source.description,
+    description: null,
     cover: source.cover,
     logo: source.logo,
     seatingMap: source.seatingMap,

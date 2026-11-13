@@ -21,7 +21,7 @@ async function readResponse(response) {
   return data;
 }
 
-export async function postJsonWithStatus(path, data) {
+export async function postJsonWithStatus(path, data, method = 'POST') {
   try {
     const csrfResponse = await fetch('/api/auth/csrf', {
       credentials: 'include',
@@ -40,7 +40,7 @@ export async function postJsonWithStatus(path, data) {
     }
 
     const response = await fetch(path, {
-      method: 'POST',
+      method,
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
@@ -59,6 +59,10 @@ export async function postJsonWithStatus(path, data) {
 
 export async function postJson(path, data) {
   return (await postJsonWithStatus(path, data)).data;
+}
+
+export async function putJson(path, data) {
+  return (await postJsonWithStatus(path, data, 'PUT')).data;
 }
 
 export async function getJson(path, { signal, credentials = 'include' } = {}) {

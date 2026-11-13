@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import AppLink from '../../components/common/AppLink.jsx';
@@ -12,7 +11,6 @@ const NAV_ITEMS = [
 ];
 
 export default function AccountSidebar({ activeTab, onTabChange }) {
-  const [logoutHover, setLogoutHover] = useState(false);
   return (
     <aside className="flex w-full flex-col gap-4 lg:col-span-4 xl:col-span-3">
       {/* ── Card profile ── */}
@@ -120,8 +118,6 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
           <li>
             <Button
               type="button"
-              onMouseEnter={() => setLogoutHover(true)}
-              onMouseLeave={() => setLogoutHover(false)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#C94932] transition-colors hover:bg-[#FAE8E1]"
             >
               <Icon

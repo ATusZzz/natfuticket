@@ -1,29 +1,178 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AppLink from '../../components/common/AppLink.jsx';
+import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Header from '../../components/layout/Header.jsx';
 import Sidebar from '../../components/layout/Sidebar.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
-import { demoOrganizer, getDraftForOrganizer, getEventsForOrganizer } from '../../services/mockOrganizerService.js';
+import useAuthSession from '../../hooks/useAuthSession.js';
+import { demoOrganizer, getDraftForOrganizer } from '../../services/mockOrganizerService.js';
 import { isEventDraftRecord } from '../../services/eventDrafts.js';
+import {
+  EVENT_STATUS_FILTERS,
+  EVENT_STATUS_META,
+  canCancelEventStatus,
+  cancelOrganizerEvent,
+  fetchOrganizerEvents,
+  getFallbackOrganizerEvents,
+} from '../../services/organizerEvents.js';
 import { formatVND } from '../../utils/classes.js';
 import { formatEventDate } from '../../utils/eventSearch.js';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
-const stats = [
-  { label: 'Sự kiện của bạn', icon: 'event', value: 'event-count' },
-  { label: 'Vé đã bán', icon: 'confirmation_number', value: '—' },
-  { label: 'Doanh thu', icon: 'payments', value: '—' },
-];
+function formatOrganizerEventDateTime(event) {
+  if (!event?.startDate) {
+    return 'Chưa thiết lập lịch diễn';
+  }
+  const raw = String(event.startDate);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return event.timeLabel ? `${formatEventDate(raw)} · ${event.timeLabel}` : formatEventDate(raw);
+  }
+  const parsedStart = new Date(raw);
+  if (Number.isNaN(parsedStart.getTime())) {
+    return raw;
+  }
+  const dateFmt = new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  if (event.endDate) {
+    const parsedEnd = new Date(event.endDate);
+    if (!Number.isNaN(parsedEnd.getTime())) {
+      return `${dateFmt.format(parsedStart)} – ${dateFmt.format(parsedEnd)}`;
+    }
+  }
+  return dateFmt.format(parsedStart);
+}
+
+function formatTableEventStart(event) {
+  if (!event?.startDate) {
+    return { primary: 'Chưa đặt lịch', secondary: '' };
+  }
+  const raw = String(event.startDate);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return { primary: formatEventDate(raw), secondary: event.timeLabel || '' };
+  }
+  const parsedStart = new Date(raw);
+  if (Number.isNaN(parsedStart.getTime())) {
+    return { primary: raw, secondary: '' };
+  }
+  const dayStr = new Intl.DateTimeFormat('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(parsedStart);
+  const timeStr = new Intl.DateTimeFormat('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(parsedStart);
+  return { primary: dayStr, secondary: timeStr };
+}
 
 export default function OrganizerDashboardPage() {
+  const { user } = useAuthSession();
+  const organizerDisplayName = user?.fullName?.trim() || user?.email || demoOrganizer.name;
+  const organizerOwnerId = user?.id != null ? String(user.id) : demoOrganizer.id;
+
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [query, setQuery] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState(null);
+  const [activeFeatureMessage, setActiveFeatureMessage] = useState('');
   const [draftRecord, setDraftRecord] = useState(null);
-  const ownedEvents = getEventsForOrganizer(demoOrganizer.id);
+
+  // State cho UC[34] Hủy sự kiện (Cancel Event)
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState('');
+  const [cancelSubmitting, setCancelSubmitting] = useState(false);
+  const [actionSuccessMessage, setActionSuccessMessage] = useState('');
+  const reasonInputRef = useRef(null);
+  const managementPanelRef = useRef(null);
+  const lastActiveEventIdRef = useRef(null);
+  const lastTriggerElementRef = useRef(null);
+
+  function getManageButtonElement(eventId) {
+    if (eventId == null || typeof document === 'undefined') return null;
+    return document.querySelector(`[data-manage-event-btn="${String(eventId)}"]`);
+  }
+
+  function openEventDrawer(eventId, triggerElement = null) {
+    const resolvedTrigger =
+      triggerElement || getManageButtonElement(eventId) || document.activeElement;
+    lastTriggerElementRef.current = resolvedTrigger;
+    lastActiveEventIdRef.current = eventId;
+    setSelectedEventId(eventId);
+    setActiveFeatureMessage('');
+    setTimeout(() => {
+      const closeBtn = document.getElementById('btn-close-event-drawer');
+      if (closeBtn && typeof closeBtn.focus === 'function') {
+        closeBtn.focus();
+      } else {
+        managementPanelRef.current?.focus();
+      }
+    }, 0);
+  }
+
+  function closeEventDrawer() {
+    const targetEventId = selectedEventId ?? lastActiveEventIdRef.current;
+    const returnFocusEl =
+      getManageButtonElement(targetEventId) || lastTriggerElementRef.current;
+    setSelectedEventId(null);
+    setActiveFeatureMessage('');
+    if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+      returnFocusEl.focus();
+      setTimeout(() => {
+        const latestBtn = getManageButtonElement(targetEventId) || returnFocusEl;
+        latestBtn?.focus();
+      }, 0);
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+    setLoading(true);
+    setLoadError('');
+
+    fetchOrganizerEvents({ status: 'ALL', signal: controller.signal })
+      .then((items) => {
+        if (cancelled) return;
+        setEvents(items);
+        setSelectedEventId((prev) => {
+          if (prev != null && items.some((item) => String(item.id) === String(prev))) {
+            return prev;
+          }
+          return null;
+        });
+      })
+      .catch((error) => {
+        if (cancelled || error?.name === 'AbortError') return;
+        const fallback = getFallbackOrganizerEvents();
+        setEvents(fallback);
+        if (error?.status && error.status !== 404) {
+          setLoadError(error.message || 'Không thể tải danh sách sự kiện từ máy chủ.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    getDraftForOrganizer(demoOrganizer.id)
+    getDraftForOrganizer(organizerOwnerId)
       .then((record) => {
         if (!cancelled && isEventDraftRecord(record)) setDraftRecord(record);
       })
@@ -31,14 +180,174 @@ export default function OrganizerDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
-  const visibleEvents = useMemo(
-    () => ownedEvents.filter((event) => `${event.title} ${event.venue}`.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))),
-    [ownedEvents, query],
+  }, [organizerOwnerId]);
+
+  const statusCounts = useMemo(() => {
+    const counts = { ALL: events.length };
+    for (const key of Object.keys(EVENT_STATUS_META)) {
+      counts[key] = 0;
+    }
+    for (const event of events) {
+      counts[event.status] = (counts[event.status] || 0) + 1;
+    }
+    return counts;
+  }, [events]);
+
+  const visibleEvents = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase('vi');
+    return events.filter((event) => {
+      if (statusFilter !== 'ALL' && event.status !== statusFilter) {
+        return false;
+      }
+      if (!normalizedQuery) return true;
+      const haystack = `${event.title} ${event.venueName || ''} ${event.city || ''} ${event.status}`.toLocaleLowerCase('vi');
+      return haystack.includes(normalizedQuery);
+    });
+  }, [events, statusFilter, query]);
+
+  const selectedEvent = useMemo(() => {
+    if (!events.length || selectedEventId == null) return null;
+    return events.find((event) => String(event.id) === String(selectedEventId)) || null;
+  }, [events, selectedEventId]);
+
+  useEffect(() => {
+    if (!selectedEvent) return undefined;
+
+    function handleKeyDown(event) {
+      if (cancelTarget) {
+        if (event.key === 'Escape' && !cancelSubmitting) {
+          event.preventDefault();
+          setCancelTarget(null);
+          setCancelReason('');
+          setCancelError('');
+        }
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeEventDrawer();
+        return;
+      }
+
+      if (event.key === 'Tab' && managementPanelRef.current) {
+        const focusableSelector =
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const focusableNodes = Array.from(
+          managementPanelRef.current.querySelectorAll(focusableSelector),
+        ).filter((node) => !node.hasAttribute('disabled') && node.offsetParent !== null);
+
+        if (!focusableNodes.length) {
+          event.preventDefault();
+          managementPanelRef.current.focus();
+          return;
+        }
+
+        const firstNode = focusableNodes[0];
+        const lastNode = focusableNodes[focusableNodes.length - 1];
+        const activeElement = document.activeElement;
+        const isInsideDrawer = managementPanelRef.current.contains(activeElement);
+
+        if (event.shiftKey) {
+          if (!isInsideDrawer || activeElement === firstNode) {
+            event.preventDefault();
+            lastNode.focus();
+          }
+        } else if (!isInsideDrawer || activeElement === lastNode) {
+          event.preventDefault();
+          firstNode.focus();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  });
+
+  const totalSoldTickets = useMemo(
+    () => events.reduce((sum, event) => sum + (Number(event.soldTickets) || 0), 0),
+    [events],
   );
-  const visibleDraft = draftRecord?.draft && `${draftRecord.draft.name} ${draftRecord.draft.venue}`.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))
-    ? draftRecord
+  const totalRevenue = useMemo(
+    () => events.reduce((sum, event) => sum + (Number(event.revenue) || 0), 0),
+    [events],
+  );
+
+  const visibleDraft =
+    draftRecord?.draft &&
+    `${draftRecord.draft.name} ${draftRecord.draft.venue}`
+      .toLocaleLowerCase('vi')
+      .includes(query.trim().toLocaleLowerCase('vi'))
+      ? draftRecord
+      : null;
+
+  function openCancelModal(event) {
+    setActionSuccessMessage('');
+    setCancelTarget(event);
+    setCancelReason('');
+    setCancelError('');
+    setTimeout(() => {
+      reasonInputRef.current?.focus();
+    }, 0);
+  }
+
+  function closeCancelModal() {
+    if (cancelSubmitting) return;
+    setCancelTarget(null);
+    setCancelReason('');
+    setCancelError('');
+  }
+
+  async function handleConfirmCancel(formEvent) {
+    formEvent.preventDefault();
+    if (!cancelTarget || cancelSubmitting) return;
+
+    const trimmedReason = cancelReason.trim();
+    if (!trimmedReason) {
+      setCancelError('Vui lòng nhập lý do hủy sự kiện.');
+      reasonInputRef.current?.focus();
+      return;
+    }
+
+    setCancelSubmitting(true);
+    setCancelError('');
+
+    try {
+      const response = await cancelOrganizerEvent(cancelTarget.id, { reason: trimmedReason });
+      const nextStatus = response?.status || 'CANCELLED';
+      setEvents((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(cancelTarget.id)
+            ? { ...item, status: nextStatus }
+            : item,
+        ),
+      );
+      setSelectedEventId(cancelTarget.id);
+      setActionSuccessMessage(
+        response?.message ||
+          `Đã hủy sự kiện "${cancelTarget.title}" thành công. Hệ thống đã ngừng mở bán vé và hủy các suất diễn chưa diễn ra.`,
+      );
+      setCancelTarget(null);
+      setCancelReason('');
+    } catch (error) {
+      setCancelError(
+        error?.message ||
+          'Không thể hủy sự kiện này. Vui lòng kiểm tra trạng thái sự kiện hoặc thử lại.',
+      );
+    } finally {
+      setCancelSubmitting(false);
+    }
+  }
+
+  const selectedStatusMeta = selectedEvent
+    ? EVENT_STATUS_META[selectedEvent.status] || EVENT_STATUS_META.PUBLISHED
     : null;
+  const fillRate =
+    selectedEvent && selectedEvent.totalTickets > 0
+      ? Math.min(100, Math.round((selectedEvent.soldTickets / selectedEvent.totalTickets) * 100))
+      : 0;
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -46,116 +355,801 @@ export default function OrganizerDashboardPage() {
       <Sidebar variant="tong_quan_btc" />
       <main className="min-h-screen w-full bg-[#070e1d] pt-20 lg:pl-64">
         <div className="mx-auto max-w-7xl space-y-7 px-4 py-7 lg:px-8">
+          {/* Hero Header */}
           <section className="flex flex-col justify-between gap-5 rounded-[24px] border border-[#E2DED5] bg-gradient-to-br from-white to-[#F0EEE8] p-5 shadow-sm sm:flex-row sm:items-center sm:p-7">
             <div className="min-w-0">
               <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-                <Icon className="material-symbols-outlined text-base" aria-hidden="true">storefront</Icon>
-                Khu vực Ban tổ chức · Demo
+                <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                  storefront
+                </Icon>
+                Khu vực Nhà tổ chức (Organizer)
               </p>
-              <h1 className="text-2xl font-bold tracking-tight text-[#20252B] sm:text-3xl">Quản lý sự kiện của bạn</h1>
-              <p className="mt-2 text-sm text-[#68727C]">{demoOrganizer.name}</p>
+              <h1 className="text-2xl font-bold tracking-tight text-[#20252B] sm:text-3xl">
+                Quản lý sự kiện của bạn
+              </h1>
+              <p className="mt-2 text-sm text-[#68727C]">{organizerDisplayName}</p>
             </div>
-            <AppLink to="/tao-su-kien?step=info" className="vv-cta-text inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]">
-              <Icon className="material-symbols-outlined text-xl" aria-hidden="true">add</Icon>
+            <AppLink
+              to="/tao-su-kien?step=info"
+              className="vv-cta-text inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]"
+            >
+              <Icon className="material-symbols-outlined text-xl" aria-hidden="true">
+                add
+              </Icon>
               Tạo sự kiện
             </AppLink>
           </section>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            {stats.map((stat) => (
-              <article key={stat.label} className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-[#94A3B8]">{stat.label}</p>
-                  <Icon className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-xl text-primary" aria-hidden="true">{stat.icon}</Icon>
+          {/* Thông báo kết quả hủy sự kiện (UC[34] Main Flow 7) */}
+          {actionSuccessMessage && (
+            <div
+              id="organizer-action-feedback"
+              role="status"
+              className="flex items-start justify-between gap-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 shadow-sm"
+            >
+              <div className="flex items-start gap-3">
+                <Icon className="material-symbols-outlined text-xl text-emerald-700" aria-hidden="true">
+                  check_circle
+                </Icon>
+                <div>
+                  <p className="font-bold">Thông báo hệ thống</p>
+                  <p className="mt-0.5">{actionSuccessMessage}</p>
                 </div>
-                <p className="mt-4 text-2xl font-extrabold text-white">
-                  {stat.value === 'event-count' ? ownedEvents.length : stat.value}
-                </p>
-                {stat.value !== 'event-count' && <p className="mt-1 text-xs text-[#78879c]">Chưa có dữ liệu vé/booking trong demo</p>}
-              </article>
-            ))}
+              </div>
+              <Button
+                type="button"
+                onClick={() => setActionSuccessMessage('')}
+                className="rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                Đóng
+              </Button>
+            </div>
+          )}
+
+          {loadError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+            >
+              {loadError}
+            </div>
+          )}
+
+          {/* Thống kê tổng quan */}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <article className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-[#94A3B8]">Sự kiện của bạn</p>
+                <Icon
+                  className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-xl text-primary"
+                  aria-hidden="true"
+                >
+                  event
+                </Icon>
+              </div>
+              <p className="mt-4 text-2xl font-extrabold text-white">{events.length}</p>
+              <p className="mt-1 text-xs text-[#78879c]">
+                Đang mở bán: {statusCounts.PUBLISHED || 0} · Bản nháp: {statusCounts.DRAFT || 0}
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-[#94A3B8]">Vé đã bán</p>
+                <Icon
+                  className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-xl text-primary"
+                  aria-hidden="true"
+                >
+                  confirmation_number
+                </Icon>
+              </div>
+              <p className="mt-4 text-2xl font-extrabold text-white">
+                {totalSoldTickets.toLocaleString('vi-VN')}
+              </p>
+              <p className="mt-1 text-xs text-[#78879c]">Tổng số vé đã bán trên các sự kiện</p>
+            </article>
+
+            <article className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-[#94A3B8]">Doanh thu</p>
+                <Icon
+                  className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-xl text-primary"
+                  aria-hidden="true"
+                >
+                  payments
+                </Icon>
+              </div>
+              <p className="mt-4 text-2xl font-extrabold text-white">{formatVND(totalRevenue)}</p>
+              <p className="mt-1 text-xs text-[#78879c]">Tổng doanh thu ghi nhận từ vé đã bán</p>
+            </article>
           </div>
 
-          <section id="managed-events" className="overflow-hidden rounded-2xl border border-[#263248] bg-[#141b2b]" aria-labelledby="managed-events-title">
-            <div className="flex flex-col gap-4 border-b border-[#263248] p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 id="managed-events-title" className="text-lg font-bold text-white">Sự kiện thuộc phạm vi quản lý</h2>
-                <p className="mt-1 text-sm text-[#94A3B8]">Danh sách chỉ lấy các sự kiện có quan hệ owner với ban tổ chức demo hiện tại.</p>
+          {/* UC[23] Danh sách sự kiện thuộc Organizer + Lọc theo trạng thái */}
+          <section
+            id="managed-events"
+            className="overflow-hidden rounded-2xl border border-[#263248] bg-[#141b2b] shadow-sm"
+            aria-label="Danh sách sự kiện của bạn"
+          >
+            <div className="flex flex-col gap-3 border-b border-[#263248] p-4 lg:flex-row lg:items-center lg:justify-between">
+              {/* UC[23] Alternate Flow +2: Lọc danh sách sự kiện theo trạng thái */}
+              <div
+                role="group"
+                aria-label="Lọc sự kiện theo trạng thái"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {EVENT_STATUS_FILTERS.map((filter) => {
+                  const active = statusFilter === filter.value;
+                  const count = statusCounts[filter.value] ?? 0;
+                  return (
+                    <Button
+                      key={filter.value}
+                      type="button"
+                      data-status-filter={filter.value}
+                      aria-pressed={active}
+                      onClick={() => setStatusFilter(filter.value)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'vv-cta-text border-[#C94932] bg-[#C94932] text-white'
+                          : 'border-[#E2DED5] bg-[#F6F4EF] text-[#414A52] hover:border-[#C94932]/50 hover:text-[#20252B]'
+                      }`}
+                    >
+                      <span>{filter.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                          active ? 'bg-white/20 text-white' : 'bg-white text-[#68727C]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </Button>
+                  );
+                })}
               </div>
-              <label className="relative block w-full sm:max-w-xs">
+
+              <label className="relative block w-full lg:w-64 shrink-0">
                 <span className="sr-only">Tìm sự kiện của tôi</span>
-                <Icon className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#8190a5]" aria-hidden="true">search</Icon>
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tên sự kiện hoặc địa điểm" className="w-full rounded-lg border border-[#334155] bg-[#0c1322] py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-[#718096] focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <Icon
+                  className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[#8190a5]"
+                  aria-hidden="true"
+                >
+                  search
+                </Icon>
+                <input
+                  id="organizer-event-search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Tên sự kiện hoặc địa điểm"
+                  className="w-full rounded-lg border border-[#334155] bg-[#0c1322] py-2 pl-9 pr-3 text-sm text-white placeholder:text-[#718096] focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
               </label>
             </div>
-            {visibleEvents.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left">
+
+            {loading ? (
+              <div className="px-5 py-12 text-center text-sm text-[#68727C]" role="status">
+                Đang tải danh sách sự kiện của bạn...
+              </div>
+            ) : visibleEvents.length ? (
+              <div className="w-full overflow-x-auto">
+                <table className="w-full table-fixed text-left">
                   <thead className="bg-[#0c1322] text-xs uppercase tracking-wide text-[#94A3B8]">
                     <tr>
-                      <th scope="col" className="px-5 py-3">Sự kiện</th>
-                      <th scope="col" className="px-5 py-3">Thời gian</th>
-                      <th scope="col" className="px-5 py-3">Địa điểm</th>
-                      <th scope="col" className="px-5 py-3">Giá từ</th>
-                      <th scope="col" className="px-5 py-3 text-right">Xem</th>
+                      <th scope="col" className="w-[34%] px-3.5 py-3">
+                        Hình ảnh & Sự kiện
+                      </th>
+                      <th scope="col" className="w-[13%] px-3 py-3">
+                        Thời gian
+                      </th>
+                      <th scope="col" className="w-[14%] px-3 py-3">
+                        Trạng thái
+                      </th>
+                      <th scope="col" className="w-[12%] px-3 py-3">
+                        Vé đã bán
+                      </th>
+                      <th scope="col" className="w-[12%] px-3 py-3">
+                        Doanh thu
+                      </th>
+                      <th scope="col" className="w-[15%] px-3.5 py-3 text-right">
+                        Thao tác
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#263248] text-sm text-white">
-                    {visibleEvents.map((event) => (
-                      <tr key={event.id} className="transition-colors hover:bg-[#F6F4EF]">
-                        <td className="px-5 py-4 font-semibold">{event.title}</td>
-                        <td className="px-5 py-4 whitespace-nowrap">{formatEventDate(event.date)} · {event.time}</td>
-                        <td className="px-5 py-4 text-[#A7B4C8]">{event.venue}</td>
-                        <td className="px-5 py-4 whitespace-nowrap">{event.price === 0 ? 'Miễn phí' : formatVND(event.price)}</td>
-                        <td className="px-5 py-4 text-right">
-                          <AppLink to={`/chi-tiet-su-kien?event=${encodeURIComponent(event.id)}`} className="font-semibold text-primary hover:text-white">Xem chi tiết</AppLink>
-                        </td>
-                      </tr>
-                    ))}
+                    {visibleEvents.map((event) => {
+                      const statusMeta =
+                        EVENT_STATUS_META[event.status] || EVENT_STATUS_META.PUBLISHED;
+                      const canCancel = canCancelEventStatus(event.status);
+                      const timeParts = formatTableEventStart(event);
+
+                      return (
+                        <tr
+                          key={event.id}
+                          data-event-row={event.id}
+                          onClick={() => openEventDrawer(event.id)}
+                          className="cursor-pointer transition-colors hover:bg-[#F6F4EF]"
+                        >
+                          <td className="px-3.5 py-3.5">
+                            <div className="flex items-center gap-3 min-w-0">
+                              {event.thumbnailUrl ? (
+                                <img
+                                  src={event.thumbnailUrl}
+                                  alt={`Ảnh sự kiện ${event.title}`}
+                                  className="h-12 w-16 shrink-0 rounded-lg border border-[#E2DED5] object-cover bg-[#F0EEE8]"
+                                />
+                              ) : (
+                                <div
+                                  aria-label={`Chưa có ảnh cho ${event.title}`}
+                                  className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#D5CFC2] bg-[#F0EEE8] text-[#68727C]"
+                                >
+                                  <Icon className="material-symbols-outlined text-xl" aria-hidden="true">
+                                    image
+                                  </Icon>
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-bold text-[#20252B]" title={event.title}>
+                                  {event.title}
+                                </p>
+                                <p
+                                  className="mt-0.5 truncate text-xs text-[#68727C]"
+                                  title={`${event.categoryName} · ${event.venueName || 'Chưa cập nhật địa điểm'}`}
+                                >
+                                  {event.categoryName} · {event.venueName || 'Chưa cập nhật địa điểm'}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3.5 text-[#20252B]">
+                            <p className="text-xs font-semibold">{timeParts.primary}</p>
+                            {timeParts.secondary && (
+                              <p className="mt-0.5 text-[11px] text-[#68727C]">{timeParts.secondary}</p>
+                            )}
+                          </td>
+                          <td className="px-3 py-3.5">
+                            <span
+                              data-event-status={event.status}
+                              title={statusMeta.fullLabel}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${statusMeta.badgeClass}`}
+                            >
+                              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`} />
+                              <span className="truncate">{statusMeta.label}</span>
+                            </span>
+                          </td>
+                          <td className="px-3 py-3.5 text-xs text-[#20252B]">
+                            <p className="font-semibold">
+                              {event.soldTickets.toLocaleString('vi-VN')} vé
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-[#68727C]">
+                              / {event.totalTickets.toLocaleString('vi-VN')}
+                            </p>
+                          </td>
+                          <td className="px-3 py-3.5 text-xs font-semibold text-[#20252B]">
+                            <span className="block truncate" title={formatVND(event.revenue)}>
+                              {formatVND(event.revenue)}
+                            </span>
+                          </td>
+                          <td
+                            className="px-3.5 py-3.5 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              <Button
+                                type="button"
+                                data-manage-event-btn={event.id}
+                                aria-controls="event-management-panel"
+                                onClick={(e) => openEventDrawer(event.id, e.currentTarget)}
+                                className="rounded-lg border border-[#E2DED5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#20252B] transition-colors hover:border-[#C94932] hover:text-[#C94932]"
+                              >
+                                Quản lý
+                              </Button>
+
+                              {canCancel ? (
+                                <Button
+                                  type="button"
+                                  onClick={() => openCancelModal(event)}
+                                  className="rounded-lg border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-800 transition-colors hover:bg-red-100"
+                                >
+                                  Hủy
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  disabled
+                                  title="Sự kiện đã kết thúc hoặc đã bị hủy"
+                                  className="cursor-not-allowed rounded-lg border border-[#E2DED5] bg-[#F0EEE8] px-2.5 py-1.5 text-xs font-semibold text-[#68727C] opacity-60"
+                                >
+                                  Hủy
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             ) : (
               <div className="px-5 py-14 text-center" role="status">
-                <Icon className="material-symbols-outlined text-4xl text-[#718096]" aria-hidden="true">search_off</Icon>
+                <Icon className="material-symbols-outlined text-4xl text-[#718096]" aria-hidden="true">
+                  search_off
+                </Icon>
                 <p className="mt-3 font-semibold text-white">Không có sự kiện phù hợp</p>
-                <p className="mt-1 text-sm text-[#94A3B8]">Thử một từ khóa khác trong phạm vi dữ liệu demo.</p>
+                <p className="mt-1 text-sm text-[#94A3B8]">
+                  Thử chọn trạng thái khác hoặc nhập từ khóa tìm kiếm khác.
+                </p>
               </div>
             )}
           </section>
 
           {visibleDraft && (
-            <section className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-5" aria-labelledby="draft-event-title">
+            <section
+              className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-5"
+              aria-labelledby="draft-event-title"
+            >
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-amber-200">Bản nháp trên trình duyệt này</p>
-                  <h2 id="draft-event-title" className="mt-1 font-bold text-white">{visibleDraft.draft.name || 'Sự kiện chưa đặt tên'}</h2>
-                  <p className="mt-1 text-sm text-[#A7B4C8]">Chưa được công bố · Lưu lúc {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(visibleDraft.savedAt)}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
+                    Bản nháp trên trình duyệt này
+                  </p>
+                  <h2 id="draft-event-title" className="mt-1 font-bold text-white">
+                    {visibleDraft.draft.name || 'Sự kiện chưa đặt tên'}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#A7B4C8]">
+                    Chưa được công bố · Lưu lúc{' '}
+                    {new Intl.DateTimeFormat('vi-VN', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }).format(visibleDraft.savedAt)}
+                  </p>
                 </div>
-                <AppLink to="/tao-su-kien?step=review" className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300/30 px-4 py-2.5 text-sm font-semibold text-amber-100 hover:bg-amber-300/10">
-                  Mở bản nháp <Icon className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</Icon>
+                <AppLink
+                  to="/tao-su-kien?step=review"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-600/30 px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-500/10"
+                >
+                  Mở bản nháp{' '}
+                  <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
+                    arrow_forward
+                  </Icon>
                 </AppLink>
               </div>
             </section>
           )}
-
-          <section id="revenue" className="grid gap-4 lg:grid-cols-2">
-            <article className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5">
-              <h2 className="font-bold text-white">Thống kê sự kiện</h2>
-              <p className="mt-2 text-sm leading-6 text-[#94A3B8]">Biểu đồ bán vé, booking và lượt check-in sẽ hiển thị khi có dữ liệu giao dịch gắn với sự kiện. Hiện demo chưa tạo hoặc giả lập các giao dịch này.</p>
-            </article>
-            <article className="rounded-2xl border border-[#263248] bg-[#141b2b] p-5">
-              <h2 className="font-bold text-white">Thao tác trình diễn</h2>
-              <p className="mt-2 text-sm leading-6 text-[#94A3B8]">Mở màn hình soát vé để xem giao diện thao tác. Trạng thái vé demo không được đồng bộ hoặc xác thực với Backend.</p>
-              <AppLink to="/soat-ve" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-white">
-                Mở giao diện soát vé <Icon className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</Icon>
-              </AppLink>
-            </article>
-          </section>
-          <p className="rounded-xl border border-[#334155] bg-[#101827] p-4 text-xs leading-5 text-[#94A3B8]">
-            Đây là màn hình trình diễn trực tiếp theo route. Quan hệ owner chỉ lọc dữ liệu mock ở Frontend và không thay thế kiểm tra quyền tại máy chủ.
-          </p>
         </div>
+
+        {/* UC[23] Main Flow 3 & 4: Panel quản lý nổi (Floating Panel) cho sự kiện đang chọn */}
+        {selectedEvent && selectedStatusMeta && (
+          <>
+            <div
+              id="event-drawer-backdrop"
+              data-testid="drawer-backdrop"
+              aria-hidden="true"
+              onClick={closeEventDrawer}
+              className="fixed inset-0 z-40 bg-[#20252B]/40 backdrop-blur-[2px] transition-opacity"
+            />
+            <aside
+              id="event-management-panel"
+              data-testid="event-management-drawer"
+              ref={managementPanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="selected-event-management-title"
+              aria-label={`Quản lý sự kiện ${selectedEvent.title}`}
+              tabIndex={-1}
+              className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[24px] border border-[#E2DED5] bg-white shadow-2xl focus:outline-none"
+            >
+              {/* Panel Header */}
+              <div className="flex items-start justify-between gap-4 border-b border-[#E2DED5] bg-[#F6F4EF] px-5 py-4 sm:px-6">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#C94932]">
+                      Bảng điều khiển sự kiện
+                    </span>
+                    <span
+                      data-drawer-event-status={selectedEvent.status}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${selectedStatusMeta.badgeClass}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${selectedStatusMeta.dotClass}`} />
+                      {selectedStatusMeta.fullLabel}
+                    </span>
+                  </div>
+                  <h2
+                    id="selected-event-management-title"
+                    className="mt-1.5 text-xl font-bold leading-snug text-[#20252B] sm:text-2xl"
+                  >
+                    {selectedEvent.title}
+                  </h2>
+                </div>
+
+                <Button
+                  id="btn-close-event-drawer"
+                  data-testid="close-event-drawer-btn"
+                  type="button"
+                  aria-label="Đóng bảng quản lý sự kiện"
+                  onClick={closeEventDrawer}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] transition-colors hover:border-[#C94932] hover:text-[#C94932] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]"
+                >
+                  <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                    close
+                  </Icon>
+                  <span>Đóng</span>
+                </Button>
+              </div>
+
+              {/* Panel Scrollable Content */}
+              <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+                {/* Tóm tắt thông tin sự kiện đang chọn + Các hành động nhanh */}
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2DED5] bg-[#F6F4EF] p-4 lg:flex-row lg:items-center">
+                  <div className="flex items-start gap-4">
+                    {selectedEvent.thumbnailUrl ? (
+                      <img
+                        src={selectedEvent.thumbnailUrl}
+                        alt={`Ảnh đại diện ${selectedEvent.title}`}
+                        className="h-16 w-24 shrink-0 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D5CFC2] bg-[#F0EEE8] text-[#68727C]">
+                        <Icon className="material-symbols-outlined text-2xl" aria-hidden="true">
+                          event
+                        </Icon>
+                      </div>
+                    )}
+
+                    <dl className="min-w-0 flex-1 space-y-1.5 text-xs text-[#414A52]">
+                      <div className="flex items-start gap-1.5">
+                        <Icon
+                          className="material-symbols-outlined mt-0.5 text-sm text-[#C94932]"
+                          aria-hidden="true"
+                        >
+                          schedule
+                        </Icon>
+                        <div>
+                          <dt className="sr-only">Thời gian</dt>
+                          <dd data-testid="drawer-event-time" className="font-semibold text-[#20252B]">
+                            {formatOrganizerEventDateTime(selectedEvent)}
+                          </dd>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-1.5">
+                        <Icon
+                          className="material-symbols-outlined mt-0.5 text-sm text-[#C94932]"
+                          aria-hidden="true"
+                        >
+                          location_on
+                        </Icon>
+                        <div>
+                          <dt className="sr-only">Địa điểm</dt>
+                          <dd data-testid="drawer-event-venue" className="text-[#68727C]">
+                            {selectedEvent.venueName || 'Chưa cập nhật địa điểm'}
+                            {selectedEvent.city ? ` · ${selectedEvent.city}` : ''}
+                          </dd>
+                        </div>
+                      </div>
+                    </dl>
+                  </div>
+
+                  {/* Hành động nhanh trên sự kiện */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(selectedEvent.status === 'PUBLISHED' ||
+                      selectedEvent.status === 'COMPLETED') && (
+                      <AppLink
+                        to={`/chi-tiet-su-kien?event=${encodeURIComponent(selectedEvent.slug || selectedEvent.id)}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                      >
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                          visibility
+                        </Icon>
+                        Xem trang sự kiện
+                      </AppLink>
+                    )}
+
+                    {selectedEvent.status === 'DRAFT' && (
+                      <AppLink
+                        to="/tao-su-kien?step=info"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#C94932]/40 bg-[#FAE8E1] px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:bg-[#C94932] hover:text-white"
+                      >
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                          edit_note
+                        </Icon>
+                        Tiếp tục chỉnh sửa bản nháp
+                      </AppLink>
+                    )}
+
+                    {canCancelEventStatus(selectedEvent.status) ? (
+                      <Button
+                        type="button"
+                        data-testid="panel-cancel-event-btn"
+                        onClick={() => openCancelModal(selectedEvent)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-800 hover:bg-red-100"
+                      >
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                          cancel
+                        </Icon>
+                        Hủy sự kiện (Cancel Event)
+                      </Button>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-3.5 py-2 text-xs font-semibold text-[#68727C]">
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                          block
+                        </Icon>
+                        Sự kiện ở trạng thái {selectedEvent.status} không thể hủy
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {activeFeatureMessage && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-[#C94932]/30 bg-[#FAE8E1]/50 px-4 py-3 text-xs font-medium text-[#20252B]"
+                  >
+                    {activeFeatureMessage}
+                  </div>
+                )}
+
+                {/* 9 Chức năng quản lý liên quan theo đúng đặc tả UC[23] Main Flow 4 */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {/* 1. Track Ticket Quantity */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Theo dõi số lượng vé (Track Ticket Quantity)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        confirmation_number
+                      </Icon>
+                    </div>
+                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
+                      {selectedEvent.soldTickets.toLocaleString('vi-VN')} /{' '}
+                      {selectedEvent.totalTickets.toLocaleString('vi-VN')} vé
+                    </p>
+                    <p className="mt-1 text-xs text-[#68727C]">
+                      Còn lại:{' '}
+                      {Math.max(
+                        0,
+                        selectedEvent.totalTickets - selectedEvent.soldTickets,
+                      ).toLocaleString('vi-VN')}{' '}
+                      vé
+                    </p>
+                  </article>
+
+                  {/* 2. Monitor Ticket Sales Status */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Trạng thái bán vé (Monitor Ticket Sales Status)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        sensors
+                      </Icon>
+                    </div>
+                    <p className="mt-2 text-sm font-bold text-[#20252B]">
+                      {selectedStatusMeta.salesStatus}
+                    </p>
+                    <p className="mt-1 text-xs text-[#68727C]">
+                      Số suất diễn: {selectedEvent.showCount || 0} suất
+                    </p>
+                  </article>
+
+                  {/* 3. View Event Revenue */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Doanh thu sự kiện (View Event Revenue)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        payments
+                      </Icon>
+                    </div>
+                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
+                      {formatVND(selectedEvent.revenue)}
+                    </p>
+                  </article>
+
+                  {/* 4. View Event Statistics */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Thống kê sự kiện (View Event Statistics)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        monitoring
+                      </Icon>
+                    </div>
+                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
+                      Tỷ lệ lấp đầy: {fillRate}%
+                    </p>
+                  </article>
+
+                  {/* 5. Manage Event Bookings */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Quản lý đơn đặt vé (Manage Event Bookings)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        receipt_long
+                      </Icon>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={() =>
+                        setActiveFeatureMessage(
+                          `Đang mở chế độ Quản lý đơn đặt vé (Manage Event Bookings) cho sự kiện "${selectedEvent.title}".`,
+                        )
+                      }
+                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                    >
+                      Xem danh sách Booking
+                    </Button>
+                  </article>
+
+                  {/* 6. View Check-in Progress */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Tiến độ soát vé (View Check-in Progress)
+                      </h3>
+                      <Icon
+                        className="material-symbols-outlined text-lg text-[#C94932]"
+                        aria-hidden="true"
+                      >
+                        qr_code_scanner
+                      </Icon>
+                    </div>
+                    <AppLink
+                      to="/soat-ve"
+                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                    >
+                      Mở màn hình soát vé
+                      <Icon className="material-symbols-outlined text-sm" aria-hidden="true">
+                        arrow_forward
+                      </Icon>
+                    </AppLink>
+                  </article>
+
+                  {/* 7 & 8. Create Staff Account & Delete Staff Account */}
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4 sm:col-span-2 lg:col-span-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <h3 className="text-sm font-bold text-[#20252B]">
+                        Quản lý nhân sự soát vé (Create / Delete Staff Account)
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          onClick={() =>
+                            setActiveFeatureMessage(
+                              `Đã chọn chức năng Tạo tài khoản nhân viên (Create Staff Account) cho sự kiện "${selectedEvent.title}".`,
+                            )
+                          }
+                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                        >
+                          + Tạo tài khoản Staff (Create Staff Account)
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() =>
+                            setActiveFeatureMessage(
+                              `Đã chọn chức năng Xóa tài khoản nhân viên (Delete Staff Account) cho sự kiện "${selectedEvent.title}".`,
+                            )
+                          }
+                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:border-[#A93624]"
+                        >
+                          Xóa tài khoản Staff (Delete Staff Account)
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </aside>
+          </>
+        )}
+
+        {/* UC[34] Hộp thoại xác nhận Hủy sự kiện (Cancel Event Modal) */}
+        {cancelTarget && (
+          <div
+            id="cancel-event-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-event-modal-title"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          >
+            <div className="w-full max-w-lg rounded-2xl border border-[#E2DED5] bg-white p-6 shadow-xl">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
+                  <Icon className="material-symbols-outlined text-2xl" aria-hidden="true">
+                    warning
+                  </Icon>
+                </div>
+                <div>
+                  <h2 id="cancel-event-modal-title" className="text-lg font-bold text-[#20252B]">
+                    Xác nhận hủy sự kiện
+                  </h2>
+                  <p className="mt-1 text-sm text-[#68727C]">
+                    Sự kiện: <strong className="text-[#20252B]">{cancelTarget.title}</strong>
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-5 text-amber-900">
+                <p className="font-bold">Cảnh báo quan trọng trước khi hủy:</p>
+                <ul className="mt-1 list-disc space-y-1 pl-4">
+                  <li>
+                    Trạng thái sự kiện sẽ chuyển sang <strong>CANCELLED (Đã hủy)</strong> và ngừng mở bán vé ngay lập tức.
+                  </li>
+                  <li>
+                    Tất cả các suất diễn (Show) chưa diễn ra của sự kiện sẽ được chuyển sang trạng thái <strong>CANCELLED</strong>.
+                  </li>
+                  <li>
+                    Thao tác này không thể hoàn tác sau khi xác nhận.
+                  </li>
+                </ul>
+              </div>
+
+              <form onSubmit={handleConfirmCancel} className="mt-4 space-y-4" noValidate>
+                <div>
+                  <label
+                    htmlFor="cancel-event-reason"
+                    className="block text-sm font-semibold text-[#20252B]"
+                  >
+                    Lý do hủy sự kiện <span className="text-red-600">*</span>
+                  </label>
+                  <textarea
+                    id="cancel-event-reason"
+                    ref={reasonInputRef}
+                    rows={3}
+                    value={cancelReason}
+                    onChange={(event) => {
+                      setCancelReason(event.target.value);
+                      if (cancelError) setCancelError('');
+                    }}
+                    placeholder="Nhập lý do hủy sự kiện (ví dụ: Thay đổi kế hoạch tổ chức, sự cố địa điểm...)"
+                    className="mt-1.5 w-full rounded-xl border border-[#E2DED5] bg-[#F6F4EF] px-3.5 py-2.5 text-sm text-[#20252B] placeholder:text-[#68727C] focus:border-[#C94932] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#C94932]"
+                  />
+                </div>
+
+                {cancelError && (
+                  <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700">
+                    {cancelError}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <Button
+                    type="button"
+                    onClick={closeCancelModal}
+                    disabled={cancelSubmitting}
+                    className="rounded-xl border border-[#E2DED5] bg-white px-4 py-2.5 text-xs font-semibold text-[#414A52] hover:bg-[#F6F4EF]"
+                  >
+                    Giữ lại sự kiện
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={cancelSubmitting}
+                    className="vv-cta-text rounded-xl bg-[#C94932] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#A93624] disabled:opacity-60"
+                  >
+                    {cancelSubmitting ? 'Đang xử lý hủy...' : 'Xác nhận hủy sự kiện'}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </main>
     </PageShell>
   );

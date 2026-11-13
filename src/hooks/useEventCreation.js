@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   creationSteps,
   makeEventDraft,
@@ -9,9 +9,14 @@ import {
   validateCreationStep,
 } from '../data/eventCreation.js';
 import { normalizeEventDraftRecord, readEventDraft, writeEventDraft } from '../services/eventDrafts.js';
-import { demoOrganizer } from '../services/mockOrganizerService.js';
+import { createEvent, canSyncDraftToServer } from '../services/eventCreation.js';
+import { ApiError } from '../services/api.js';
+import useAuthSession from './useAuthSession.js';
 
 export default function useEventCreation() {
+  const { user } = useAuthSession();
+  const navigate = useNavigate();
+  const ownerId = String(user?.accountId ?? 'anonymous');
   const [draft, setDraft] = useState(makeEventDraft);
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
@@ -28,6 +33,7 @@ export default function useEventCreation() {
   const mounted = useRef(false);
   const savingRef = useRef(false);
   const revision = useRef(0);
+  const serverDraftId = useRef(null);
   const stepId = searchParams.get('step');
   const requestedStep = creationSteps.findIndex(({ id }) => id === stepId);
   const allowedStep = firstInvalidCreationStep(draft);
@@ -57,6 +63,7 @@ export default function useEventCreation() {
           setDraft(record.draft);
           setSavedAt(record.savedAt);
           setCompleted(Boolean(record.completed));
+          serverDraftId.current = record.serverEventId ?? null;
           if (record.eventStatus) setEventStatus(record.eventStatus);
           setStatus(record.migrationNotice || 'Đã khôi phục bản nháp trên trình duyệt này.');
         }
@@ -179,26 +186,56 @@ export default function useEventCreation() {
     setStatus('');
     const savedRevision = revision.current,
       timestamp = Date.now();
-    try {
-      await writeEventDraft({
+    const saveLocal = (serverEventId, done = complete) =>
+      writeEventDraft({
         version: 2,
-        ownerId: demoOrganizer.id,
+        ownerId,
         draft,
         savedAt: timestamp,
-        completed: complete,
+        completed: done,
         eventStatus: complete ? eventStatus : 'DRAFT',
+        serverEventId,
       });
+    try {
+      // 1) Luôn lưu cục bộ trước để không mất nội dung khi mất mạng.
+      await saveLocal(serverDraftId.current);
+
+      // 2) UC[21] luồng thay thế bước 5: lưu Event = DRAFT trên máy chủ.
+      //    Đã có eventId thì cập nhật (PUT) để không sinh sự kiện trùng.
+      const syncable = complete || canSyncDraftToServer(draft);
+      let serverMessage = '';
+      let serverError = '';
+      if (syncable) {
+        try {
+          const result = await createEvent(draft, 'DRAFT', serverDraftId.current);
+          const isNew = serverDraftId.current !== result.eventId;
+          serverDraftId.current = result.eventId;
+          serverMessage = result.message;
+          if (isNew) await saveLocal(result.eventId).catch(() => {});
+        } catch (error) {
+          serverError =
+            error instanceof ApiError ? error.message : 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
+          if (complete) await saveLocal(serverDraftId.current, false).catch(() => {});
+        }
+      }
+
       if (!mounted.current) return;
       setSavedAt(timestamp);
       if (revision.current === savedRevision) {
         setDirty(false);
-        setCompleted(complete);
+        setCompleted(Boolean(complete && !serverError));
       }
-      setStatus(
-        complete
-          ? 'Đã lưu bản nháp hoàn chỉnh. Sự kiện chưa được công bố.'
-          : 'Đã lưu bản nháp trên trình duyệt này.',
-      );
+      if (serverError) {
+        setStatus(
+          complete
+            ? `Đã lưu bản nháp trên trình duyệt nhưng chưa lưu được lên máy chủ: ${serverError}`
+            : 'Đã lưu bản nháp trên trình duyệt này.',
+        );
+      } else if (syncable) {
+        setStatus(serverMessage || 'Đã lưu bản nháp thành công.');
+      } else {
+        setStatus('Đã lưu bản nháp trên trình duyệt này.');
+      }
     } catch {
       if (mounted.current)
         setStatus('Không thể lưu bản nháp. Vui lòng thử lại hoặc kiểm tra dung lượng trình duyệt.');
@@ -222,22 +259,20 @@ export default function useEventCreation() {
     setStatus('');
     const savedRevision = revision.current, timestamp = Date.now();
     try {
-      await writeEventDraft({
-        version: 2,
-        ownerId: demoOrganizer.id,
-        draft,
-        savedAt: timestamp,
-        completed: true,
-        eventStatus: 'PENDING_REVIEW',
-      });
+      // UC[21] bước 6: máy chủ kiểm tra dữ liệu và cập nhật Event = PENDING_REVIEW.
+      const result = await createEvent(draft, 'PENDING_REVIEW', serverDraftId.current);
+      serverDraftId.current = null;
+      // Sự kiện đã nằm trên máy chủ: xóa bản nháp cục bộ để không gửi trùng.
+      await writeEventDraft(null).catch(() => {});
       if (!mounted.current) return;
       setSavedAt(timestamp);
       if (revision.current === savedRevision) { setDirty(false); setCompleted(true); }
-      setStatus('Sự kiện đã được gửi kiểm duyệt. Admin sẽ xem xét và phê duyệt trong thời gian sớm nhất.');
-    } catch {
+      setStatus(result.message || 'Sự kiện đã được gửi kiểm duyệt. Admin sẽ xem xét và phê duyệt trong thời gian sớm nhất.');
+      navigate(user?.role === 'ORGANIZER' ? '/tong-quan-btc' : '/', { replace: true });
+    } catch (error) {
       if (mounted.current) {
         setEventStatus('DRAFT');
-        setStatus('Không thể gửi kiểm duyệt. Vui lòng thử lại.');
+        setStatus(error instanceof ApiError ? error.message : 'Không thể gửi kiểm duyệt. Vui lòng thử lại.');
       }
     } finally {
       savingRef.current = false;

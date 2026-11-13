@@ -21,6 +21,7 @@ export const makeTicket = () => ({
 
 export const makeShow = () => ({
   id: crypto.randomUUID(),
+  name: '',
   start: '',
   end: '',
   tickets: [makeTicket()],
@@ -29,7 +30,7 @@ export const makeShow = () => ({
 export const makeEventDraft = () => ({
   name: '',
   category: '',
-  description: '',
+  description: null,
   cover: null,
   logo: null,
   seatingMap: null,
@@ -66,7 +67,7 @@ export function validateCreationStep(draft, step) {
     requireText('name', draft.name, 'Vui lòng nhập tên sự kiện.');
     if (!eventCategories.some(({ id }) => id === draft.category)) errors.category = 'Vui lòng chọn danh mục.';
     if (!draft.cover) errors.cover = 'Vui lòng tải ảnh bìa sự kiện.';
-    requireText('description', draft.description, 'Vui lòng nhập phần giới thiệu sự kiện.');
+    if (!draft.description) errors.description = 'Vui lòng tải ảnh giới thiệu sự kiện.';
     requireText('venue.name', draft.venue.name, 'Vui lòng nhập tên địa điểm.');
     requireText('venue.city', draft.venue.city, 'Vui lòng nhập tỉnh/thành phố.');
     requireText('venue.address', draft.venue.address, 'Vui lòng nhập địa chỉ tổ chức.');
