@@ -21,36 +21,58 @@ async function readResponse(response) {
   return data;
 }
 
+async function prepareCsrf() {
+  const csrfResponse = await fetch('/api/auth/csrf', {
+    credentials: 'include',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(30000),
+  });
+  await readResponse(csrfResponse);
+
+  const csrfCookie = document.cookie
+    .split(';')
+    .map((value) => value.trim())
+    .find((value) => value.startsWith('XSRF-TOKEN='));
+
+  if (!csrfCookie) {
+    throw new ApiError('Không thể chuẩn bị yêu cầu. Vui lòng tải lại trang.');
+  }
+
+  return decodeURIComponent(csrfCookie.slice('XSRF-TOKEN='.length));
+}
+
 export async function postJsonWithStatus(path, data) {
   try {
-    const csrfResponse = await fetch('/api/auth/csrf', {
-      credentials: 'include',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
-    });
-    await readResponse(csrfResponse);
-
-    const csrfCookie = document.cookie
-      .split(';')
-      .map((value) => value.trim())
-      .find((value) => value.startsWith('XSRF-TOKEN='));
-
-    if (!csrfCookie) {
-      throw new ApiError('Không thể chuẩn bị yêu cầu. Vui lòng tải lại trang.');
-    }
-
+    const csrfToken = await prepareCsrf();
     const response = await fetch(path, {
       method: 'POST',
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        'X-XSRF-TOKEN': decodeURIComponent(csrfCookie.slice('XSRF-TOKEN='.length)),
+        'X-XSRF-TOKEN': csrfToken,
       },
       body: JSON.stringify(data),
       signal: AbortSignal.timeout(30000),
     });
 
     return { status: response.status, data: await readResponse(response) };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError('Không thể kết nối máy chủ. Vui lòng thử lại sau.');
+  }
+}
+
+export async function patchForm(path, data) {
+  try {
+    const csrfToken = await prepareCsrf();
+    const response = await fetch(path, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'X-XSRF-TOKEN': csrfToken },
+      body: data,
+      signal: AbortSignal.timeout(60000),
+    });
+    return await readResponse(response);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError('Không thể kết nối máy chủ. Vui lòng thử lại sau.');

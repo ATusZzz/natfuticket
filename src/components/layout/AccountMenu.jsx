@@ -4,6 +4,7 @@ import Button from '../common/Button.jsx';
 import AppLink from '../common/AppLink.jsx';
 import Icon from '../common/Icon.jsx';
 import UserIcon from '../common/UserIcon.jsx';
+import Avatar from '../common/Avatar.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
 
 const itemClassName =
@@ -118,7 +119,7 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
         className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E2DED5] text-[#68727C] transition-colors hover:bg-[#F6F4EF] hover:text-[#20252B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] ${buttonClassName}`}
         onClick={() => setOpen((previous) => !previous)}
       >
-        <UserIcon />
+        <Avatar src={user?.avatarUrl} name={displayName} className="h-full w-full" />
       </Button>
       {open && (
         <div
@@ -132,19 +133,18 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
               <div role="presentation" className="border-b border-[#E2DED5] px-4 py-3">
                 <p className="break-words text-sm font-semibold text-[#20252B]">{displayName}</p>
               </div>
-              {/* Account management stays a placeholder until its page is requested. */}
-              <Button
+              <AppLink
                 ref={(node) => {
                   itemsRef.current[0] = node;
                 }}
-                type="button"
+                to="/thong-tin-ca-nhan"
                 role="menuitem"
                 className={itemClassName}
                 onClick={() => setOpen(false)}
               >
                 <UserIcon className="w-5 h-5" />
-                <span>Quản lý tài khoản</span>
-              </Button>
+                <span>Thông tin cá nhân</span>
+              </AppLink>
               <AppLink
                 ref={(node) => {
                   itemsRef.current[1] = node;

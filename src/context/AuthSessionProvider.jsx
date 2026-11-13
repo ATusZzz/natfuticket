@@ -17,6 +17,20 @@ export default function AuthSessionProvider({ children }) {
     ++requestId.current;
   }, []);
 
+  const updateUserProfile = useCallback((profile) => {
+    ++requestId.current;
+    setUser((current) =>
+      current?.userId === profile.userId
+        ? {
+            ...current,
+            fullName: profile.fullName,
+            phone: profile.phone,
+            avatarUrl: profile.avatarUrl,
+          }
+        : current,
+    );
+  }, []);
+
   const refreshUser = useCallback(async () => {
     const id = ++requestId.current;
     setAuthLoading(true);
@@ -79,6 +93,7 @@ export default function AuthSessionProvider({ children }) {
         authLoading,
         authError,
         refreshUser,
+        updateUserProfile,
         signOut,
         clearUserForEmail,
       }}

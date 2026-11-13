@@ -48,6 +48,12 @@
     "title": "NATFU Ticket"
   },
   {
+    "page": "thong_tin_ca_nhan",
+    "pageName": "ProfilePage",
+    "route": "/thong-tin-ca-nhan",
+    "title": "Thông tin cá nhân | NATFU Ticket"
+  },
+  {
     "page": "thanh_toan",
     "pageName": "CheckoutPage",
     "route": "/thanh-toan",

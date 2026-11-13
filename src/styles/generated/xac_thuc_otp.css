@@ -933,6 +933,9 @@ input:where([type='file']):focus {
 .h-2 {
   height: 0.5rem;
 }
+.h-3\/5 {
+  height: 60%;
+}
 .h-4 {
   height: 1rem;
 }
@@ -971,6 +974,9 @@ input:where([type='file']):focus {
 }
 .w-2 {
   width: 0.5rem;
+}
+.w-3\/5 {
+  width: 60%;
 }
 .w-4 {
   width: 1rem;

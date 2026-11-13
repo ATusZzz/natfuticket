@@ -9,6 +9,7 @@ const AuthPage = lazy(() => import('./pages/AuthPage/index.jsx'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage/index.jsx'));
 const OtpPage = lazy(() => import('./pages/OtpPage/index.jsx'));
 const MyTicketsPage = lazy(() => import('./pages/MyTicketsPage/index.jsx'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage/index.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage/index.jsx'));
 const ElectronicTicketPage = lazy(() => import('./pages/ElectronicTicketPage/index.jsx'));
 const OrganizerDashboardPage = lazy(() => import('./pages/OrganizerDashboardPage/index.jsx'));
@@ -36,6 +37,9 @@ export default function App() {
         <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
         <Route path="/xac-thuc-otp" element={<OtpPage />} />
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
+        <Route element={<RequireRole roles={['CUSTOMER', 'ORGANIZER', 'ADMIN', 'STAFF']} />}>
+          <Route path="/thong-tin-ca-nhan" element={<ProfilePage />} />
+        </Route>
         <Route path="/ve_cua_toi" element={<Navigate to="/ve-cua-toi" replace />} />
         <Route path="/thanh-toan" element={<CheckoutPage />} />
         <Route path="/thanh_toan" element={<Navigate to="/thanh-toan" replace />} />
