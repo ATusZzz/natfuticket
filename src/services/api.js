@@ -21,14 +21,6 @@ async function readResponse(response) {
   return data;
 }
 
-export async function postJsonWithStatus(path, data, method = 'POST') {
-  try {
-    const csrfResponse = await fetch('/api/auth/csrf', {
-      credentials: 'include',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
-    });
-    await readResponse(csrfResponse);
 async function prepareCsrf() {
   const csrfResponse = await fetch('/api/auth/csrf', {
     credentials: 'include',
@@ -49,7 +41,7 @@ async function prepareCsrf() {
   return decodeURIComponent(csrfCookie.slice('XSRF-TOKEN='.length));
 }
 
-export async function postJsonWithStatus(path, data) {
+export async function postJsonWithStatus(path, data, method = 'POST') {
   try {
     const csrfToken = await prepareCsrf();
     const response = await fetch(path, {
