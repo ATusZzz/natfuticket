@@ -1,21 +1,8 @@
 /**
  * Mock data for the personal account management screens.
- * Covers Use Cases [14] Manage Profile, [15] Manage Bookings, [16] View Transaction History.
+ * Covers Use Cases [15] Manage Bookings and [16] View Transaction History.
  * No real backend calls – illustrative only.
  */
-
-// ── [14] Thông tin cá nhân ───────────────────────────────────────────────────
-export const demoProfile = {
-  fullName: 'Nguyễn Thị Mai Anh',
-  email: 'maianh.nguyen@email.vn',
-  phone: '0901 234 567',
-  birthDate: '1998-07-15',
-  gender: 'female',
-  avatarUrl:
-    'https://lh3.googleusercontent.com/aida/AEtjO1WPGVezWD3CyGF4hIAw-XqGA1PWs-n1jbjB01fQO2tQ8kialP3puzGg5-GP55ayfkHqbWB275E2Pl0kblNT7xYgyHtiSVk3n_3SlPRRKh_22pdQGI2Z7S-7GBm-gNYPRFO7XgZ56bEMx3zUZlUPhqG_PAnEpDBqW4FVyAIZ0JPSG3nuLnrqcYzH10Oh5gHytDsgeCkGSVlWsQD_VL8ZDWHl38Khu8rEQU5sMgl4EICvOmRfNYMbblM2Vtg',
-  memberTier: 'Thành viên Vàng',
-  loyaltyPoints: 1250,
-};
 
 // ── [15] Đơn đặt vé ─────────────────────────────────────────────────────────
 export const demoBookings = [
@@ -167,6 +154,5 @@ export const demoTransactions = [
   },
 ];
 
-export function getDemoProfile() { return { ...demoProfile }; }
 export function getDemoBookings() { return [...demoBookings]; }
 export function getDemoTransactions() { return [...demoTransactions]; }

@@ -306,7 +306,7 @@ test('role menus preserve arrow keys, Home, End and Escape navigation', async ({
     await expect(trigger).toBeEnabled();
     await trigger.focus();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('menuitem', { name: 'Quản lý tài khoản', exact: true })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Thông tin cá nhân', exact: true })).toBeFocused();
     await page.keyboard.press('End');
     await expect(page.getByRole('menuitem', { name: 'Đăng xuất', exact: true })).toBeFocused();
     await page.keyboard.press('ArrowUp');
@@ -317,7 +317,7 @@ test('role menus preserve arrow keys, Home, End and Escape navigation', async ({
       }),
     ).toBeFocused();
     await page.keyboard.press('Home');
-    await expect(page.getByRole('menuitem', { name: 'Quản lý tài khoản', exact: true })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Thông tin cá nhân', exact: true })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
     await page.unrouteAll({ behavior: 'wait' });
