@@ -8,7 +8,6 @@ import TicketDashboard from './TicketDashboard.jsx';
 import TicketQRModal from './TicketQRModal.jsx';
 import BookingsPanel from './BookingsPanel.jsx';
 import TransactionsPanel from './TransactionsPanel.jsx';
-import ProfilePanel from './ProfilePanel.jsx';
 import useMyTickets from '../../hooks/useMyTickets.js';
 import { PageControllerContext } from '../../hooks/PageControllerContext.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
@@ -19,7 +18,6 @@ const PANELS = {
   tickets: TicketDashboard,
   bookings: BookingsPanel,
   transactions: TransactionsPanel,
-  profile: ProfilePanel,
 };
 
 export default function MyTicketsPage() {
