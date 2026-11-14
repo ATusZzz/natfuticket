@@ -137,4 +137,7 @@ export async function fetchEventBookings(event, { keyword = '', status = '', tic
   if (status) p.set('status', status); if (ticketTypeId) p.set('ticketTypeId', ticketTypeId);
   return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/bookings?${p}`, { signal });
 }
+export async function createEventStaff(event, data) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff`, data); }
+export async function fetchEventStaff(event, { signal } = {}) { return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff`, { signal }); }
+export async function deactivateEventStaff(event, accountId) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff/${encodeURIComponent(accountId)}/deactivate`, {}); }
 

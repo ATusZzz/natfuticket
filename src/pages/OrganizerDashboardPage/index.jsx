@@ -22,6 +22,8 @@ import TicketSalesStatusModal from './TicketSalesStatusModal.jsx';
 import EventRevenueModal from './EventRevenueModal.jsx';
 import EventStatisticsModal from './EventStatisticsModal.jsx';
 import EventBookingsModal from './EventBookingsModal.jsx';
+import CreateStaffModal from './CreateStaffModal.jsx';
+import StaffAccountsModal from './StaffAccountsModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -94,6 +96,8 @@ export default function OrganizerDashboardPage() {
   const [eventRevenueEvent, setEventRevenueEvent] = useState(null);
   const [eventStatisticsEvent, setEventStatisticsEvent] = useState(null);
   const [eventBookingsEvent, setEventBookingsEvent] = useState(null);
+  const [staffEvent, setStaffEvent] = useState(null);
+  const [staffAccountsEvent, setStaffAccountsEvent] = useState(null);
   const [draftRecord, setDraftRecord] = useState(null);
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
@@ -140,6 +144,8 @@ export default function OrganizerDashboardPage() {
     setEventRevenueEvent(null);
     setEventStatisticsEvent(null);
     setEventBookingsEvent(null);
+    setStaffEvent(null);
+    setStaffAccountsEvent(null);
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -1066,22 +1072,14 @@ export default function OrganizerDashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
-                          onClick={() =>
-                            setActiveFeatureMessage(
-                              `Đã chọn chức năng Tạo tài khoản nhân viên cho sự kiện "${selectedEvent.title}".`,
-                            )
-                          }
+                          onClick={() => setStaffEvent(selectedEvent)}
                           className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
                         >
                           + Tạo tài khoản nhân viên
                         </Button>
                         <Button
                           type="button"
-                          onClick={() =>
-                            setActiveFeatureMessage(
-                              `Đã chọn chức năng Xóa tài khoản nhân viên cho sự kiện "${selectedEvent.title}".`,
-                            )
-                          }
+                          onClick={() => setStaffAccountsEvent(selectedEvent)}
                           className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:border-[#A93624]"
                         >
                           Xóa tài khoản nhân viên
@@ -1190,6 +1188,8 @@ export default function OrganizerDashboardPage() {
         {eventRevenueEvent && <EventRevenueModal event={eventRevenueEvent} onClose={() => setEventRevenueEvent(null)} />}
         {eventStatisticsEvent && <EventStatisticsModal event={eventStatisticsEvent} onClose={() => setEventStatisticsEvent(null)} />}
         {eventBookingsEvent && <EventBookingsModal event={eventBookingsEvent} onClose={() => setEventBookingsEvent(null)} />}
+        {staffEvent && <CreateStaffModal event={staffEvent} onClose={() => setStaffEvent(null)} onSuccess={(message) => { setStaffEvent(null); setActionSuccessMessage(message); }} />}
+        {staffAccountsEvent && <StaffAccountsModal event={staffAccountsEvent} onClose={() => setStaffAccountsEvent(null)} onSuccess={setActionSuccessMessage} />}
       </main>
     </PageShell>
   );
