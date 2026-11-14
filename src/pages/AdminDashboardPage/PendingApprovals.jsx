@@ -1,278 +1,224 @@
-import Button from '../../components/common/Button.jsx';
-import Icon from '../../components/common/Icon.jsx';
+import { useState } from 'react';
+import {
+  AdminPanel,
+  AdminField,
+  AdminFeedback,
+  AdminPagination,
+  AdminDialog,
+  AdminDate,
+  AdminMoney,
+} from '../../components/admin/AdminControls.jsx';
+import useAdminResource from '../../hooks/useAdminResource.js';
+import useAdminAction from '../../hooks/useAdminAction.js';
+import { adminQuery } from '../../services/adminApi.js';
+import { reviewEvent } from '../../services/adminEvents.js';
 
-export default function PendingApprovals() {
+function EventReviewDialog({ id, onClose, onSaved }) {
+  const resource = useAdminResource(`/api/admin/events/${id}`);
+  const action = useAdminAction();
+  const [decision, setDecision] = useState('PUBLISHED');
+  const [reason, setReason] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    const result = await action.run(() => reviewEvent(id, { decision, reason }));
+    if (result.ok) {
+      onSaved();
+      onClose();
+    }
+  }
   return (
-    <section
-      id="pending-approvals"
-      aria-labelledby="pending-approvals-title"
-      className={'bg-[#0c1322] border border-[#222f43] rounded-xl p-4 lg:p-6 shadow-sm flex flex-col gap-4'}
-    >
-      {'\n'}
-      <div
-        className={
-          'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#222f43]'
-        }
-      >
-        {'\n'}
-        <div className={'flex items-center gap-3'}>
-          {'\n'}
-          <div className={'w-2.5 h-6 bg-secondary rounded-full'}></div>
-          {'\n'}
-          <div>
-            {'\n'}
-            <h2 id="pending-approvals-title" className={'font-headline-sm text-base lg:text-lg text-slate-100 font-bold'}>
-              {'Hồ Sơ Yêu Cầu Phê Duyệt Mới'}
-            </h2>
-            {'\n'}
-            <p className={'font-body-sm text-xs text-slate-400'}>
-              {'Danh sách và hồ sơ mẫu để trình bày khu vực duyệt sự kiện; chưa có dữ liệu để xác minh'}
+    <AdminDialog title="Chi tiết và duyệt sự kiện" busy={action.busy} onClose={onClose}>
+      <AdminFeedback {...resource} retry={resource.reload} />
+      {resource.data && (
+        <>
+          <h3>
+            <strong>{resource.data.event.title}</strong>
+          </h3>
+          <p>
+            {resource.data.event.organizerName} · {resource.data.event.organizerEmail}
+          </p>
+          <p className="admin-muted">
+            {resource.data.event.categoryName} · {resource.data.event.status}
+          </p>
+          {resource.data.event.thumbnailUrl && (
+            <img src={resource.data.event.thumbnailUrl} alt="Ảnh sự kiện" />
+          )}
+          {resource.data.event.descriptionUrl && (
+            <p>
+              <a href={resource.data.event.descriptionUrl} target="_blank" rel="noreferrer">
+                Mở ảnh giới thiệu sự kiện
+              </a>
             </p>
-            {'\n'}
-          </div>
-          {'\n'}
-        </div>
-        {'\n'}
-        <div className={'flex items-center gap-2'}>
-          {'\n'}
-          <span
-            className={
-              'px-3 py-1 rounded-full bg-secondary/10 border border-secondary/25 text-secondary font-label-md text-xs font-bold'
-            }
-          >
-            {'5 hồ sơ mẫu'}
-          </span>
-          {'\n'}
-        </div>
-        {'\n'}
-      </div>
-      {'\n'}
-      {'\n'}
-      <div
-        className={
-          'bg-[#141b2b] border border-[#222f43] rounded-xl p-4 lg:p-5 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-5'
-        }
+          )}
+          {resource.data.shows.map((show) => (
+            <div key={show.id}>
+              <h3>
+                <strong>{show.name}</strong>
+              </h3>
+              <p>
+                <AdminDate value={show.startsAt} /> — <AdminDate value={show.endsAt} />
+              </p>
+              <p>
+                {show.venue} · {show.address}
+              </p>
+              <ul>
+                {show.ticketTypes.map((ticket) => (
+                  <li key={ticket.id}>
+                    {ticket.name}: <AdminMoney value={ticket.price} /> · {ticket.totalQuantity} vé
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {!resource.data.shows.length && <p className="admin-muted">Chưa có suất diễn.</p>}
+          {resource.data.event.status === 'PENDING_REVIEW' && (
+            <form onSubmit={submit}>
+              <fieldset disabled={action.busy}>
+                <AdminField label="Quyết định">
+                  <select value={decision} onChange={(event) => setDecision(event.target.value)}>
+                    <option value="PUBLISHED">Phê duyệt</option>
+                    <option value="REJECTED">Từ chối</option>
+                  </select>
+                </AdminField>
+                <AdminField label="Lý do xử lý">
+                  <textarea
+                    required
+                    maxLength={500}
+                    rows={3}
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
+                </AdminField>
+              </fieldset>
+              <AdminFeedback error={action.error} />
+              <div className="admin-actions">
+                <button type="submit" disabled={action.busy}>
+                  {action.busy ? 'Đang xử lý...' : 'Xác nhận quyết định'}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={action.busy}
+                  onClick={resource.reload}
+                >
+                  Tải lại hồ sơ
+                </button>
+              </div>
+            </form>
+          )}
+          <h3>
+            <strong>Lịch sử xử lý</strong>
+          </h3>
+          {resource.data.history.length ? (
+            <ul>
+              {resource.data.history.map((entry, index) => (
+                <li key={index}>
+                  <AdminDate value={entry.createdAt} /> · Admin #{entry.actorId} · {entry.decision}:{' '}
+                  {entry.reason}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="admin-muted">Chưa có quyết định quản trị.</p>
+          )}
+        </>
+      )}
+    </AdminDialog>
+  );
+}
+export default function PendingApprovals({ onChanged }) {
+  const [status, setStatus] = useState('PENDING_REVIEW');
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState({ status: 'PENDING_REVIEW', q: '' });
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [notice, setNotice] = useState('');
+  const resource = useAdminResource(
+    '/api/admin/events?' + adminQuery({ ...query, page, size: 10 }),
+  );
+  return (
+    <AdminPanel id="pending-approvals" title="Yêu cầu sự kiện">
+      <form
+        className="admin-toolbar"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setPage(0);
+          setQuery({ status, q });
+        }}
       >
-        {'\n'}
-        <div className={'flex flex-col sm:flex-row gap-4 items-start sm:items-center min-w-0'}>
-          {'\n'}
-          <img
-            className={'w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover shrink-0 border border-[#222f43]'}
-            data-alt={'Áp phích lễ hội âm nhạc biển Sea Festival'}
-            src={
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBjbpRxpLEuqSzAolJ95ic3rvZ2dbq4f6SXus9rZ06fGQGU20H3QLmTrcQEd5A_EqQ75aIuYb39XEaRgaFJAh-dO9R5qWpM9hLqg85WyL2stUBLKetu4dYfQ5mxBujeoEauFYLdGewrZTJUouKHhbcTyRuYw_wuHhoPMGW0z_pxzi-hnItuzeHnjCq5O4l2r6DmvOyMFDdzHgIW3NpWSdGqi4rTIO3ZZ_qGCgBVyiLKIQK4v_pRVMIw'
-            }
-          />
-          {'\n'}
-          <div className={'flex flex-col gap-1 min-w-0'}>
-            {'\n'}
-            <div className={'flex flex-wrap items-center gap-2'}>
-              {'\n'}
-              <span
-                className={
-                  'px-2.5 py-0.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-sm text-[11px] font-bold uppercase tracking-wider'
-                }
-              >
-                {'Đại Nhạc Hội'}
-              </span>
-              {'\n'}
-              <span className={'font-label-sm text-xs text-slate-400 font-medium'}>
-                {'Mã hồ sơ: #REQ-2025-089'}
-              </span>
-              {'\n'}
-            </div>
-            {'\n'}
-            <h3 className={'font-headline-md text-base lg:text-lg text-slate-100 font-bold truncate'}>
-              {'Đại Nhạc Hội Mùa Hè Sea Festival 2025'}
-            </h3>
-            {'\n'}
-            <div
-              className={
-                'flex flex-wrap items-center gap-y-1 gap-x-4 text-slate-400 font-body-sm text-xs mt-1'
-              }
-            >
-              {'\n'}
-              <span className={'flex items-center gap-1 font-medium text-slate-300'}>
-                {'\n'}
-                <Icon className={'material-symbols-outlined text-[17px] text-primary'}>{'apartment'}</Icon>
-                {'\nCát Tiên Sa Media\n'}
-              </span>
-              {'\n'}
-              <span className={'flex items-center gap-1'}>
-                {'\n'}
-                <Icon className={'material-symbols-outlined text-[17px]'}>{'airplane_ticket'}</Icon>
-                {'\nQuy mô: '}
-                <strong className={'text-slate-200 font-semibold'}>{'8.000 vé'}</strong>
-                {'\n'}
-              </span>
-              {'\n'}
-              <span className={'flex items-center gap-1'}>
-                {'\n'}
-                <Icon className={'material-symbols-outlined text-[17px] text-secondary'}>
-                  {'monetization_on'}
-                </Icon>
-                {'\nDự kiến GMV: '}
-                <strong className={'text-secondary font-bold'}>{'4.200.000.000 ₫'}</strong>
-                {'\n'}
-              </span>
-              {'\n'}
-              <span className={'flex items-center gap-1'}>
-                {'\n'}
-                <Icon className={'material-symbols-outlined text-[17px]'}>{'calendar_today'}</Icon>
-                {'\n18/08/2025 • Đà Nẵng\n'}
-              </span>
-              {'\n'}
-            </div>
-            {'\n'}
+        <AdminField label="Tên sự kiện">
+          <input value={q} maxLength={160} onChange={(event) => setQ(event.target.value)} />
+        </AdminField>
+        <AdminField label="Trạng thái sự kiện">
+          <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            <option value="">Tất cả</option>
+            {['PENDING_REVIEW', 'DRAFT', 'PUBLISHED', 'REJECTED', 'CANCELLED', 'COMPLETED'].map(
+              (value) => (
+                <option key={value}>{value}</option>
+              ),
+            )}
+          </select>
+        </AdminField>
+        <button type="submit">Lọc sự kiện</button>
+        <button type="button" className="secondary" onClick={resource.reload}>
+          Tải lại
+        </button>
+      </form>
+      <AdminFeedback {...resource} notice={notice} retry={resource.reload} />
+      {resource.data && (
+        <>
+          <div className="admin-table-scroll">
+            <table aria-label="Sự kiện cần quản trị">
+              <thead>
+                <tr>
+                  <th>Sự kiện</th>
+                  <th>Ban tổ chức</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {resource.data.items.map((event) => (
+                  <tr key={event.id}>
+                    <td>
+                      <strong>{event.title}</strong>
+                      <small>{event.categoryName}</small>
+                    </td>
+                    <td>{event.organizerName}</td>
+                    <td>
+                      <AdminDate value={event.startsAt} />
+                    </td>
+                    <td>{event.status}</td>
+                    <td>
+                      <button type="button" onClick={() => setSelected(event.id)}>
+                        Xem hồ sơ
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!resource.data.items.length && (
+                  <tr>
+                    <td colSpan={5}>Không có sự kiện phù hợp.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-          {'\n'}
-        </div>
-        {'\n'}
-        {'\n'}
-        <div className={'flex flex-wrap sm:flex-nowrap items-center gap-2 w-full xl:w-auto shrink-0'}>
-          {'\n'}
-          <Button
-            className={
-              'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#1a2438] hover:bg-[#222f43] border border-[#222f43] text-slate-200 font-label-lg text-xs font-semibold transition-colors'
-            }
-            title={'Kiểm tra giấy phép Sở Văn Hóa và hợp đồng địa điểm'}
-            type={'button'}
-            disabled
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[17px]'}>{'description'}</Icon>
-            {'\n'}
-            <span>{'Xem Pháp Lý'}</span>
-            {'\n'}
-          </Button>
-          {'\n'}
-          <Button
-            className={
-              'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-xs font-bold shadow-md shadow-primary/20 transition-all'
-            }
-            type={'button'}
-            disabled
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[17px]'}>{'check_circle'}</Icon>
-            {'\n'}
-            <span>{'Phê Duyệt'}</span>
-            {'\n'}
-          </Button>
-          {'\n'}
-          <Button
-            className={
-              'flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-error-container/30 hover:bg-error-container/50 border border-error/30 text-error font-label-lg text-xs font-semibold transition-colors'
-            }
-            type={'button'}
-            disabled
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[17px]'}>{'block'}</Icon>
-            {'\n'}
-            <span>{'Từ Chối / Bổ Sung'}</span>
-            {'\n'}
-          </Button>
-          {'\n'}
-        </div>
-        {'\n'}
-      </div>
-      {'\n'}
-      {'\n'}
-      <div className={'space-y-2'}>
-        {'\n'}
-        <div
-          className={
-            'p-3 rounded-lg bg-[#141b2b] border border-[#222f43] flex flex-col md:flex-row md:items-center justify-between gap-2.5 hover:border-slate-600 transition-colors'
-          }
-        >
-          {'\n'}
-          <div className={'flex items-center gap-2.5'}>
-            {'\n'}
-            <span className={'w-2 h-2 rounded-full bg-secondary shrink-0 shadow-[0_0_6px_#ffb4a3]'}></span>
-            {'\n'}
-            <span className={'font-label-lg text-xs font-semibold text-slate-200 truncate'}>
-              {'Giải Chạy Bán Marathon Quốc Tế Hạ Long 2025'}
-            </span>
-            {'\n'}
-            <span
-              className={
-                'hidden sm:inline-block px-2 py-0.5 rounded bg-[#0c1322] border border-[#222f43] text-slate-400 font-label-sm text-[11px]'
-              }
-            >
-              {'Bollore Events'}
-            </span>
-            {'\n'}
-          </div>
-          {'\n'}
-          <div className={'flex items-center gap-4 justify-between md:justify-end'}>
-            {'\n'}
-            <span className={'font-body-sm text-xs text-slate-400'}>{'3.500 vé • 1.75 Tỷ ₫'}</span>
-            {'\n'}
-            <Button
-              className={
-                'p-1 rounded hover:bg-[#1a2438] text-primary font-label-sm text-xs font-semibold flex items-center gap-1'
-              }
-              disabled
-            >
-              {'\n'}
-              <span>{'Chi tiết'}</span>
-              {'\n'}
-              <Icon className={'material-symbols-outlined text-[15px]'}>{'chevron_right'}</Icon>
-              {'\n'}
-            </Button>
-            {'\n'}
-          </div>
-          {'\n'}
-        </div>
-        {'\n'}
-        <div
-          className={
-            'p-3 rounded-lg bg-[#141b2b] border border-[#222f43] flex flex-col md:flex-row md:items-center justify-between gap-2.5 hover:border-slate-600 transition-colors'
-          }
-        >
-          {'\n'}
-          <div className={'flex items-center gap-2.5'}>
-            {'\n'}
-            <span className={'w-2 h-2 rounded-full bg-secondary shrink-0 shadow-[0_0_6px_#ffb4a3]'}></span>
-            {'\n'}
-            <span className={'font-label-lg text-xs font-semibold text-slate-200 truncate'}>
-              {'Live Concert Acoustic: Những Lời Mộng Tưởng (Vũ.)'}
-            </span>
-            {'\n'}
-            <span
-              className={
-                'hidden sm:inline-block px-2 py-0.5 rounded bg-[#0c1322] border border-[#222f43] text-slate-400 font-label-sm text-[11px]'
-              }
-            >
-              {'Warner Music VN'}
-            </span>
-            {'\n'}
-          </div>
-          {'\n'}
-          <div className={'flex items-center gap-4 justify-between md:justify-end'}>
-            {'\n'}
-            <span className={'font-body-sm text-xs text-slate-400'}>{'2.200 vé • 2.64 Tỷ ₫'}</span>
-            {'\n'}
-            <Button
-              className={
-                'p-1 rounded hover:bg-[#1a2438] text-primary font-label-sm text-xs font-semibold flex items-center gap-1'
-              }
-              disabled
-            >
-              {'\n'}
-              <span>{'Chi tiết'}</span>
-              {'\n'}
-              <Icon className={'material-symbols-outlined text-[15px]'}>{'chevron_right'}</Icon>
-              {'\n'}
-            </Button>
-            {'\n'}
-          </div>
-          {'\n'}
-        </div>
-        {'\n'}
-      </div>
-      {'\n'}
-    </section>
+          <AdminPagination data={resource.data} page={page} onChange={setPage} />
+        </>
+      )}
+      {selected && (
+        <EventReviewDialog
+          id={selected}
+          onClose={() => setSelected(null)}
+          onSaved={() => {
+            resource.reload();
+            onChanged?.();
+            setNotice('Đã lưu quyết định duyệt sự kiện.');
+          }}
+        />
+      )}
+    </AdminPanel>
   );
 }
