@@ -48,10 +48,10 @@ Kết quả sau khi đồng bộ main tại FE `6674f46`: 98 bài trình duyệt
 
 ## Review theo nhiệm vụ (14/11/2026)
 
-Code được chia thành bốn nhánh/PR nối tiếp TLCN-14 → TLCN-15 → TLCN-16 → TLCN-17. Sau khi merge PR trước bằng Create a merge commit, đổi base PR kế tiếp về develop. Nếu squash/rebase thì phải cập nhật chuỗi nhánh trước khi merge tiếp. FE và BE có PR riêng cho từng nhiệm vụ.
+Code được chia thành bốn nhánh/PR nối tiếp TLCN-14 → TLCN-15 → TLCN-16 → TLCN-17. Tất cả PR lấy develop làm base. Sau khi merge PR trước bằng Create a merge commit, diff PR kế tiếp tự thu gọn. Nếu squash/rebase thì phải cập nhật chuỗi nhánh trước khi merge tiếp. FE và BE có PR riêng cho từng nhiệm vụ.
 
 Đã đồng bộ main FE b13d21b (phần tạo/quản lý sự kiện). Build/lint qua ở cả bốn nhánh; các bước 14/15/16 qua lần lượt 4/6/10 bài Admin; toàn bộ 11 bài Admin của bước 17 đều qua. Hồi quy mở rộng: 109/113 qua trong lượt tổng. Ba lỗi cũng tái hiện trên main: focus ảnh tạo sự kiện, workflow hủy sự kiện thiếu mock/CSRF, và kỳ vọng số menuitem header. Một bài cooldown khôi phục mật khẩu thất bại trong lượt tổng nhưng qua khi chạy lại riêng. Kết quả được công khai trong PR; phần Admin giữ nguyên các chức năng tạo/hủy sự kiện và khôi phục mật khẩu.
 
 ## Nhánh tích hợp develop
 
-Luồng làm việc thống nhất ngày 14/11/2026: nhánh tính năng → PR/review → develop → kiểm tra tích hợp → PR/review → main. PR TLCN-14 lấy develop làm base; các PR 15–17 tiếp tục lấy nhánh nhiệm vụ trước làm base để review riêng. Khi PR trước đã merge vào develop bằng Create a merge commit, đổi base PR kế tiếp về develop. Chỉ tạo PR develop → main sau khi nhóm xác nhận bản tích hợp ổn. Các nhiệm vụ mới bắt đầu từ develop đã cập nhật.
+Luồng làm việc thống nhất ngày 14/11/2026: nhánh tính năng → PR/review → develop → kiểm tra tích hợp → PR/review → main. Cả bốn PR TLCN-14 đến TLCN-17 đều lấy develop làm base. Các nhánh vẫn kế thừa code nên cần review và merge đúng thứ tự 14 → 15 → 16 → 17 bằng Create a merge commit; khi phần trước đã merge, diff PR kế tiếp tự thu gọn. Trước khi phần trước merge, PR sau còn hiển thị cả code các nhiệm vụ trước. Chỉ tạo PR develop → main sau khi nhóm xác nhận bản tích hợp ổn. Các nhiệm vụ mới bắt đầu từ develop đã cập nhật.
