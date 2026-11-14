@@ -21,6 +21,7 @@ import TicketQuantityModal from './TicketQuantityModal.jsx';
 import TicketSalesStatusModal from './TicketSalesStatusModal.jsx';
 import EventRevenueModal from './EventRevenueModal.jsx';
 import EventStatisticsModal from './EventStatisticsModal.jsx';
+import EventBookingsModal from './EventBookingsModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -92,6 +93,7 @@ export default function OrganizerDashboardPage() {
   const [ticketSalesStatusEvent, setTicketSalesStatusEvent] = useState(null);
   const [eventRevenueEvent, setEventRevenueEvent] = useState(null);
   const [eventStatisticsEvent, setEventStatisticsEvent] = useState(null);
+  const [eventBookingsEvent, setEventBookingsEvent] = useState(null);
   const [draftRecord, setDraftRecord] = useState(null);
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
@@ -137,6 +139,7 @@ export default function OrganizerDashboardPage() {
     setTicketSalesStatusEvent(null);
     setEventRevenueEvent(null);
     setEventStatisticsEvent(null);
+    setEventBookingsEvent(null);
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -897,7 +900,7 @@ export default function OrganizerDashboardPage() {
                 {/* 9 Chức năng quản lý liên quan theo đúng đặc tả UC[23] Main Flow 4 */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {/* 1. Track Ticket Quantity */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Theo dõi số lượng vé
@@ -925,7 +928,7 @@ export default function OrganizerDashboardPage() {
                       type="button"
                       data-testid="track-ticket-quantity-btn"
                       onClick={() => setTicketQuantityEvent(selectedEvent)}
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -933,7 +936,7 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 2. Monitor Ticket Sales Status */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Trạng thái bán vé
@@ -955,7 +958,7 @@ export default function OrganizerDashboardPage() {
                       type="button"
                       data-testid="monitor-ticket-sales-status-btn"
                       onClick={() => setTicketSalesStatusEvent(selectedEvent)}
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -963,7 +966,7 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 3. View Event Revenue */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Doanh thu sự kiện
@@ -982,7 +985,7 @@ export default function OrganizerDashboardPage() {
                       type="button"
                       data-testid="view-event-revenue-btn"
                       onClick={() => setEventRevenueEvent(selectedEvent)}
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -990,7 +993,7 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 4. View Event Statistics */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Thống kê sự kiện
@@ -1005,11 +1008,11 @@ export default function OrganizerDashboardPage() {
                     <p className="mt-2 text-lg font-extrabold text-[#20252B]">
                       Tỷ lệ lấp đầy: {fillRate}%
                     </p>
-                    <Button type="button" data-testid="view-event-statistics-btn" onClick={() => setEventStatisticsEvent(selectedEvent)} className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]">Xem chi tiết<Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon></Button>
+                    <Button type="button" data-testid="view-event-statistics-btn" onClick={() => setEventStatisticsEvent(selectedEvent)} className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]">Xem chi tiết<Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon></Button>
                   </article>
 
                   {/* 5. Manage Event Bookings */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Quản lý đơn đặt vé
@@ -1023,19 +1026,15 @@ export default function OrganizerDashboardPage() {
                     </div>
                     <Button
                       type="button"
-                      onClick={() =>
-                        setActiveFeatureMessage(
-                          `Đang mở chế độ Quản lý đơn đặt vé cho sự kiện "${selectedEvent.title}".`,
-                        )
-                      }
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                      onClick={() => setEventBookingsEvent(selectedEvent)}
+                       className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
                     >
                       Xem danh sách đơn đặt vé
                     </Button>
                   </article>
 
                   {/* 6. View Check-in Progress */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-[#20252B]">
                         Tiến độ soát vé
@@ -1049,9 +1048,9 @@ export default function OrganizerDashboardPage() {
                     </div>
                     <AppLink
                       to="/soat-ve"
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
-                      Mở màn hình soát vé
+                      Soát vé
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">
                         arrow_forward
                       </Icon>
@@ -1190,6 +1189,7 @@ export default function OrganizerDashboardPage() {
         {ticketSalesStatusEvent && <TicketSalesStatusModal event={ticketSalesStatusEvent} onClose={() => setTicketSalesStatusEvent(null)} />}
         {eventRevenueEvent && <EventRevenueModal event={eventRevenueEvent} onClose={() => setEventRevenueEvent(null)} />}
         {eventStatisticsEvent && <EventStatisticsModal event={eventStatisticsEvent} onClose={() => setEventStatisticsEvent(null)} />}
+        {eventBookingsEvent && <EventBookingsModal event={eventBookingsEvent} onClose={() => setEventBookingsEvent(null)} />}
       </main>
     </PageShell>
   );

@@ -132,4 +132,9 @@ export async function fetchEventStatistics(event, { from, to, signal } = {}) {
   if (!data || !Array.isArray(data.dailySales) || !Array.isArray(data.ticketBreakdown)) throw new Error('Dữ liệu thống kê không hợp lệ.');
   return data;
 }
+export async function fetchEventBookings(event, { keyword = '', status = '', ticketTypeId = '', page = 0, signal } = {}) {
+  const p = new URLSearchParams({ keyword, page: String(page), size: '10' });
+  if (status) p.set('status', status); if (ticketTypeId) p.set('ticketTypeId', ticketTypeId);
+  return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/bookings?${p}`, { signal });
+}
 
