@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockAdmin } from './fixtures/admin.js';
+import { mockAdmin, png } from './fixtures/admin.js';
 
 test('user role changes through API, survives reload, and protects current admin', async ({
   page,
@@ -98,6 +98,82 @@ test('stale event decision shows conflict and can refresh the record', async ({ 
 });
 
 
+test('settings save real response version and survive reload', async ({ page }) => {
+  const state = await mockAdmin(page);
+  await page.goto('/cau-hinh-he-thong');
+  await page.getByLabel('Thời gian giữ vé (phút)').fill('20');
+  await page.getByLabel('Lý do cập nhật').fill('Điều chỉnh thời gian giữ vé');
+  await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Đã lưu thay đổi.');
+  expect(state.settings.version).toBe(1);
+  await page.reload();
+  await expect(page.getByLabel('Thời gian giữ vé (phút)')).toHaveValue('20');
+});
+
+
+test('banner upload, create, update and delete use server persistence', async ({ page }) => {
+  const state = await mockAdmin(page);
+  await page.goto('/quan-ly-banner');
+  await page.getByRole('button', { name: 'Thêm banner', exact: true }).click();
+  let dialog = page.getByRole('dialog', { name: 'Thêm banner', exact: true });
+  await dialog.getByLabel('Tiêu đề banner').fill('Chiến dịch mùa hè');
+  await dialog
+    .getByLabel('Tải ảnh PNG/JPEG (tối đa 5 MB)')
+    .setInputFiles({ name: 'banner.png', mimeType: 'image/png', buffer: png });
+  await expect(dialog.getByLabel('URL ảnh HTTPS hoặc ảnh đã tải lên')).toHaveValue(
+    '/api/banners/images/test.png',
+  );
+  await dialog.getByLabel('Bật hiển thị trên trang chủ').check();
+  await dialog.getByLabel('Lý do thay đổi').fill('Mở chiến dịch');
+  await dialog.getByRole('button', { name: 'Lưu banner' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('table').getByText('Chiến dịch mùa hè')).toBeVisible();
+  await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
+  dialog = page.getByRole('dialog', { name: 'Chỉnh sửa banner' });
+  await dialog.getByLabel('Thứ tự hiển thị').fill('2');
+  await dialog.getByLabel('Lý do thay đổi').fill('Đổi thứ tự');
+  await dialog.getByRole('button', { name: 'Lưu banner' }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(state.banners[0].sortOrder).toBe(2);
+  expect(state.banners[0].version).toBe(1);
+  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  dialog = page.getByRole('dialog', { name: 'Xóa banner', exact: true });
+  await dialog.getByLabel('Lý do xóa').fill('Kết thúc chiến dịch');
+  await dialog.getByRole('button', { name: 'Xác nhận xóa' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    page.getByText('Chưa có banner. Trang chủ tiếp tục hiển thị banner mặc định.'),
+  ).toBeVisible();
+  const removed = state.writes.find((request) => request.method === 'DELETE');
+  expect(removed.data.version).toBe(1);
+  expect(removed.headers['x-xsrf-token']).toBe('admin-csrf-test');
+});
+
+
+test('active managed banner is displayed on public homepage', async ({ page }) => {
+  const state = await mockAdmin(page);
+  state.banners.push({
+    id: 4,
+    title: 'Banner quản trị đã xuất bản',
+    imageUrl: '/api/banners/images/test.png',
+    targetUrl: '/tim-kiem-su-kien',
+    enabled: true,
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Banner quản trị đã xuất bản');
+  await page.getByRole('link', { name: 'Xem chi tiết', exact: true }).click();
+  await expect(page).toHaveURL(/tim-kiem-su-kien$/);
+});
+
+
+test('homepage retains default banners when managed API is unavailable', async ({ page }) => {
+  await mockAdmin(page, { bannerError: true });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /Chuyển đến banner/ })).toHaveCount(3);
+  await expect(page.getByRole('link', { name: 'Mua Vé Ngay' })).toBeVisible();
+});
+
+
 test('admin screens fit mobile width and keep navigation accessible', async ({
   page,
 }, testInfo) => {
@@ -105,6 +181,8 @@ test('admin screens fit mobile width and keep navigation accessible', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [path, title] of [
     ['/quan-ly-nguoi-dung', 'Quản lý người dùng & vai trò'],
+    ['/quan-ly-banner', 'Quản lý banner'],
+    ['/cau-hinh-he-thong', 'Cấu hình hệ thống'],
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
