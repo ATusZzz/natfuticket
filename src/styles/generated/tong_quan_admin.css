@@ -967,9 +967,6 @@ input:where([type='file']):focus {
 .min-w-\[760px\] {
   min-width: 760px;
 }
-.max-w-2xl {
-  max-width: 42rem;
-}
 .max-w-3xl {
   max-width: 48rem;
 }
@@ -1238,10 +1235,6 @@ input:where([type='file']):focus {
 .border-\[\#263248\] {
   --tw-border-opacity: 1;
   border-color: rgb(38 50 72 / var(--tw-border-opacity, 1));
-}
-.border-\[\#334155\] {
-  --tw-border-opacity: 1;
-  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
 }
 .border-\[\#E1DDD4\] {
   --tw-border-opacity: 1;
