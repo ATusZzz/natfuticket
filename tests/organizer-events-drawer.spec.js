@@ -94,13 +94,13 @@ test('organizer event drawer opens immediately on clicking Quản lý, switches 
   await expect(drawer.locator('[data-drawer-event-status="PUBLISHED"]')).toBeVisible();
   await expect(drawer.getByTestId('drawer-event-time')).toBeVisible();
   await expect(drawer.getByTestId('drawer-event-venue')).toContainText('SECC Quận 7');
-  await expect(drawer).toContainText('Theo dõi số lượng vé (Track Ticket Quantity)');
-  await expect(drawer).toContainText('Trạng thái bán vé (Monitor Ticket Sales Status)');
-  await expect(drawer).toContainText('Doanh thu sự kiện (View Event Revenue)');
-  await expect(drawer).toContainText('Thống kê sự kiện (View Event Statistics)');
-  await expect(drawer).toContainText('Quản lý đơn đặt vé (Manage Event Bookings)');
-  await expect(drawer).toContainText('Tiến độ soát vé (View Check-in Progress)');
-  await expect(drawer).toContainText('Quản lý nhân sự soát vé (Create / Delete Staff Account)');
+  await expect(drawer).toContainText('Theo dõi số lượng vé');
+  await expect(drawer).toContainText('Trạng thái bán vé');
+  await expect(drawer).toContainText('Doanh thu sự kiện');
+  await expect(drawer).toContainText('Thống kê sự kiện');
+  await expect(drawer).toContainText('Quản lý đơn đặt vé');
+  await expect(drawer).toContainText('Tiến độ soát vé');
+  await expect(drawer).toContainText('Quản lý nhân sự soát vé');
   await expect(drawer.getByTestId('panel-cancel-event-btn')).toBeVisible();
 
   // Focus moves into the drawer (close button) and is trapped inside on Tab / Shift+Tab

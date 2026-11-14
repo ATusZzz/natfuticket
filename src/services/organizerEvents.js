@@ -1,5 +1,4 @@
 import { getJson, postJson } from './api.js';
-import { getEventsForOrganizer, demoOrganizer } from './mockOrganizerService.js';
 
 export const EVENT_STATUS_META = {
   DRAFT: {
@@ -90,26 +89,6 @@ export function normalizeOrganizerEvent(item, index = 0) {
   };
 }
 
-export function getFallbackOrganizerEvents() {
-  return getEventsForOrganizer(demoOrganizer.id).map((event) =>
-    normalizeOrganizerEvent({
-      id: event.id,
-      slug: event.id,
-      title: event.title,
-      thumbnailUrl: event.image || '',
-      startDate: event.date,
-      time: event.time,
-      status: 'PUBLISHED',
-      categoryName: event.categoryLabel || 'Âm nhạc',
-      venueName: event.venue,
-      totalTickets: 6000,
-      soldTickets: 5200,
-      revenue: 3420000000,
-      showCount: 1,
-    }),
-  );
-}
-
 export async function fetchOrganizerEvents({ status = 'ALL', signal } = {}) {
   const params = new URLSearchParams();
   if (status && status !== 'ALL') {
@@ -126,5 +105,11 @@ export async function cancelOrganizerEvent(eventId, { reason }) {
   return postJson(`/api/organizer/events/${encodeURIComponent(eventId)}/cancel`, {
     reason: reason.trim(),
   });
+}
+
+export async function fetchTicketQuantities(event, { signal } = {}) {
+  const data = await getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/ticket-quantity`, { signal });
+  if (!data || !Array.isArray(data.shows)) throw new Error('Dữ liệu số lượng vé không hợp lệ.');
+  return data;
 }
 
