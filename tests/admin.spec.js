@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { mockAdmin, png } from './fixtures/admin.js';
 
 test('user role changes through API, survives reload, and protects current admin', async ({
@@ -150,6 +151,24 @@ test('banner upload, create, update and delete use server persistence', async ({
 });
 
 
+test('report renders API figures and exports UTF-8 CSV', async ({ page }, testInfo) => {
+  await mockAdmin(page);
+  await page.goto('/bao-cao-doanh-thu');
+  await expect(page.getByRole('table', { name: 'Doanh thu theo ngày' })).toContainText(
+    '2026-11-02',
+  );
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Xuất CSV' }).click();
+  const download = await downloadPromise;
+  const path = testInfo.outputPath('revenue.csv');
+  await download.saveAs(path);
+  const text = await readFile(path, 'utf8');
+  expect(text).toContain('300000');
+  expect(text).toContain('Asia/Ho_Chi_Minh');
+  expect(text.charCodeAt(0)).toBe(0xfeff);
+});
+
+
 test('active managed banner is displayed on public homepage', async ({ page }) => {
   const state = await mockAdmin(page);
   state.banners.push({
@@ -183,6 +202,7 @@ test('admin screens fit mobile width and keep navigation accessible', async ({
     ['/quan-ly-nguoi-dung', 'Quản lý người dùng & vai trò'],
     ['/quan-ly-banner', 'Quản lý banner'],
     ['/cau-hinh-he-thong', 'Cấu hình hệ thống'],
+    ['/bao-cao-doanh-thu', 'Doanh thu toàn nền tảng'],
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
