@@ -113,3 +113,9 @@ export async function fetchTicketQuantities(event, { signal } = {}) {
   return data;
 }
 
+export async function fetchTicketSalesStatuses(event, { signal } = {}) {
+  const data = await getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/ticket-sales-status`, { signal });
+  if (!data || !Array.isArray(data.shows)) throw new Error('Dữ liệu tình trạng bán vé không hợp lệ.');
+  return data;
+}
+
