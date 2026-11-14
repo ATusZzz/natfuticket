@@ -18,6 +18,7 @@ import {
 import { formatVND } from '../../utils/classes.js';
 import { formatEventDate } from '../../utils/eventSearch.js';
 import TicketQuantityModal from './TicketQuantityModal.jsx';
+import TicketSalesStatusModal from './TicketSalesStatusModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -86,6 +87,7 @@ export default function OrganizerDashboardPage() {
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [activeFeatureMessage, setActiveFeatureMessage] = useState('');
   const [ticketQuantityEvent, setTicketQuantityEvent] = useState(null);
+  const [ticketSalesStatusEvent, setTicketSalesStatusEvent] = useState(null);
   const [draftRecord, setDraftRecord] = useState(null);
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
@@ -128,6 +130,7 @@ export default function OrganizerDashboardPage() {
     setSelectedEventId(null);
     setActiveFeatureMessage('');
     setTicketQuantityEvent(null);
+    setTicketSalesStatusEvent(null);
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -942,6 +945,15 @@ export default function OrganizerDashboardPage() {
                     <p className="mt-1 text-xs text-[#68727C]">
                       Số suất diễn: {selectedEvent.showCount || 0} suất
                     </p>
+                    <Button
+                      type="button"
+                      data-testid="monitor-ticket-sales-status-btn"
+                      onClick={() => setTicketSalesStatusEvent(selectedEvent)}
+                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                    >
+                      Xem chi tiết
+                      <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
+                    </Button>
                   </article>
 
                   {/* 3. View Event Revenue */}
@@ -1159,6 +1171,7 @@ export default function OrganizerDashboardPage() {
           </div>
         )}
         {ticketQuantityEvent && <TicketQuantityModal event={ticketQuantityEvent} onClose={() => setTicketQuantityEvent(null)} />}
+        {ticketSalesStatusEvent && <TicketSalesStatusModal event={ticketSalesStatusEvent} onClose={() => setTicketSalesStatusEvent(null)} />}
       </main>
     </PageShell>
   );
