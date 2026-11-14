@@ -1246,9 +1246,6 @@ input:where([type='file']):focus {
 .border-\[var\(--vv-border\)\] {
   border-color: var(--vv-border);
 }
-.border-amber-400\/25 {
-  border-color: rgb(251 191 36 / 0.25);
-}
 .border-amber-500\/30 {
   border-color: rgb(245 158 11 / 0.3);
 }
@@ -1355,9 +1352,6 @@ input:where([type='file']):focus {
 }
 .bg-\[var\(--vv-canvas\)\] {
   background-color: var(--vv-canvas);
-}
-.bg-amber-400\/10 {
-  background-color: rgb(251 191 36 / 0.1);
 }
 .bg-background {
   --tw-bg-opacity: 1;
@@ -1900,10 +1894,6 @@ input:where([type='file']):focus {
 }
 .text-\[var\(--vv-ink\)\] {
   color: var(--vv-ink);
-}
-.text-amber-100 {
-  --tw-text-opacity: 1;
-  color: rgb(254 243 199 / var(--tw-text-opacity, 1));
 }
 .text-amber-400 {
   --tw-text-opacity: 1;
