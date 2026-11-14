@@ -19,6 +19,7 @@ import { formatVND } from '../../utils/classes.js';
 import { formatEventDate } from '../../utils/eventSearch.js';
 import TicketQuantityModal from './TicketQuantityModal.jsx';
 import TicketSalesStatusModal from './TicketSalesStatusModal.jsx';
+import EventRevenueModal from './EventRevenueModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -88,6 +89,7 @@ export default function OrganizerDashboardPage() {
   const [activeFeatureMessage, setActiveFeatureMessage] = useState('');
   const [ticketQuantityEvent, setTicketQuantityEvent] = useState(null);
   const [ticketSalesStatusEvent, setTicketSalesStatusEvent] = useState(null);
+  const [eventRevenueEvent, setEventRevenueEvent] = useState(null);
   const [draftRecord, setDraftRecord] = useState(null);
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
@@ -131,6 +133,7 @@ export default function OrganizerDashboardPage() {
     setActiveFeatureMessage('');
     setTicketQuantityEvent(null);
     setTicketSalesStatusEvent(null);
+    setEventRevenueEvent(null);
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -972,6 +975,15 @@ export default function OrganizerDashboardPage() {
                     <p className="mt-2 text-lg font-extrabold text-[#20252B]">
                       {formatVND(selectedEvent.revenue)}
                     </p>
+                    <Button
+                      type="button"
+                      data-testid="view-event-revenue-btn"
+                      onClick={() => setEventRevenueEvent(selectedEvent)}
+                      className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                    >
+                      Xem chi tiết
+                      <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
+                    </Button>
                   </article>
 
                   {/* 4. View Event Statistics */}
@@ -1172,6 +1184,7 @@ export default function OrganizerDashboardPage() {
         )}
         {ticketQuantityEvent && <TicketQuantityModal event={ticketQuantityEvent} onClose={() => setTicketQuantityEvent(null)} />}
         {ticketSalesStatusEvent && <TicketSalesStatusModal event={ticketSalesStatusEvent} onClose={() => setTicketSalesStatusEvent(null)} />}
+        {eventRevenueEvent && <EventRevenueModal event={eventRevenueEvent} onClose={() => setEventRevenueEvent(null)} />}
       </main>
     </PageShell>
   );
