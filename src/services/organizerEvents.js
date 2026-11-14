@@ -124,4 +124,12 @@ export async function fetchEventRevenue(event, { signal } = {}) {
   if (!data || !Array.isArray(data.shows)) throw new Error('Dữ liệu doanh thu không hợp lệ.');
   return data;
 }
+export async function fetchEventStatistics(event, { from, to, signal } = {}) {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
+  const data = await getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/statistics?${params}`, { signal });
+  if (!data || !Array.isArray(data.dailySales) || !Array.isArray(data.ticketBreakdown)) throw new Error('Dữ liệu thống kê không hợp lệ.');
+  return data;
+}
 
