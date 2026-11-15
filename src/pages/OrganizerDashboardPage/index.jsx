@@ -24,6 +24,7 @@ import EventStatisticsModal from './EventStatisticsModal.jsx';
 import EventBookingsModal from './EventBookingsModal.jsx';
 import CreateStaffModal from './CreateStaffModal.jsx';
 import StaffAccountsModal from './StaffAccountsModal.jsx';
+import CheckInProgressModal from './CheckInProgressModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -79,6 +80,25 @@ function formatTableEventStart(event) {
   return { primary: dayStr, secondary: timeStr };
 }
 
+function isCheckInAvailable(event) {
+  if (!event?.startDate) {
+    return false;
+  }
+
+  const start = new Date(event.startDate);
+  if (Number.isNaN(start.getTime())) {
+    return false;
+  }
+
+  const vietnamDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return vietnamDate.format(new Date()) >= vietnamDate.format(start);
+}
+
 export default function OrganizerDashboardPage() {
   const { user } = useAuthSession();
   const organizerDisplayName = user?.fullName?.trim() || user?.email || demoOrganizer.name;
@@ -98,6 +118,7 @@ export default function OrganizerDashboardPage() {
   const [eventBookingsEvent, setEventBookingsEvent] = useState(null);
   const [staffEvent, setStaffEvent] = useState(null);
   const [staffAccountsEvent, setStaffAccountsEvent] = useState(null);
+  const [checkInProgressEvent, setCheckInProgressEvent] = useState(null);
   const [draftRecord, setDraftRecord] = useState(null);
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
@@ -146,6 +167,7 @@ export default function OrganizerDashboardPage() {
     setEventBookingsEvent(null);
     setStaffEvent(null);
     setStaffAccountsEvent(null);
+    setCheckInProgressEvent(null);
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -365,6 +387,7 @@ export default function OrganizerDashboardPage() {
     selectedEvent && selectedEvent.totalTickets > 0
       ? Math.min(100, Math.round((selectedEvent.soldTickets / selectedEvent.totalTickets) * 100))
       : 0;
+  const checkInAvailable = isCheckInAvailable(selectedEvent);
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -871,6 +894,21 @@ export default function OrganizerDashboardPage() {
                       </AppLink>
                     )}
 
+                    {checkInAvailable ? (
+                      <AppLink
+                        to={`/soat-ve?event=${encodeURIComponent(selectedEvent.id)}&eventName=${encodeURIComponent(selectedEvent.title)}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#C94932] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#A93624]"
+                      >
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">qr_code_scanner</Icon>
+                        Soát vé
+                      </AppLink>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-3.5 py-2 text-xs font-semibold text-[#68727C]">
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">schedule</Icon>
+                        Chưa đến ngày soát vé
+                      </span>
+                    )}
+
                     {canCancelEventStatus(selectedEvent.status) ? (
                       <Button
                         type="button"
@@ -1052,15 +1090,16 @@ export default function OrganizerDashboardPage() {
                         qr_code_scanner
                       </Icon>
                     </div>
-                    <AppLink
-                      to="/soat-ve"
+                    <Button
+                      type="button"
+                      onClick={() => setCheckInProgressEvent(selectedEvent)}
                       className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
-                      Soát vé
+                      Xem tiến độ
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">
                         arrow_forward
                       </Icon>
-                    </AppLink>
+                    </Button>
                   </article>
 
                   {/* 7 & 8. Create Staff Account & Delete Staff Account */}
@@ -1190,6 +1229,7 @@ export default function OrganizerDashboardPage() {
         {eventBookingsEvent && <EventBookingsModal event={eventBookingsEvent} onClose={() => setEventBookingsEvent(null)} />}
         {staffEvent && <CreateStaffModal event={staffEvent} onClose={() => setStaffEvent(null)} onSuccess={(message) => { setStaffEvent(null); setActionSuccessMessage(message); }} />}
         {staffAccountsEvent && <StaffAccountsModal event={staffAccountsEvent} onClose={() => setStaffAccountsEvent(null)} onSuccess={setActionSuccessMessage} />}
+        {checkInProgressEvent && <CheckInProgressModal event={checkInProgressEvent} onClose={() => setCheckInProgressEvent(null)} />}
       </main>
     </PageShell>
   );

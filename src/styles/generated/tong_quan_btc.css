@@ -1059,6 +1059,9 @@ input:where([type='file']):focus {
 .min-w-\[720px\] {
   min-width: 720px;
 }
+.max-w-2xl {
+  max-width: 42rem;
+}
 .max-w-3xl {
   max-width: 48rem;
 }
