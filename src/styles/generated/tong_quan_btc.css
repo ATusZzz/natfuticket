@@ -688,6 +688,9 @@ input:where([type='file']):focus {
 .pointer-events-none {
   pointer-events: none;
 }
+.\!visible {
+  visibility: visible !important;
+}
 .visible {
   visibility: visible;
 }
@@ -727,6 +730,9 @@ input:where([type='file']):focus {
 .left-3 {
   left: 0.75rem;
 }
+.left-3\.5 {
+  left: 0.875rem;
+}
 .right-0 {
   right: 0px;
 }
@@ -735,6 +741,9 @@ input:where([type='file']):focus {
 }
 .right-2 {
   right: 0.5rem;
+}
+.right-3 {
+  right: 0.75rem;
 }
 .top-0 {
   top: 0px;
@@ -783,6 +792,12 @@ input:where([type='file']):focus {
 .mb-2 {
   margin-bottom: 0.5rem;
 }
+.mb-3 {
+  margin-bottom: 0.75rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
 .mb-5 {
   margin-bottom: 1.25rem;
 }
@@ -821,6 +836,9 @@ input:where([type='file']):focus {
 }
 .mt-6 {
   margin-top: 1.5rem;
+}
+.mt-auto {
+  margin-top: auto;
 }
 .mt-space-md {
   margin-top: 1rem;
@@ -1005,6 +1023,9 @@ input:where([type='file']):focus {
 .w-\[15\%\] {
   width: 15%;
 }
+.w-\[168px\] {
+  width: 168px;
+}
 .w-\[1em\] {
   width: 1em;
 }
@@ -1026,11 +1047,20 @@ input:where([type='file']):focus {
 .min-w-0 {
   min-width: 0px;
 }
+.min-w-\[1080px\] {
+  min-width: 1080px;
+}
 .min-w-\[560px\] {
   min-width: 560px;
 }
+.min-w-\[600px\] {
+  min-width: 600px;
+}
 .min-w-\[720px\] {
   min-width: 720px;
+}
+.max-w-3xl {
+  max-width: 48rem;
 }
 .max-w-4xl {
   max-width: 56rem;
@@ -1449,6 +1479,10 @@ input:where([type='file']):focus {
   --tw-bg-opacity: 1;
   background-color: rgb(104 114 124 / var(--tw-bg-opacity, 1));
 }
+.bg-\[\#A93624\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(169 54 36 / var(--tw-bg-opacity, 1));
+}
 .bg-\[\#C94932\] {
   --tw-bg-opacity: 1;
   background-color: rgb(201 73 50 / var(--tw-bg-opacity, 1));
@@ -1814,6 +1848,9 @@ input:where([type='file']):focus {
 .pl-1 {
   padding-left: 0.25rem;
 }
+.pl-11 {
+  padding-left: 2.75rem;
+}
 .pl-4 {
   padding-left: 1rem;
 }
@@ -1823,8 +1860,14 @@ input:where([type='file']):focus {
 .pl-space-xs {
   padding-left: 0.25rem;
 }
+.pr-11 {
+  padding-right: 2.75rem;
+}
 .pr-3 {
   padding-right: 0.75rem;
+}
+.pr-4 {
+  padding-right: 1rem;
 }
 .pt-16 {
   padding-top: 4rem;
