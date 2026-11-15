@@ -22,7 +22,7 @@ export default function MobileScannerPage() {
             Trạng thái camera và lịch sử chỉ được kết nối khi có dịch vụ soát vé. Màn hình này không xác nhận vé.
           </p>
         </main>
-        <nav aria-label="Điều hướng demo soát vé" className="fixed bottom-0 z-50 w-full max-w-[420px] border-t border-slate-800 bg-[#080c16]/95 px-4 py-3 backdrop-blur">
+        <nav aria-label="Điều hướng soát vé" className="fixed bottom-0 z-50 w-full max-w-[420px] border-t border-slate-800 bg-[#080c16]/95 px-4 py-3 backdrop-blur">
           <div className="flex items-center justify-between gap-3">
             <Button type="button" disabled aria-current="page" className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-400 disabled:cursor-not-allowed disabled:opacity-80">
               <Icon className="material-symbols-outlined text-base" aria-hidden="true">qr_code_scanner</Icon>

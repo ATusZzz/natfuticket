@@ -61,7 +61,9 @@ export default function App() {
         <Route path="/tong_quan_admin" element={<Navigate to="/tong-quan-admin" replace />} />
         <Route path="/quan_ly_banner" element={<Navigate to="/quan-ly-banner" replace />} />
         <Route path="/bao_cao_doanh_thu" element={<Navigate to="/bao-cao-doanh-thu" replace />} />
-        <Route path="/soat-ve" element={<CheckInPage />} />
+        <Route element={<RequireRole roles={['ORGANIZER', 'STAFF']} />}>
+          <Route path="/soat-ve" element={<CheckInPage />} />
+        </Route>
         <Route path="/soat_ve" element={<Navigate to="/soat-ve" replace />} />
         <Route path="/giao-dien-mobile" element={<MobileScannerPage />} />
         <Route path="/giao_dien_mobile" element={<Navigate to="/giao-dien-mobile" replace />} />

@@ -7,7 +7,6 @@ const organizerItems = [
   { label: 'Tổng quan', to: '/tong-quan-btc', icon: 'dashboard' },
   { label: 'Sự kiện của tôi', to: '/tong-quan-btc#managed-events', icon: 'event' },
   { label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', icon: 'add_circle' },
-  { label: 'Soát vé demo', to: '/soat-ve', icon: 'qr_code_scanner' },
 ];
 
 const adminVariants = new Set([
@@ -25,19 +24,19 @@ export default function Sidebar({ variant }) {
   if (!isAdmin && !organizerVariants.has(variant)) return null;
 
   const items = isAdmin ? adminItems : organizerItems;
-  const title = isAdmin ? 'Quản trị viên' : 'Ban tổ chức · Demo';
+  const title = isAdmin ? 'Quản trị viên' : 'Ban tổ chức';
 
   return (
     <aside className="fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r border-[#263248] bg-[#0c1322] p-4 lg:block">
       <div className="mb-5 rounded-xl border border-[#263248] bg-[#141b2b] p-3">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-          {isAdmin ? 'Quản trị nền tảng' : 'Khu vực trình diễn'}
+          {isAdmin ? 'Quản trị nền tảng' : 'Quản lý sự kiện'}
         </p>
         <p className="mt-1 text-sm font-semibold text-white">{title}</p>
         <p className="mt-1 text-xs leading-5 text-[#94A3B8]">
           {isAdmin
             ? 'Thao tác theo quyền quản trị được máy chủ xác thực.'
-            : 'Mở trực tiếp qua route; chưa có xác thực Backend.'}
+            : 'Quản lý sự kiện và vận hành soát vé.'}
         </p>
       </div>
       <nav
