@@ -10,6 +10,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage/index.j
 const OtpPage = lazy(() => import('./pages/OtpPage/index.jsx'));
 const MyTicketsPage = lazy(() => import('./pages/MyTicketsPage/index.jsx'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage/index.jsx'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage/index.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage/index.jsx'));
 const ElectronicTicketPage = lazy(() => import('./pages/ElectronicTicketPage/index.jsx'));
 const OrganizerDashboardPage = lazy(() => import('./pages/OrganizerDashboardPage/index.jsx'));
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/ve-cua-toi" element={<MyTicketsPage />} />
         <Route element={<RequireRole roles={['CUSTOMER', 'ORGANIZER', 'ADMIN', 'STAFF']} />}>
           <Route path="/thong-tin-ca-nhan" element={<ProfilePage />} />
+          <Route path="/doi-mat-khau" element={<ChangePasswordPage />} />
         </Route>
         <Route path="/ve_cua_toi" element={<Navigate to="/ve-cua-toi" replace />} />
         <Route path="/thanh-toan" element={<CheckoutPage />} />

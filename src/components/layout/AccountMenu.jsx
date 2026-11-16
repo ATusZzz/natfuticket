@@ -57,7 +57,7 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
 
   function handleArrowKeys(event) {
     const items = itemsRef.current.filter((node) => node && !node.disabled);
-    const count = open ? items.length : isAuthenticated ? (roleLink ? 4 : 3) : 1;
+    const count = open ? items.length : isAuthenticated ? (roleLink ? 5 : 4) : 1;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!open) {
@@ -149,6 +149,20 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
                 ref={(node) => {
                   itemsRef.current[1] = node;
                 }}
+                to="/doi-mat-khau"
+                role="menuitem"
+                className={itemClassName}
+                onClick={() => setOpen(false)}
+              >
+                <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  lock
+                </Icon>
+                <span>Đổi mật khẩu</span>
+              </AppLink>
+              <AppLink
+                ref={(node) => {
+                  itemsRef.current[2] = node;
+                }}
                 to="/ve-cua-toi"
                 role="menuitem"
                 className={itemClassName}
@@ -162,7 +176,7 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
               {roleLink && (
                 <AppLink
                   ref={(node) => {
-                    itemsRef.current[2] = node;
+                    itemsRef.current[3] = node;
                   }}
                   to={roleLink.to}
                   role="menuitem"
@@ -177,7 +191,7 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
               )}
               <Button
                 ref={(node) => {
-                  itemsRef.current[roleLink ? 3 : 2] = node;
+                  itemsRef.current[roleLink ? 4 : 3] = node;
                 }}
                 type="button"
                 role="menuitem"
