@@ -54,6 +54,12 @@
     "title": "Thông tin cá nhân | NATFU Ticket"
   },
   {
+    "page": "doi_mat_khau",
+    "pageName": "ChangePasswordPage",
+    "route": "/doi-mat-khau",
+    "title": "Đổi mật khẩu | NATFU Ticket"
+  },
+  {
     "page": "thanh_toan",
     "pageName": "CheckoutPage",
     "route": "/thanh-toan",
