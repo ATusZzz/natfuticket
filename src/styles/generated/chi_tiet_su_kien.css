@@ -2543,6 +2543,17 @@ input:where([type='file']):focus {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
 }
+.disabled\:cursor-not-allowed:disabled {
+  cursor: not-allowed;
+}
+.disabled\:bg-\[\#899199\]:disabled {
+  --tw-bg-opacity: 1;
+  background-color: rgb(137 145 153 / var(--tw-bg-opacity, 1));
+}
+.disabled\:hover\:bg-\[\#899199\]:hover:disabled {
+  --tw-bg-opacity: 1;
+  background-color: rgb(137 145 153 / var(--tw-bg-opacity, 1));
+}
 .group:hover .group-hover\:pointer-events-auto {
   pointer-events: auto;
 }
