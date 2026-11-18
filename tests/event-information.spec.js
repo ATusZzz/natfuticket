@@ -44,9 +44,8 @@ test('details load directly by slug and show each performance with its own venue
   expect(mapUrl.searchParams.get('query')).toBe('10.7769,106.6762');
   await expect(page.getByRole('region', { name: 'Ban tổ chức', exact: true })).toContainText('Ban tổ chức NATFU Music');
   await expect(page.locator('main').getByRole('link', { name: /Mua vé|Chọn vé trong demo/ })).toHaveCount(0);
-  const currentUrl = page.url();
   await page.getByRole('button', { name: 'Mua vé ngay', exact: true }).click();
-  await expect(page).toHaveURL(currentUrl);
+  await expect(page).toHaveURL(/\/dang-nhap$/);
   expect(requests.length).toBeGreaterThan(0);
   expect(requests.every((request) => !request.headers().authorization && !request.headers().cookie)).toBe(true);
 });

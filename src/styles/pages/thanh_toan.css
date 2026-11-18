@@ -10,3 +10,13 @@
   main > :last-child { margin-bottom: 0 !important; }
 }
 ::-webkit-scrollbar { display: none; }
+
+.booking-quantity-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.booking-quantity-input::-webkit-inner-spin-button,
+.booking-quantity-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

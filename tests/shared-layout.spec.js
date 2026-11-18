@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs/promises';
 import screens from '../src/data/screens.json' with { type: 'json' };
 
 const footerPages = new Set([
@@ -13,6 +12,8 @@ const footerPages = new Set([
 ]);
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (route) => route.fulfill({ status: 503, json: { message: 'Layout test only' } }));
+  await page.route('**/api/users/me', (route) => route.fulfill({ json: { accountId: 1, userId: 1, email: 'layout@natfu.test', fullName: 'Layout Customer', phone: null, avatarUrl: null, gender: 'OTHER', dateOfBirth: null } }));
   await page.route('**/api/auth/**', async (route) => {
     if (new URL(route.request().url()).pathname === '/api/auth/csrf') {
       return route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=layout-test; Path=/' } });
@@ -40,7 +41,7 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
     }),
   );
   for (const screen of screens) {
-    role = [
+    role = ['soat_ve', 'giao_dien_mobile'].includes(screen.page) ? 'STAFF' : [
       'tong_quan_admin',
       'quan_ly_nguoi_dung',
       'cau_hinh_he_thong',
@@ -50,7 +51,7 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
       ? 'ADMIN'
       : screen.page === 'tong_quan_btc'
         ? 'ORGANIZER'
-        : screen.page === 'tao_su_kien'
+        : ['tao_su_kien', 'thanh_toan', 'thong_tin_ca_nhan', 'doi_mat_khau'].includes(screen.page)
           ? 'CUSTOMER'
           : null;
     await page.goto(screen.route);
@@ -60,13 +61,13 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
       continue;
     }
     await expect(
-      page.locator('header').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }),
+      page.locator('header').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }), 'Header at ' + screen.route,
     ).toBeVisible();
     await expect(page.locator('header img')).toHaveCount(0);
     await expect(page.locator('header')).not.toContainText('VéViệt');
     if (screen.page !== 'giao_dien_mobile') {
       await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
-      await expect(page.getByRole('menuitem')).toHaveCount(role ? 4 : 1);
+      await expect(page.getByRole('menuitem')).toHaveCount(role ? (['ADMIN', 'ORGANIZER'].includes(role) ? 5 : 4) : 1);
       await expect(
         page.getByRole('menuitem', { name: role ? 'Đăng xuất' : 'Đăng nhập', exact: true }),
       ).toBeVisible();
@@ -114,12 +115,14 @@ test('user menu opens only on click and closes outside or with Escape; keyboard 
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
-test('customer headers match Home across page themes at desktop and mobile widths', async ({ page }) => {
+test('customer headers match Home across page themes at desktop and mobile widths', async ({ page }, testInfo) => {
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
       status: 200,
@@ -134,7 +137,6 @@ test('customer headers match Home across page themes at desktop and mobile width
       },
     }),
   );
-  await fs.mkdir('docs/verification/customization', { recursive: true });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     let homeHeader;
@@ -209,7 +211,7 @@ test('customer headers match Home across page themes at desktop and mobile width
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       await header.screenshot({
-        path: `docs/verification/customization/shared-header-${label}-${width}.png`,
+        path: testInfo.outputPath(`shared-header-${label}-${width}.png`),
       });
       await page.keyboard.press('Escape');
       const logo = await page.locator('footer').getByRole('link').boundingBox();

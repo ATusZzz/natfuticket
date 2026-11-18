@@ -1,8 +1,8 @@
 {
   "id": "thanh_toan",
-  "htmlClass": "dark",
+  "htmlClass": "",
   "lang": "vi",
-  "bodyClass": "bg-surface font-body-md text-on-surface antialiased selection:bg-primary/30 selection:text-white",
+  "bodyClass": "bg-[#F6F4EF] font-body-md text-[#20252B] antialiased",
   "title": "Mua vé / Thanh toán | NATFU Ticket",
   "viewport": "width=device-width, initial-scale=1.0",
   "links": [

@@ -1,16 +1,37 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import { formatVND } from '../../utils/classes.js';
 import { formatShowTime } from '../../utils/eventDetails.js';
 
 export default function EventHero({ event }) {
-  const show = event.shows.find((item) => item.status !== 'COMPLETED' && new Date(item.endTime).getTime() > Date.now()) ?? event.shows.at(-1);
+  const navigate = useNavigate();
+  const [now, setNow] = useState(Date.now);
+  const endsAt = Date.parse(event.endDate);
+  const ended = event.status !== 'PUBLISHED' || endsAt <= now;
+  useEffect(() => {
+    if (!Number.isFinite(endsAt) || endsAt <= now) return;
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.min(Math.max(endsAt - Date.now(), 0), 2_147_483_647),
+    );
+    return () => clearTimeout(timer);
+  }, [endsAt, now]);
+  const show =
+    event.shows.find(
+      (item) => item.status !== 'COMPLETED' && new Date(item.endTime).getTime() > Date.now(),
+    ) ?? event.shows.at(-1);
   const image = event.images.find((item) => item.type === 'BANNER')?.url || event.thumbnailUrl;
   const prices = show?.ticketTypes.map((ticket) => ticket.price) ?? [];
   const price = prices.length ? Math.min(...prices) : null;
   const facts = [
     { icon: 'calendar_month', label: 'Thời gian', value: formatShowTime(show?.startTime || event.startDate) },
     { icon: 'location_on', label: 'Địa điểm', value: show?.venue.name || 'Chưa công bố' },
-    { icon: 'confirmation_number', label: 'Giá từ', value: price == null ? 'Chưa công bố' : price === 0 ? 'Miễn phí' : formatVND(price) },
+    {
+      icon: 'confirmation_number',
+      label: 'Giá từ',
+      value: price == null ? 'Chưa công bố' : price === 0 ? 'Miễn phí' : formatVND(price),
+    },
   ];
 
   return (
@@ -20,19 +41,37 @@ export default function EventHero({ event }) {
           {image ? (
             <img src={image} alt={'Hình ảnh sự kiện ' + event.title} className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full items-center justify-center text-[#899199]"><Icon className="material-symbols-outlined text-5xl" aria-hidden="true">image</Icon></div>
+            <div className="flex h-full items-center justify-center text-[#899199]">
+              <Icon className="material-symbols-outlined text-5xl" aria-hidden="true">
+                image
+              </Icon>
+            </div>
           )}
         </div>
         <div className="min-w-0 space-y-5">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-[#FAE8E1] px-3 py-1.5 text-[#A93624]">{event.category.name}</span>
-            {event.status === 'COMPLETED' && <span className="rounded-full bg-[#F0EEE8] px-3 py-1.5 text-[#68727C]">Đã kết thúc</span>}
+            <span className="rounded-full bg-[#FAE8E1] px-3 py-1.5 text-[#A93624]">
+              {event.category.name}
+            </span>
+            {event.status === 'COMPLETED' && (
+              <span className="rounded-full bg-[#F0EEE8] px-3 py-1.5 text-[#68727C]">Đã kết thúc</span>
+            )}
           </div>
-          <h1 id="event-title" className="break-words text-3xl font-extrabold leading-tight tracking-tight text-[#20252B] sm:text-4xl">{event.title}</h1>
+          <h1
+            id="event-title"
+            className="break-words text-3xl font-extrabold leading-tight tracking-tight text-[#20252B] sm:text-4xl"
+          >
+            {event.title}
+          </h1>
           <dl className="space-y-4" data-testid="event-hero-facts">
             {facts.map((fact) => (
               <div key={fact.label} className="flex items-start gap-3">
-                <Icon className="material-symbols-outlined mt-0.5 shrink-0 text-xl text-[#C94932]" aria-hidden="true">{fact.icon}</Icon>
+                <Icon
+                  className="material-symbols-outlined mt-0.5 shrink-0 text-xl text-[#C94932]"
+                  aria-hidden="true"
+                >
+                  {fact.icon}
+                </Icon>
                 <div className="min-w-0">
                   <dt className="text-xs text-[#68727C]">{fact.label}</dt>
                   <dd className="mt-1 break-words text-sm font-semibold text-[#20252B]">{fact.value}</dd>
@@ -41,8 +80,15 @@ export default function EventHero({ event }) {
             ))}
           </dl>
           {event.shows.length > 0 && (
-            <button type="button" className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2">
-              <Icon className="material-symbols-outlined text-lg" aria-hidden="true">confirmation_number</Icon>
+            <button
+              type="button"
+              disabled={ended}
+              onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
+              className="disabled:cursor-not-allowed disabled:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
+            >
+              <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
+                confirmation_number
+              </Icon>
               Mua vé ngay
             </button>
           )}

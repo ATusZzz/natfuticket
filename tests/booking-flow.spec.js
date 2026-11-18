@@ -1,0 +1,470 @@
+import { test, expect } from '@playwright/test';
+import { detailFixture } from './fixtures/eventDetail.js';
+
+const customer = {
+  accountId: 4,
+  userId: 4,
+  email: 'buyer@example.invalid',
+  role: 'CUSTOMER',
+  fullName: 'Nguyễn Phúc',
+  phone: '0901234567',
+};
+function order() {
+  return {
+    bookingCode: 'NATFU-TEST-1',
+    status: 'PENDING',
+    cancelReason: null,
+    bookingDate: '2026-11-18T05:00:00Z',
+    expiresAt: '2026-11-18T05:15:00Z',
+    serverTime: '2026-11-18T05:00:00Z',
+    eventTitle: 'NATFU Live Concert',
+    eventSlug: 'natfu-live-concert',
+    showId: 30,
+    showName: 'Suất chính',
+    startsAt: '2026-11-20T12:00:00Z',
+    venueName: 'Sân vận động Mỹ Đình',
+    contactName: customer.fullName,
+    contactEmail: customer.email,
+    contactPhone: customer.phone,
+    subtotal: 800000,
+    platformFeePercent: 5,
+    platformFeeAmount: 40000,
+    totalAmount: 840000,
+    items: [{ ticketTypeId: 100, name: 'GA Standing', quantity: 1, unitPrice: 800000, subtotal: 800000 }],
+  };
+}
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-18T05:00:00Z') });
+  await page.route('**/api/auth/me', (route) => route.fulfill({ json: customer }));
+  await page.route('**/api/auth/csrf', (route) =>
+    route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=test; Path=/' } }),
+  );
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: detailFixture() }));
+  await page.route('**/api/platform-config', (route) =>
+    route.fulfill({ json: { platformFeePercent: 5, maxTicketsPerOrder: 10, ticketHoldMinutes: 15 } }),
+  );
+});
+async function selectTicket(page) {
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  await page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true }).fill('1');
+  await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+}
+
+test('confirmation sends the real selection once, then F5 restores the same booking', async ({ page }) => {
+  const requests = [];
+  let saved = null;
+  await page.route('**/api/bookings/by-request/*', (route) =>
+    route.fulfill(saved ? { json: saved } : { status: 404, json: { message: 'Chưa có đơn' } }),
+  );
+  await page.route('**/api/bookings', (route) => {
+    requests.push(route.request());
+    saved = order();
+    return route.fulfill({ json: saved });
+  });
+  await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: order() }));
+  await selectTicket(page);
+  await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
+  await expect(page).toHaveURL(/booking=NATFU-TEST-1/);
+  await expect(page.getByRole('timer')).toContainText('15:00');
+  expect(requests).toHaveLength(1);
+  expect(requests[0].headers()['idempotency-key']).toMatch(/^[a-f0-9-]{36}$/);
+  expect(requests[0].postDataJSON()).toMatchObject({
+    showId: 30,
+    expectedTotalAmount: 840000,
+    items: [{ ticketTypeId: 100, quantity: 1 }],
+  });
+  await page.reload();
+  await expect(page.getByRole('timer')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('lost response recovers the original request without another POST', async ({ page }) => {
+  let saved = false;
+  let posts = 0;
+  await page.route('**/api/bookings/by-request/*', (route) =>
+    route.fulfill(saved ? { json: order() } : { status: 404, json: {} }),
+  );
+  await page.route('**/api/bookings', (route) => {
+    saved = true;
+    posts++;
+    return route.abort('failed');
+  });
+  await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: order() }));
+  await selectTicket(page);
+  await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
+  await page.getByRole('button', { name: 'Kiểm tra lại đơn', exact: true }).click();
+  await expect(page).toHaveURL(/booking=NATFU-TEST-1/);
+  expect(posts).toBe(1);
+});
+
+test('my bookings filters real records and cancels after confirmation without a reason field', async ({
+  page,
+}) => {
+  let current = order();
+  const filters = [];
+  await page.route('**/api/users/bookings?**', (route) => {
+    const status = new URL(route.request().url()).searchParams.get('status');
+    filters.push(status);
+    return route.fulfill({
+      json: { items: !status || status === current.status ? [current] : [], total: 1, hasMore: false },
+    });
+  });
+  await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: current }));
+  await page.route('**/api/bookings/NATFU-TEST-1/cancel', (route) => {
+    current = { ...current, status: 'CANCELLED', cancelReason: 'USER_CANCELLED' };
+    return route.fulfill({ json: current });
+  });
+  await page.goto('/ve-cua-toi?tab=bookings');
+  await page.getByRole('combobox', { name: 'Trạng thái đơn' }).selectOption('PENDING');
+  await page.getByRole('button', { name: 'Xem chi tiết' }).click();
+  await expect(page.getByRole('dialog', { name: 'Chi tiết đơn đặt vé', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Lý do hủy' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Xác nhận hủy', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('Bạn đã hủy đơn');
+  await page.getByRole('button', { name: 'Đóng chi tiết đơn', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Trạng thái đơn' }).selectOption('CANCELLED');
+  await expect(page.getByRole('article')).toContainText('Đã hủy');
+  expect(filters).toContain('CANCELLED');
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Trạng thái đơn' })).toHaveValue('CANCELLED');
+});
+
+for (const loggedIn of [true, false]) {
+  test(`mobile account menu shows ${loggedIn ? 'My tickets for customer' : 'only login for guest'}`, async ({
+    page,
+  }) => {
+    if (!loggedIn) await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: {} }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+    await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+    if (loggedIn) {
+      await expect(page.getByRole('menuitem', { name: 'Vé của tôi', exact: true })).toBeVisible();
+    } else {
+      await expect(page.getByRole('menuitem')).toHaveCount(1);
+      await expect(page.getByRole('menuitem', { name: 'Vé của tôi', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+}
+
+test('checkout fits mobile and a sold-out ticket cannot be selected', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await selectTicket(page);
+  await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toHaveCSS(
+    'color',
+    'rgb(255, 255, 255)',
+  );
+  await page.screenshot({ path: testInfo.outputPath('booking-mobile.png'), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'Quay lại chọn vé', exact: true }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Số lượng Fanzone VIP', exact: true })).toBeDisabled();
+});
+
+test('login returns a guest to the event checkout they selected', async ({ page }) => {
+  let loggedIn = false;
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill(loggedIn ? { json: customer } : { status: 401, json: {} }),
+  );
+  await page.route('**/api/auth/login', (route) => {
+    loggedIn = true;
+    return route.fulfill({ json: { message: 'Đăng nhập thành công' } });
+  });
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await page.locator('#login-email').fill(customer.email);
+  await page.locator('#login-password').fill('Demo@123');
+  await page.locator('#view-login button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/thanh-toan\?slug=natfu-live-concert$/);
+  await expect(page.getByRole('combobox', { name: 'Suất diễn' })).toBeVisible();
+});
+
+for (const width of [1440, 390]) {
+  test(`wide checkout form and ticket cards work at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 1000 });
+    let posts = 0;
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/bookings' && request.method() === 'POST') posts++;
+    });
+    await page.goto('/thanh-toan?slug=natfu-live-concert');
+    const form = page.getByRole('form', { name: 'Chọn vé', exact: true });
+    await expect(form).toBeVisible();
+    await expect(page.locator('main form')).toHaveCount(1);
+    await expect(page.getByRole('complementary', { name: 'Tóm tắt đơn hàng' })).toHaveCount(0);
+    const show = page.locator('dl[aria-label="Thông tin suất diễn"]');
+    await expect(show).toContainText('19:00 20/11/2026');
+    await expect(show).toContainText('Sân vận động Mỹ Đình');
+    await expect(show).toContainText('Địa chỉ của suất diễn, Hà Nội');
+    const ga = page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name: 'GA Standing', exact: true }) });
+    const vip = page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name: 'Fanzone VIP', exact: true }) });
+    await expect(ga).toContainText('Tối đa 4 vé loại này/đơn');
+    await expect(page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true })).toHaveValue(
+      '0',
+    );
+    await expect(page.getByRole('button', { name: 'Giảm số lượng GA Standing', exact: true })).toBeDisabled();
+    await page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true }).click();
+    await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
+    await page.getByRole('button', { name: 'Giảm số lượng GA Standing', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();
+    await page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true }).fill('2');
+    await expect(page.getByTestId('checkout-total')).toHaveText(/1[.,]680[.,]000/);
+    const [a, b] = await Promise.all([ga.boundingBox(), vip.boundingBox()]);
+    expect(b.x).toBe(a.x);
+    expect(b.y).toBeGreaterThan(a.y);
+    expect(a.width).toBeGreaterThan(a.height);
+    await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: testInfo.outputPath('ticket-selection-' + width + '.png'),
+      fullPage: true,
+    });
+    await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+    await expect(page.getByRole('form', { name: 'Thông tin người mua', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const buyerForm = page.getByRole('form', { name: 'Thông tin người mua', exact: true });
+    await expect(buyerForm.getByRole('link', { name: 'NATFU Live Concert', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'NATFU Live Concert', exact: true })).toHaveCount(1);
+    const fields = await Promise.all(
+      ['Họ và tên', 'Email liên hệ', 'Số điện thoại'].map((name) =>
+        buyerForm.getByRole('textbox', { name, exact: true }).boundingBox(),
+      ),
+    );
+    const formBox = await buyerForm.boundingBox();
+    for (const field of fields)
+      expect(Math.abs(field.x + field.width / 2 - formBox.x - formBox.width / 2)).toBeLessThan(2);
+    expect(fields[1].y).toBeGreaterThan(fields[0].y + fields[0].height);
+    expect(fields[2].y).toBeGreaterThan(fields[1].y + fields[1].height);
+    const information = buyerForm.locator('dl[aria-label="Thông tin suất diễn"]');
+    const rows = await information.locator(':scope > div').all();
+    const firstInfo = await rows[0].boundingBox();
+    const secondInfo = await rows[1].boundingBox();
+    expect(secondInfo.y).toBeGreaterThan(firstInfo.y + firstInfo.height);
+    expect(fields[0].y).toBeGreaterThan(secondInfo.y + secondInfo.height);
+
+    await expect(page.getByTestId('checkout-total')).toHaveText(/1[.,]680[.,]000/);
+    expect(posts).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: testInfo.outputPath('buyer-information-' + width + '.png'),
+      fullPage: true,
+    });
+    await page.getByRole('button', { name: 'Quay lại chọn vé', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Suất diễn', exact: true }).selectOption('10');
+    await expect(show).toContainText('Nhà hát Hòa Bình');
+    await expect(show).toContainText('240 Đường 3 Tháng 2, Hồ Chí Minh');
+    await expect(show).toContainText('20:00 21/11/2026');
+    await expect(page.getByRole('spinbutton', { name: 'Số lượng Vé mời', exact: true })).toHaveValue('0');
+  });
+}
+
+test('ticket controls enforce per-type, total-order and available-stock limits', async ({ page }) => {
+  const fixture = detailFixture();
+  fixture.shows[0].ticketTypes[1].remainingQuantity = 2;
+  fixture.shows[0].ticketTypes[1].maxPerOrder = 3;
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: fixture }));
+  await page.route('**/api/platform-config', (route) =>
+    route.fulfill({ json: { platformFeePercent: 5, maxTicketsPerOrder: 5, ticketHoldMinutes: 15 } }),
+  );
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  const ga = page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true });
+  const vip = page.getByRole('spinbutton', { name: 'Số lượng Fanzone VIP', exact: true });
+  await ga.fill('99');
+  await expect(ga).toHaveValue('4');
+  await expect(page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true })).toBeDisabled();
+  await vip.fill('99');
+  await expect(vip).toHaveValue('1');
+  await expect(page.getByRole('status')).toHaveText('Đã chọn 5/5 vé');
+  await expect(page.getByText('Đã đạt giới hạn số vé của đơn.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tăng số lượng Fanzone VIP', exact: true })).toBeDisabled();
+  await ga.fill('0');
+  await vip.fill('99');
+  await expect(vip).toHaveValue('2');
+  await ga.fill('-3');
+  await expect(ga).toHaveValue('0');
+  await vip.fill('0');
+  await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();
+});
+
+for (const width of [1440, 390]) {
+  test(`booking cards open a compact accessible detail dialog at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    const current = { ...order(), thumbnailUrl: detailFixture().thumbnailUrl };
+    const second = { ...current, bookingCode: 'NATFU-OLD-2', status: 'CONFIRMED' };
+    await page.route('**/api/users/bookings?**', (route) =>
+      route.fulfill({ json: { items: [current, second], total: 2, hasMore: false } }),
+    );
+    await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: current }));
+    await page.goto('/ve-cua-toi?tab=bookings');
+    const card = page.getByRole('article', { name: 'Đơn NATFU-TEST-1', exact: true });
+    await expect(card).toContainText('Chờ thanh toán');
+    await expect(card.getByRole('link', { name: 'Thanh toán ngay', exact: true })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('booking-cards-' + width + '.png'), fullPage: true });
+    const opener = card.getByRole('button', { name: 'Xem chi tiết', exact: true });
+    await opener.click();
+    const dialog = page.getByRole('dialog', { name: 'Chi tiết đơn đặt vé', exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(current.contactEmail);
+    await expect(dialog.getByRole('region', { name: 'Sự kiện đã đặt', exact: true })).toContainText(
+      current.venueName,
+    );
+    await expect(dialog.getByRole('region', { name: 'Thông tin người mua', exact: true })).toContainText(
+      current.contactPhone,
+    );
+    await expect(dialog.getByRole('region', { name: 'Vé và tổng tiền', exact: true })).toContainText(
+      '840.000',
+    );
+    await expect(page.locator('article')).toHaveCount(2);
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await expect(page.getByRole('button', { name: 'Đóng chi tiết đơn', exact: true })).toBeFocused();
+    const box = await dialog.boundingBox();
+    expect(box.width).toBeLessThanOrEqual(Math.min(576, width - 30));
+    expect(box.height).toBeLessThanOrEqual(870);
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+    expect(Math.abs(box.y + box.height / 2 - 450)).toBeLessThan(2);
+    expect(await dialog.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(Math.ceil(box.width));
+    await page.screenshot({ path: testInfo.outputPath('booking-dialog-' + width + '.png') });
+    await page.keyboard.press('Tab');
+    expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(page).toHaveURL((url) => !url.searchParams.has('booking'));
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.reload();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(current.contactEmail);
+    await page.mouse.click(2, 2);
+    await expect(dialog).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`booking list paginates four orders and hides navigation when empty at ${width}px`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    const records = Array.from({ length: 9 }, (_, index) => ({
+      ...order(),
+      bookingCode: 'NATFU-PAGE-' + (index + 1),
+      status: 'CONFIRMED',
+    }));
+    const requests = [];
+    await page.route('**/api/users/bookings?**', (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const size = Number(params.get('size'));
+      const pageIndex = Number(params.get('page'));
+      const rows = params.get('status') === 'PENDING' ? [] : records;
+      requests.push({ size, page: pageIndex, status: params.get('status') });
+      return route.fulfill({
+        json: {
+          items: rows.slice(pageIndex * size, (pageIndex + 1) * size),
+          total: rows.length,
+          hasMore: (pageIndex + 1) * size < rows.length,
+        },
+      });
+    });
+    await page.goto('/ve-cua-toi?tab=bookings');
+    await expect(page.getByRole('article')).toHaveCount(4);
+    expect(requests[0]).toMatchObject({ size: 4, page: 0 });
+    const sidebarBox = await page
+      .getByRole('navigation', { name: 'Điều hướng tài khoản', exact: true })
+      .boundingBox();
+    const firstCardBox = await page.getByRole('article').first().boundingBox();
+    if (width >= 1024) expect(sidebarBox.y).toBeCloseTo(firstCardBox.y, 0);
+    else expect(sidebarBox.y + sidebarBox.height).toBeLessThan(firstCardBox.y);
+    const navigation = page.getByRole('navigation', { name: 'Phân trang đơn đặt vé', exact: true });
+    await expect(navigation.getByRole('button', { name: 'Trang trước', exact: true })).toBeDisabled();
+    await navigation.getByRole('button', { name: 'Trang sau', exact: true }).click();
+    await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-5', exact: true })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(4);
+    await navigation.getByRole('button', { name: 'Trang sau', exact: true }).click();
+    await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-9', exact: true })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(navigation.getByRole('button', { name: 'Trang sau', exact: true })).toBeDisabled();
+    await page.reload();
+    await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-9', exact: true })).toBeVisible();
+    const filter = page.getByRole('combobox', { name: 'Trạng thái đơn', exact: true });
+    await filter.selectOption('PENDING');
+    await expect(page.getByText('Chưa có đơn đặt vé phù hợp.', { exact: true })).toBeVisible();
+    await expect(navigation).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Trang trước', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Trang sau', exact: true })).toHaveCount(0);
+    await expect(filter).toHaveCSS('background-image', 'none');
+    await expect(filter).toHaveCSS('appearance', 'none');
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Điều hướng tài khoản', exact: true })
+        .getByRole('button', { name: 'Đăng xuất', exact: true }),
+    ).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(requests.every((request) => request.size === 4)).toBe(true);
+    expect(requests.at(-1)).toMatchObject({ page: 0, status: 'PENDING' });
+    await page.screenshot({ path: testInfo.outputPath('empty-bookings-' + width + '.png'), fullPage: true });
+    await filter.selectOption('CONFIRMED');
+    await expect(page.getByRole('article')).toHaveCount(4);
+    await expect(navigation).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('four-bookings-' + width + '.png'), fullPage: true });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const accountMenu = page.getByRole('navigation', { name: 'Điều hướng tài khoản', exact: true });
+    const originalMenuBox = await accountMenu.boundingBox();
+    for (const [tab, heading] of [
+      ['Vé của tôi', 'Vé của tôi'],
+      ['Lịch sử giao dịch', 'Lịch sử giao dịch'],
+      ['Đơn đặt vé', 'Đơn đặt vé'],
+    ]) {
+      await accountMenu.getByRole('button', { name: tab, exact: true }).click();
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const menuBox = await accountMenu.boundingBox();
+      expect(menuBox.y).toBeCloseTo(originalMenuBox.y, 0);
+      expect(menuBox.x).toBeCloseTo(originalMenuBox.x, 0);
+      expect(menuBox.height).toBeCloseTo(originalMenuBox.height, 0);
+    }
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`pending booking has readable sections and cancellation at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    let current = order();
+    await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: current }));
+    await page.route('**/api/bookings/NATFU-TEST-1/cancel', (route) => {
+      current = { ...current, status: 'CANCELLED', cancelReason: 'USER_CANCELLED' };
+      return route.fulfill({ json: current });
+    });
+    await page.goto('/thanh-toan?booking=NATFU-TEST-1');
+    await expect(page.getByRole('heading', { name: 'Chờ thanh toán', exact: true })).toBeVisible();
+    await expect(page.getByRole('timer')).toHaveText('15:00');
+    const event = page.getByRole('region', { name: 'Sự kiện đã đặt', exact: true });
+    const buyer = page.getByRole('region', { name: 'Thông tin người mua', exact: true });
+    const summary = page.getByRole('region', { name: 'Vé và tổng tiền', exact: true });
+    await expect(event).toContainText(current.eventTitle);
+    await expect(buyer).toContainText(current.contactEmail);
+    await expect(summary).toContainText('840.000');
+    const eventBox = await event.boundingBox();
+    const buyerBox = await buyer.boundingBox();
+    const summaryBox = await summary.boundingBox();
+    expect(buyerBox.y).toBeGreaterThan(eventBox.y + eventBox.height);
+    expect(summaryBox.y).toBeGreaterThan(buyerBox.y + buyerBox.height);
+    expect(summaryBox.x).toBeCloseTo(eventBox.x, 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: testInfo.outputPath('pending-booking-' + width + '.png'), fullPage: true });
+    await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
+    await page.getByRole('button', { name: 'Quay lại', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Xác nhận hủy', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
+    await page.getByRole('button', { name: 'Xác nhận hủy', exact: true }).click();
+    await expect(page.getByRole('timer')).toHaveCount(0);
+    await expect(page.getByText('Bạn đã hủy đơn', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Đơn đặt vé', exact: true })).toBeVisible();
+  });
+}
