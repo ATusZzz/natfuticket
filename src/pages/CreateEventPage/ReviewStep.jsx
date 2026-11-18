@@ -216,7 +216,7 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
             <div>
               <p className="font-bold text-emerald-900">Đã gửi kiểm duyệt thành công</p>
               <p className="mt-0.5 text-sm leading-6 text-emerald-800">
-                Sự kiện đang ở trạng thái <strong>PENDING_REVIEW</strong>. Admin sẽ phê duyệt trong thời gian sớm nhất.
+                Sự kiện đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Admin sẽ phê duyệt trong thời gian sớm nhất.
               </p>
             </div>
           </div>

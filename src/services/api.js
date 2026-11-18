@@ -21,7 +21,7 @@ async function readResponse(response) {
   return data;
 }
 
-async function prepareCsrf() {
+export async function getCsrfToken() {
   const csrfResponse = await fetch('/api/auth/csrf', {
     credentials: 'include',
     cache: 'no-store',
@@ -43,7 +43,7 @@ async function prepareCsrf() {
 
 export async function postJsonWithStatus(path, data, method = 'POST') {
   try {
-    const csrfToken = await prepareCsrf();
+    const csrfToken = await getCsrfToken();
     const response = await fetch(path, {
       method,
       credentials: 'include',
@@ -64,7 +64,7 @@ export async function postJsonWithStatus(path, data, method = 'POST') {
 
 export async function patchForm(path, data) {
   try {
-    const csrfToken = await prepareCsrf();
+    const csrfToken = await getCsrfToken();
     const response = await fetch(path, {
       method: 'PATCH',
       credentials: 'include',
