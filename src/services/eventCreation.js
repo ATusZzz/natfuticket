@@ -1,4 +1,4 @@
-import { ApiError, getJson, postJson, putJson } from './api.js';
+import { ApiError, getCsrfToken, getJson, postJson, putJson } from './api.js';
 import { eventTimestamp } from '../data/eventCreation.js';
 
 const toInstant = (value) => new Date(eventTimestamp(value)).toISOString();
@@ -50,7 +50,7 @@ function completeShows(draft) {
 // Mỗi ảnh (data URL) chỉ tải lên một lần dù bản nháp được đồng bộ nhiều lần.
 const uploadedImages = new Map();
 
-async function uploadImage(image) {
+async function uploadImage(image, csrfToken) {
   if (!image) return null;
   // Ảnh đã nằm trên máy chủ thì dùng lại, không tải lên lần nữa.
   if (!image.url.startsWith('data:')) return image.url;
@@ -58,19 +58,12 @@ async function uploadImage(image) {
   const blob = await (await fetch(image.url)).blob();
   const form = new FormData();
   form.append('file', blob, image.name || 'image');
-  const csrf = await fetch('/api/auth/csrf', { credentials: 'include', cache: 'no-store' });
-  if (!csrf.ok) throw new ApiError('Không thể chuẩn bị yêu cầu. Vui lòng tải lại trang.', csrf.status);
-  const token = document.cookie
-    .split(';')
-    .map((value) => value.trim())
-    .find((value) => value.startsWith('XSRF-TOKEN='));
-  if (!token) throw new ApiError('Không thể chuẩn bị yêu cầu. Vui lòng tải lại trang.');
   let response;
   try {
     response = await fetch('/api/images/upload', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.slice('XSRF-TOKEN='.length)) },
+      headers: { 'X-XSRF-TOKEN': csrfToken },
       body: form,
       signal: AbortSignal.timeout(60000),
     });
@@ -99,11 +92,13 @@ export async function createEvent(draft, status, eventId = null) {
   const category = categories.find(({ slug }) => slug === draft.category);
   if (!category) throw new ApiError('Danh mục không hợp lệ. Vui lòng chọn lại danh mục.');
 
+  // Lấy token một lần: các upload song song không được ghi đè cookie CSRF của nhau.
+  const csrfToken = await getCsrfToken();
   const [thumbnailUrl, descriptionUrl, logoUrl, seatingMapUrl] = await Promise.all([
-    uploadImage(draft.cover),
-    uploadImage(draft.description),
-    uploadImage(draft.logo),
-    uploadImage(draft.seatingMap),
+    uploadImage(draft.cover, csrfToken),
+    uploadImage(draft.description, csrfToken),
+    uploadImage(draft.logo, csrfToken),
+    uploadImage(draft.seatingMap, csrfToken),
   ]);
 
   const capacityValue = toNumber(draft.venue.capacity);

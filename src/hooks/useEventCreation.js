@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   creationSteps,
   makeEventDraft,
@@ -15,7 +15,6 @@ import useAuthSession from './useAuthSession.js';
 
 export default function useEventCreation() {
   const { user } = useAuthSession();
-  const navigate = useNavigate();
   const ownerId = String(user?.accountId ?? 'anonymous');
   const [draft, setDraft] = useState(makeEventDraft);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -268,7 +267,6 @@ export default function useEventCreation() {
       setSavedAt(timestamp);
       if (revision.current === savedRevision) { setDirty(false); setCompleted(true); }
       setStatus(result.message || 'Sự kiện đã được gửi kiểm duyệt. Admin sẽ xem xét và phê duyệt trong thời gian sớm nhất.');
-      navigate(user?.role === 'ORGANIZER' ? '/tong-quan-btc' : '/', { replace: true });
     } catch (error) {
       if (mounted.current) {
         setEventStatus('DRAFT');
