@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useAuthSession from './useAuthSession.js';
 import { fetchEventDetail } from '../services/eventDetails.js';
 import { getJson } from '../services/api.js';
+import { canBuyTicket, findBookableShow } from '../utils/eventDetails.js';
 import { createBooking, fetchBooking, findBookingRequest } from '../services/bookings.js';
 
 export default function useCheckout() {
@@ -58,7 +59,7 @@ export default function useCheckout() {
       if (abort.signal.aborted) return;
       setEvent(detail);
       setConfig(settings);
-      setShowId(String(detail.shows[0]?.id || ''));
+      setShowId(String((findBookableShow(detail) ?? detail.shows[0])?.id || ''));
       setCustomer({
         contactName: user.fullName || '',
         contactEmail: user.email || '',
@@ -111,15 +112,7 @@ export default function useCheckout() {
   const total = subtotal + fee;
   const maxTickets = config?.maxTicketsPerOrder || 0;
   function canBuy(ticket) {
-    return (
-      event?.status === 'PUBLISHED' &&
-      Date.parse(event.endDate) > now &&
-      !['CANCELLED', 'COMPLETED'].includes(show?.status) &&
-      Date.parse(show?.endTime) > now &&
-      now >= Date.parse(ticket.saleStartAt) &&
-      now < Date.parse(ticket.saleEndAt) &&
-      ticket.remainingQuantity > 0
-    );
+    return canBuyTicket(event, show, ticket, now);
   }
   function quantityLimit(ticket, values) {
     const otherTickets = (show?.ticketTypes || []).reduce(

@@ -98,6 +98,48 @@ test('lost response recovers the original request without another POST', async (
   expect(posts).toBe(1);
 });
 
+test('details and checkout choose the first show with bookable tickets instead of a closed show', async ({
+  page,
+}) => {
+  const event = detailFixture();
+  event.shows[0].ticketTypes.forEach((ticket) => {
+    ticket.saleEndAt = '2026-11-17T00:00:00Z';
+  });
+  event.shows[1].ticketTypes[0].saleStartAt = '2026-11-17T00:00:00Z';
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  const button = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+  await expect(button).toBeEnabled();
+  await expect(page.getByTestId('event-hero-facts')).toContainText('Nhà hát Hòa Bình');
+  await button.click();
+  await expect(page).toHaveURL(/\/thanh-toan\?slug=natfu-live-concert$/);
+  await expect(page.getByRole('combobox', { name: 'Suất diễn', exact: true })).toHaveValue('10');
+  await expect(page.getByRole('spinbutton', { name: 'Số lượng Vé mời', exact: true })).toBeEnabled();
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Suất diễn', exact: true })).toHaveValue('10');
+});
+
+test('opening checkout directly cannot select tickets after all sales have closed', async ({ page }) => {
+  const event = detailFixture();
+  event.shows.forEach((show) =>
+    show.ticketTypes.forEach((ticket) => {
+      ticket.saleEndAt = '2026-11-17T00:00:00Z';
+    }),
+  );
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  const shows = page.getByRole('combobox', { name: 'Suất diễn', exact: true });
+  for (const show of event.shows) {
+    await shows.selectOption(String(show.id));
+    for (const ticket of show.ticketTypes) {
+      await expect(
+        page.getByRole('spinbutton', { name: 'Số lượng ' + ticket.name, exact: true }),
+      ).toBeDisabled();
+    }
+    await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();
+  }
+});
+
 test('my bookings filters real records and cancels after confirmation without a reason field', async ({
   page,
 }) => {

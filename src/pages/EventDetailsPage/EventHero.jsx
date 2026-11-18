@@ -2,25 +2,22 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import { formatVND } from '../../utils/classes.js';
-import { formatShowTime } from '../../utils/eventDetails.js';
+import { findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
 
 export default function EventHero({ event }) {
   const navigate = useNavigate();
   const [now, setNow] = useState(Date.now);
-  const endsAt = Date.parse(event.endDate);
-  const ended = event.status !== 'PUBLISHED' || endsAt <= now;
   useEffect(() => {
-    if (!Number.isFinite(endsAt) || endsAt <= now) return;
-    const timer = setTimeout(
-      () => setNow(Date.now()),
-      Math.min(Math.max(endsAt - Date.now(), 0), 2_147_483_647),
-    );
-    return () => clearTimeout(timer);
-  }, [endsAt, now]);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const bookableShow = findBookableShow(event, now);
   const show =
+    bookableShow ??
     event.shows.find(
-      (item) => item.status !== 'COMPLETED' && new Date(item.endTime).getTime() > Date.now(),
-    ) ?? event.shows.at(-1);
+      (item) => !['CANCELLED', 'COMPLETED'].includes(item.status) && Date.parse(item.endTime) > now,
+    ) ??
+    event.shows.at(-1);
   const image = event.images.find((item) => item.type === 'BANNER')?.url || event.thumbnailUrl;
   const prices = show?.ticketTypes.map((ticket) => ticket.price) ?? [];
   const price = prices.length ? Math.min(...prices) : null;
@@ -80,17 +77,25 @@ export default function EventHero({ event }) {
             ))}
           </dl>
           {event.shows.length > 0 && (
-            <button
-              type="button"
-              disabled={ended}
-              onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
-              className="disabled:cursor-not-allowed disabled:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
-            >
-              <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
-                confirmation_number
-              </Icon>
-              Mua vé ngay
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={!bookableShow}
+                aria-describedby={!bookableShow ? 'event-booking-status' : undefined}
+                onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
+                className="disabled:cursor-not-allowed disabled:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
+              >
+                <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
+                  confirmation_number
+                </Icon>
+                Mua vé ngay
+              </button>
+              {!bookableShow && (
+                <p id="event-booking-status" className="text-sm font-semibold text-[#68727C]">
+                  Đã đóng bán
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>

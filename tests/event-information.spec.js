@@ -142,3 +142,90 @@ test('a late response for a previous slug cannot replace the newly opened event'
   release();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sự kiện mới');
 });
+
+const unavailableCases = [
+  ['all ticket sales have closed', (event) => {
+    event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
+      ticket.saleEndAt = '2026-11-10T00:00:00Z';
+    }));
+  }],
+  ['no ticket quantity is available', (event) => {
+    event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
+      ticket.remainingQuantity = 0;
+    }));
+  }],
+  ['ticket sales have not opened', (event) => {
+    event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
+      ticket.saleStartAt = '2026-11-19T00:00:00Z';
+    }));
+  }],
+  ['shows have no ticket types', (event) => {
+    event.shows.forEach((show) => { show.ticketTypes = []; });
+  }],
+  ['all shows are cancelled', (event) => {
+    event.shows.forEach((show) => { show.status = 'CANCELLED'; });
+  }],
+  ['all shows are completed', (event) => {
+    event.shows.forEach((show) => { show.status = 'COMPLETED'; });
+  }],
+  ['all shows have ended', (event) => {
+    event.shows.forEach((show) => { show.endTime = '2026-11-10T00:00:00Z'; });
+  }],
+  ['the published event has ended', (event) => {
+    event.endDate = '2026-11-10T00:00:00Z';
+  }],
+];
+
+for (const [reason, configure] of unavailableCases) {
+  test(`buy button is disabled when ${reason}`, async ({ page }) => {
+    const event = detailFixture();
+    configure(event);
+    await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+    await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+    const button = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+    await expect(button).toBeDisabled();
+    await expect(page.locator('#event-booking-status')).toHaveText('Đã đóng bán');
+    await button.evaluate((element) => element.click());
+    await expect(page).toHaveURL(/\/chi-tiet-su-kien\?slug=natfu-live-concert$/);
+  });
+}
+
+test('Test 17/11 cannot be booked after sales close even though ten tickets remain', async ({ page }, testInfo) => {
+  await page.clock.setSystemTime(new Date('2026-11-18T08:00:00Z'));
+  const event = detailFixture();
+  event.title = 'Test 17/11';
+  event.endDate = '2026-11-18T13:35:00Z';
+  event.shows = [{ ...event.shows[0], startTime: '2026-11-18T12:00:00Z', endTime: event.endDate,
+    ticketTypes: [{ ...event.shows[0].ticketTypes[0], name: 'Vé A', remainingQuantity: 10,
+      saleStartAt: '2026-11-17T13:35:00Z', saleEndAt: '2026-11-17T14:35:00Z' }] }];
+  await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  await expect(page.getByRole('button', { name: 'Mua vé ngay', exact: true })).toBeDisabled();
+  await expect(page.locator('#event-booking-status')).toHaveText('Đã đóng bán');
+  await page.locator('[data-ticket-id="100"] summary').click();
+  await expect(page.getByText('10 vé', { exact: true })).toBeVisible();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.getByRole('region', { name: 'Test 17/11', exact: true }).screenshot({
+      path: testInfo.outputPath('closed-sales-' + width + '.png'),
+    });
+  }
+});
+
+test('buy availability updates at sale opening and closing without reloading', async ({ page }) => {
+  const event = detailFixture();
+  event.shows = [event.shows[0]];
+  event.shows[0].ticketTypes = [{ ...event.shows[0].ticketTypes[0],
+    saleStartAt: '2026-11-11T05:00:02Z', saleEndAt: '2026-11-11T05:00:04Z' }];
+  await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  const button = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+  await expect(button).toBeDisabled();
+  await page.clock.runFor(2000);
+  await expect(button).toBeEnabled();
+  await expect(page.locator('#event-booking-status')).toHaveCount(0);
+  await page.clock.runFor(2000);
+  await expect(button).toBeDisabled();
+  await expect(page.locator('#event-booking-status')).toHaveText('Đã đóng bán');
+});
