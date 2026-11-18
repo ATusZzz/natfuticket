@@ -17,10 +17,13 @@ const events = Array.from({ length: 14 }, (_, index) => ({
 
 function responseFor(url) {
   const params = url.searchParams;
+  const hasDates = params.has('from') || params.has('to');
+  const now = Date.parse('2026-11-11T05:00:00Z');
   const selected = events.filter((event) => {
     const date = event.startsAt.slice(0, 10);
     return (!params.has('featured') || event.featured === (params.get('featured') === 'true')) &&
-      (params.get('upcoming') !== 'true' || event.startsAt >= '2026-11-11T00:00:00Z') &&
+      (hasDates || Date.parse(event.startsAt) + 3 * 60 * 60 * 1000 > now) &&
+      (hasDates || params.get('upcoming') !== 'true' || Date.parse(event.startsAt) >= now) &&
       (!params.has('category') || event.categorySlug === params.get('category')) &&
       (!params.has('city') || params.get('city').includes(event.city)) &&
       (!params.has('q') || event.title.includes(params.get('q'))) &&
@@ -111,8 +114,8 @@ test('View all preserves upcoming through reload and pagination, then removes it
   await page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }).fill('Sự kiện 14');
   await page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm' }).press('Enter');
   await expect(page).toHaveURL((url) => !url.searchParams.has('upcoming'));
-  await expect(page.getByTestId('event-result')).toHaveCount(1);
-  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'su-kien-14');
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy sự kiện phù hợp', exact: true })).toBeVisible();
+  await expect(page.getByTestId('event-result')).toHaveCount(0);
 });
 
 test('Date popup keeps upcoming until Apply and explicit dates can find past events', async ({ page }) => {
@@ -130,6 +133,9 @@ test('Date popup keeps upcoming until Apply and explicit dates can find past eve
   await page.goto('/tim-kiem-su-kien?date=custom&from=2020-01-02&to=2020-01-02');
   await expect(page.getByTestId('event-result')).toHaveCount(1);
   await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'su-kien-14');
+  await page.getByTestId('event-result').getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sự kiện 14');
+  await expect(page.getByRole('button', { name: 'Mua vé ngay', exact: true })).toBeDisabled();
 });
 
 test('Featured view can be cleared and Home distinguishes API failure from empty results', async ({ page }) => {
@@ -156,7 +162,7 @@ test('Featured view can be cleared and Home distinguishes API failure from empty
   await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
   await page.getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click();
   await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
-  await expect(page.getByText('14 sự kiện phù hợp', { exact: true })).toBeVisible();
+  await expect(page.getByText('13 sự kiện phù hợp', { exact: true })).toBeVisible();
 
   await page.route('**/api/events?**', (route) => {
     const url = new URL(route.request().url());

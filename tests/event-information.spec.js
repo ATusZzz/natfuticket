@@ -101,6 +101,39 @@ test('empty schedules, missing images and avatars render without invented data',
   await page.reload();
   await expect(page.getByText('Loại vé chưa được công bố.')).toBeVisible();
   await expect(page.getByText('Đã kết thúc', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mua vé ngay', exact: true })).toBeDisabled();
+});
+
+test('an expired published event stays readable with a disabled buy button', async ({ page }) => {
+  const event = detailFixture();
+  event.endDate = '2026-11-11T04:59:00Z';
+  await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('NATFU Live Concert');
+  const buy = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+  await expect(buy).toHaveCount(1);
+  await expect(buy).toBeDisabled();
+  await expect(buy).toHaveCSS('background-color', 'rgb(137, 145, 153)');
+  await buy.hover({ force: true });
+  await expect(buy).toHaveCSS('background-color', 'rgb(137, 145, 153)');
+});
+
+test('an ongoing event can be bought until its end time, then disables automatically', async ({ page }) => {
+  const event = detailFixture();
+  event.startDate = '2026-11-11T04:00:00Z';
+  event.endDate = '2026-11-11T05:01:00Z';
+  event.shows = [{
+    ...event.shows[0],
+    startTime: event.startDate,
+    endTime: event.endDate,
+    status: 'ONGOING',
+  }];
+  await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  const buy = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+  await expect(buy).toBeEnabled();
+  await page.clock.fastForward(60_000);
+  await expect(buy).toBeDisabled();
 });
 
 test('404 shows Not found while server or network errors leave the content blank', async ({ page }) => {

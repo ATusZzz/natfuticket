@@ -83,7 +83,7 @@ export default function EventHero({ event }) {
                 disabled={!bookableShow}
                 aria-describedby={!bookableShow ? 'event-booking-status' : undefined}
                 onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
-                className="disabled:cursor-not-allowed disabled:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
+                className="disabled:cursor-not-allowed disabled:bg-[#899199] disabled:hover:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
               >
                 <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
                   confirmation_number
