@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import AppLink from '../../components/common/AppLink.jsx';
 import Header from '../../components/layout/Header.jsx';
@@ -22,7 +22,9 @@ const PANELS = {
 
 export default function MyTicketsPage() {
   const controller = useMyTickets();
-  const [activeTab, setActiveTab] = useState('tickets');
+  const [params, setParams] = useSearchParams();
+  const activeTab = params.get('tab') || 'tickets';
+  const setActiveTab = (tab) => setParams({ tab });
   const Panel = PANELS[activeTab] ?? TicketDashboard;
 
   return (
@@ -37,19 +39,13 @@ export default function MyTicketsPage() {
               className="mb-6 flex items-center gap-1.5 text-sm text-[#68727C]"
               aria-label="Đường dẫn trang"
             >
-              <AppLink
-                to="/"
-                className="flex items-center gap-1 transition-colors hover:text-[#C94932]"
-              >
+              <AppLink to="/" className="flex items-center gap-1 transition-colors hover:text-[#C94932]">
                 <Icon className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   home
                 </Icon>
                 Trang chủ
               </AppLink>
-              <Icon
-                className="material-symbols-outlined shrink-0 text-[16px]"
-                aria-hidden="true"
-              >
+              <Icon className="material-symbols-outlined shrink-0 text-[16px]" aria-hidden="true">
                 chevron_right
               </Icon>
               <span className="font-semibold text-[#20252B]">Tài khoản &amp; Vé của tôi</span>

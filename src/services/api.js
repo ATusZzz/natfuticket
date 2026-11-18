@@ -41,7 +41,7 @@ async function prepareCsrf() {
   return decodeURIComponent(csrfCookie.slice('XSRF-TOKEN='.length));
 }
 
-export async function postJsonWithStatus(path, data, method = 'POST') {
+export async function postJsonWithStatus(path, data, method = 'POST', headers = {}) {
   try {
     const csrfToken = await prepareCsrf();
     const response = await fetch(path, {
@@ -50,6 +50,7 @@ export async function postJsonWithStatus(path, data, method = 'POST') {
       headers: {
         'Content-Type': 'application/json',
         'X-XSRF-TOKEN': csrfToken,
+        ...headers,
       },
       body: JSON.stringify(data),
       signal: AbortSignal.timeout(30000),
