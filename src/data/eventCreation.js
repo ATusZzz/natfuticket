@@ -52,7 +52,7 @@ export const formatEventDate = (value) =>
 export const formatEventMoney = (value) => `${Number(value).toLocaleString('vi-VN')}đ`;
 
 const integerInRange = (value, min, max) =>
-  String(value).trim() !== '' &&
+  /^\d+$/.test(String(value).trim()) &&
   Number.isSafeInteger(Number(value)) &&
   Number(value) >= min &&
   Number(value) <= max;
@@ -75,7 +75,7 @@ export function validateCreationStep(draft, step) {
       draft.venue.capacity.trim() &&
       !integerInRange(draft.venue.capacity, 1, 10000000)
     )
-      errors['venue.capacity'] = 'Sức chứa phải là số nguyên dương.';
+      errors['venue.capacity'] = 'Sức chứa phải là số nguyên.';
   }
 
   if (step === 1) {
@@ -108,7 +108,7 @@ export function validateCreationStep(draft, step) {
         if (!integerInRange(ticket.price, 0, 1000000000))
           errors[`${ticketKey}.price`] = 'Nhập giá vé nguyên từ 0 đến 1.000.000.000đ.';
         if (!integerInRange(ticket.totalQuantity, 1, 1000000))
-          errors[`${ticketKey}.totalQuantity`] = 'Số lượng phải là số nguyên từ 1 đến 1.000.000.';
+          errors[`${ticketKey}.totalQuantity`] = 'Số lượng phải là số nguyên.';
         if (!integerInRange(ticket.maxPerOrder, 1, Number(ticket.totalQuantity)))
           errors[`${ticketKey}.maxPerOrder`] = 'Số vé tối đa phải từ 1 đến tổng số vé.';
         if (!Number.isFinite(saleStart))

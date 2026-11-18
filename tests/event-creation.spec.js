@@ -175,7 +175,7 @@ test('event and venue details require supported information and valid images', a
   await enterInformation(page);
   await page.locator('[id="venue.capacity"]').fill('0');
   await continueStep(page);
-  await expect(page.getByText('Sức chứa phải là số nguyên dương.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Sức chứa phải là số nguyên.', { exact: true })).toBeVisible();
   await expect(page.locator('[id="venue.capacity"]')).toBeFocused();
   await page.locator('[id="venue.capacity"]').fill('1200');
   await expect(page.locator('#onlineUrl')).toHaveCount(0);
@@ -200,7 +200,7 @@ test('show and ticket type fields validate dates, quantities and duplicate names
   await ticket.getByLabel(/^Tổng số vé/).fill('2.5');
   await continueStep(page);
   await expect(page.getByText('Chọn thời gian bắt đầu trong tương lai.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Số lượng phải là số nguyên từ 1 đến 1.000.000.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Số lượng phải là số nguyên.', { exact: true })).toBeVisible();
 
   await panel.getByLabel(/^Bắt đầu suất diễn/).fill(date('20', '19:00'));
   await panel.getByLabel(/^Kết thúc suất diễn/).fill(date('20', '18:00'));
