@@ -111,7 +111,10 @@ test('an expired published event stays readable with a disabled buy button', asy
   await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('NATFU Live Concert');
   const buy = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+  await expect(buy).toHaveCount(1);
   await expect(buy).toBeDisabled();
+  await expect(buy).toHaveCSS('background-color', 'rgb(137, 145, 153)');
+  await buy.hover({ force: true });
   await expect(buy).toHaveCSS('background-color', 'rgb(137, 145, 153)');
 });
 

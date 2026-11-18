@@ -5,18 +5,6 @@ import { formatVND } from '../../utils/classes.js';
 import { findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
 
 export default function EventHero({ event }) {
-  const [now, setNow] = useState(() => Date.now());
-  const eventEndsAt = Date.parse(event.endDate);
-  const ended = event.status === 'COMPLETED' || (Number.isFinite(eventEndsAt) && eventEndsAt <= now);
-  const show = event.shows.find((item) => item.status !== 'COMPLETED' && new Date(item.endTime).getTime() > now) ?? event.shows.at(-1);
-
-  useEffect(() => {
-    if (!Number.isFinite(eventEndsAt) || eventEndsAt <= now) return;
-    const delay = Math.min(Math.max(eventEndsAt - Date.now(), 0), 2_147_483_647);
-    const timeout = setTimeout(() => setNow(Date.now()), delay);
-    return () => clearTimeout(timeout);
-  }, [eventEndsAt, now]);
-
   const navigate = useNavigate();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -89,17 +77,13 @@ export default function EventHero({ event }) {
             ))}
           </dl>
           {event.shows.length > 0 && (
-            <button type="button" disabled={ended} className="vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#899199] disabled:hover:bg-[#899199]">
-              <Icon className="material-symbols-outlined text-lg" aria-hidden="true">confirmation_number</Icon>
-              Mua vé ngay
-            </button>
             <div className="space-y-2">
               <button
                 type="button"
                 disabled={!bookableShow}
                 aria-describedby={!bookableShow ? 'event-booking-status' : undefined}
                 onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
-                className="disabled:cursor-not-allowed disabled:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
+                className="disabled:cursor-not-allowed disabled:bg-[#899199] disabled:hover:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
               >
                 <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
                   confirmation_number
