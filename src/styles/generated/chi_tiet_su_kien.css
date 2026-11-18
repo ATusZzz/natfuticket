@@ -829,6 +829,9 @@ input:where([type='file']):focus {
 .block {
   display: block;
 }
+.inline-block {
+  display: inline-block;
+}
 .flex {
   display: flex;
 }
@@ -1179,6 +1182,9 @@ input:where([type='file']):focus {
 .break-words {
   overflow-wrap: break-word;
 }
+.break-all {
+  word-break: break-all;
+}
 .rounded {
   border-radius: 0.25rem;
 }
@@ -1262,6 +1268,10 @@ input:where([type='file']):focus {
 .border-\[\#424754\] {
   --tw-border-opacity: 1;
   border-color: rgb(66 71 84 / var(--tw-border-opacity, 1));
+}
+.border-\[\#C94932\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(201 73 50 / var(--tw-border-opacity, 1));
 }
 .border-\[\#E2DED5\] {
   --tw-border-opacity: 1;
@@ -2553,6 +2563,8 @@ input:where([type='file']):focus {
 .disabled\:hover\:bg-\[\#899199\]:hover:disabled {
   --tw-bg-opacity: 1;
   background-color: rgb(137 145 153 / var(--tw-bg-opacity, 1));
+.disabled\:opacity-50:disabled {
+  opacity: 0.5;
 }
 .group:hover .group-hover\:pointer-events-auto {
   pointer-events: auto;

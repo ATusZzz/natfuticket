@@ -1,0 +1,290 @@
+import { useEffect, useState } from 'react';
+import AppLink from '../common/AppLink.jsx';
+import Icon from '../common/Icon.jsx';
+import BookingStatusBadge from './BookingStatusBadge.jsx';
+import { formatVND } from '../../utils/classes.js';
+import { formatShowTime } from '../../utils/eventDetails.js';
+import { cancelBooking, fetchBooking } from '../../services/bookings.js';
+
+const reasons = {
+  HOLD_EXPIRED: 'Hết thời gian giữ vé',
+  USER_CANCELLED: 'Bạn đã hủy đơn',
+  EVENT_CANCELLED: 'Sự kiện hoặc suất diễn đã hủy',
+};
+
+function EventInformation({ booking, compact }) {
+  return (
+    <section aria-label="Sự kiện đã đặt" className={compact ? 'space-y-3' : 'space-y-4'}>
+      <div className="space-y-1">
+        <h2
+          className={
+            'break-words text-xl font-extrabold leading-snug text-[#20252B] ' + (compact ? '' : 'sm:text-2xl')
+          }
+        >
+          {booking.eventTitle}
+        </h2>
+        <p className="text-sm font-semibold text-[#68727C]">{booking.showName}</p>
+      </div>
+      <dl className={'rounded-xl bg-[#F6F4EF] ' + (compact ? 'space-y-2 p-3' : 'space-y-3 p-4')}>
+        {[
+          ['calendar_month', 'Thời gian', formatShowTime(booking.startsAt)],
+          ['location_on', 'Địa điểm', booking.venueName],
+        ].map(([icon, label, value]) => (
+          <div key={label} className="flex items-start gap-3">
+            <Icon className="mt-0.5 shrink-0 text-xl text-[#C94932]" aria-hidden="true">
+              {icon}
+            </Icon>
+            <div className="min-w-0 space-y-1">
+              <dt className="text-xs text-[#68727C]">{label}</dt>
+              <dd className="break-words text-sm font-semibold leading-relaxed text-[#414A52]">{value}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function BuyerInformation({ booking, compact }) {
+  return (
+    <section aria-label="Thông tin người mua" className="space-y-3">
+      <h3 className="text-sm font-bold text-[#20252B]">Thông tin người mua</h3>
+      <dl className={compact ? 'space-y-2 text-sm' : 'space-y-3 text-sm'}>
+        {[
+          ['Họ và tên', booking.contactName],
+          ['Email', booking.contactEmail],
+          ['Số điện thoại', booking.contactPhone],
+          ['Ngày đặt', formatShowTime(booking.bookingDate)],
+        ].map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
+            <dt className="text-[#68727C]">{label}</dt>
+            <dd className="break-words font-medium text-[#414A52]">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function OrderSummary({ booking, compact }) {
+  return (
+    <section
+      aria-label="Vé và tổng tiền"
+      className="min-w-0 overflow-hidden rounded-xl border border-[#E2DED5]"
+    >
+      <h3
+        className={
+          'border-b border-[#E2DED5] bg-[#F6F4EF] px-4 text-sm font-bold text-[#20252B] ' +
+          (compact ? 'py-2' : 'py-3')
+        }
+      >
+        Vé đã chọn
+      </h3>
+      <ul className="divide-y divide-[#EEEAE2] px-4">
+        {booking.items.map((item) => (
+          <li
+            key={item.ticketTypeId}
+            className={'flex items-start justify-between gap-3 ' + (compact ? 'py-3' : 'py-4')}
+          >
+            <div className="min-w-0 space-y-1">
+              <p className="break-words text-sm font-semibold text-[#20252B]">{item.name}</p>
+              <p className="text-xs leading-relaxed text-[#68727C]">
+                {item.quantity} vé × {formatVND(item.unitPrice)}
+              </p>
+            </div>
+            <strong className="shrink-0 text-sm tabular-nums text-[#414A52]">
+              {formatVND(item.subtotal)}
+            </strong>
+          </li>
+        ))}
+      </ul>
+      <dl
+        className={
+          'border-t border-[#EEEAE2] px-4 text-sm ' + (compact ? 'space-y-2 py-3' : 'space-y-3 py-4')
+        }
+      >
+        <div className="flex justify-between gap-3">
+          <dt className="text-[#68727C]">Tiền vé</dt>
+          <dd className="font-medium tabular-nums text-[#414A52]">{formatVND(booking.subtotal)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-[#68727C]">
+            Phí nền tảng{booking.platformFeePercent != null ? ` (${booking.platformFeePercent}%)` : ''}
+          </dt>
+          <dd className="font-medium tabular-nums text-[#414A52]">{formatVND(booking.platformFeeAmount)}</dd>
+        </div>
+      </dl>
+      <div
+        className={
+          'flex flex-wrap items-center justify-between gap-2 border-t border-[#F1D7CB] bg-[#FFF3EC] px-4 ' +
+          (compact ? 'py-3' : 'py-4')
+        }
+      >
+        <span className="text-sm font-semibold text-[#783A28]">Tổng thanh toán</span>
+        <strong className="text-2xl font-extrabold tabular-nums text-[#A93624]">
+          {formatVND(booking.totalAmount)}
+        </strong>
+      </div>
+    </section>
+  );
+}
+
+function HoldNotice({ remaining }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F0D7A0] bg-[#FFF8E9] p-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FBEAC1] text-[#805C18] sm:flex">
+          <Icon className="text-xl" aria-hidden="true">
+            schedule
+          </Icon>
+        </span>
+        <div className="space-y-1">
+          <p className="text-sm font-bold text-[#715016]">
+            {remaining > 0 ? 'Thời gian giữ vé' : 'Đã hết thời gian giữ vé'}
+          </p>
+          <p className="text-xs leading-relaxed text-[#805C18]">
+            {remaining > 0 ? 'Vé đang được giữ cho bạn' : 'Đang cập nhật trạng thái đơn…'}
+          </p>
+        </div>
+      </div>
+      <p
+        role="timer"
+        aria-label="Thời gian giữ vé còn lại"
+        className="shrink-0 text-2xl font-extrabold leading-none tabular-nums tracking-wide text-[#805C18] sm:text-3xl"
+      >
+        {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
+      </p>
+    </div>
+  );
+}
+
+export default function BookingDetails({ booking, onChange, embedded = false }) {
+  const [remaining, setRemaining] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    const deadline = performance.now() + Date.parse(booking.expiresAt) - Date.parse(booking.serverTime);
+    let refreshed = false;
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      setRemaining(seconds);
+      if (!seconds && booking.status === 'PENDING' && !refreshed) {
+        refreshed = true;
+        fetchBooking(booking.bookingCode)
+          .then(onChange)
+          .catch((e) => setError(e.message));
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [booking.bookingCode, booking.expiresAt, booking.serverTime, booking.status, onChange]);
+  async function cancel() {
+    setBusy(true);
+    setError('');
+    try {
+      onChange(await cancelBooking(booking.bookingCode));
+      setConfirming(false);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section
+      className={
+        embedded
+          ? 'space-y-4 p-4 sm:p-5'
+          : 'space-y-6 rounded-2xl border border-[#E2DED5] bg-white p-4 shadow-[0_4px_18px_rgba(32,37,43,0.04)] sm:p-7'
+      }
+      aria-label="Chi tiết đơn đặt vé"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEAE2] pb-4">
+        <BookingStatusBadge status={booking.status} cancelReason={booking.cancelReason} />
+        <p className="min-w-0 break-all text-xs text-[#68727C]">
+          Mã đơn <span className="ml-1 font-semibold text-[#414A52]">{booking.bookingCode}</span>
+        </p>
+      </div>
+      {booking.status === 'PENDING' && <HoldNotice remaining={remaining} />}
+      <div className={embedded ? 'space-y-4' : 'space-y-6'}>
+        <div className={'min-w-0 ' + (embedded ? 'space-y-4' : 'space-y-5')}>
+          <EventInformation booking={booking} compact={embedded} />
+          <div className={'border-t border-[#EEEAE2] ' + (embedded ? 'pt-4' : 'pt-5')}>
+            <BuyerInformation booking={booking} compact={embedded} />
+          </div>
+        </div>
+        <OrderSummary booking={booking} compact={embedded} />
+      </div>
+      {booking.cancelReason && (
+        <p className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] px-4 py-3 text-sm font-medium text-[#68727C]">
+          {reasons[booking.cancelReason]}
+        </p>
+      )}
+      {!!booking.payments?.length && (
+        <div className="space-y-3 rounded-xl border border-[#BDE0CB] bg-[#EEF8F1] p-4">
+          <h3 className="text-sm font-bold text-[#276545]">Thông tin thanh toán</h3>
+          {booking.payments.map((payment) => (
+            <p key={payment.transactionCode} className="break-words text-sm leading-relaxed text-[#414A52]">
+              {payment.transactionCode} · {payment.method} · {payment.status} · {formatVND(payment.amount)}
+              {payment.paidAt ? ' · ' + formatShowTime(payment.paidAt) : ''}
+            </p>
+          ))}
+        </div>
+      )}
+      {booking.status === 'PENDING' && (
+        <div className="border-t border-[#EEEAE2] pt-4">
+          {!confirming ? (
+            <button
+              type="button"
+              disabled={busy || remaining <= 0}
+              onClick={() => setConfirming(true)}
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D8D2C8] px-5 py-2 text-sm font-semibold text-[#68727C] hover:border-[#C94932] hover:bg-[#FFF3EC] hover:text-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] disabled:opacity-50"
+            >
+              Hủy đơn
+            </button>
+          ) : (
+            <div className="space-y-3 rounded-xl border border-[#F1D7CB] bg-[#FFF3EC] p-4">
+              <p className="text-sm font-semibold text-[#783A28]">Bạn muốn hủy đơn này?</p>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={cancel}
+                  className="vv-cta-text min-h-11 rounded-full bg-[#C94932] px-5 py-2 text-sm font-semibold text-white hover:bg-[#A93624] disabled:opacity-50"
+                >
+                  {busy ? 'Đang hủy…' : 'Xác nhận hủy'}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setConfirming(false)}
+                  className="min-h-11 rounded-full border border-[#D8D2C8] bg-white px-5 py-2 text-sm font-semibold text-[#414A52] disabled:opacity-50"
+                >
+                  Quay lại
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="rounded-xl bg-[#FAE8E1] p-4 text-sm text-[#A93624]">
+          {error}
+        </p>
+      )}
+      {!embedded && (
+        <AppLink
+          to="/ve-cua-toi?tab=bookings"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#A93624] hover:underline"
+        >
+          <Icon className="text-lg" aria-hidden="true">
+            arrow_back
+          </Icon>
+          Đơn đặt vé của tôi
+        </AppLink>
+      )}
+    </section>
+  );
+}

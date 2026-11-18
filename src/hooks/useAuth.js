@@ -133,7 +133,9 @@ export default function useAuth() {
         });
       } else {
         await refreshUser();
-        if (mountedRef.current) navigate('/home', { replace: true });
+        const returnTo = location.state?.returnTo;
+        const target = typeof returnTo === 'string' && /^\/(thanh-toan|ve-cua-toi)(?:[?#]|$)/.test(returnTo) ? returnTo : '/home';
+        if (mountedRef.current) navigate(target, { replace: true });
       }
     } catch (error) {
       if (mountedRef.current) {
