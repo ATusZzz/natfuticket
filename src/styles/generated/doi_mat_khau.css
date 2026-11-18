@@ -753,9 +753,6 @@ input:where([type='file']):focus {
 .mb-5 {
   margin-bottom: 1.25rem;
 }
-.mb-6 {
-  margin-bottom: 1.5rem;
-}
 .mb-space-md {
   margin-bottom: 1rem;
 }
@@ -1384,9 +1381,6 @@ input:where([type='file']):focus {
 .text-\[14px\] {
   font-size: 14px;
 }
-.text-\[16px\] {
-  font-size: 16px;
-}
 .text-\[18px\] {
   font-size: 18px;
 }
@@ -1457,9 +1451,6 @@ input:where([type='file']):focus {
 }
 .tracking-\[0\.16em\] {
   letter-spacing: 0.16em;
-}
-.tracking-\[0\.18em\] {
-  letter-spacing: 0.18em;
 }
 .tracking-tight {
   letter-spacing: -0.025em;

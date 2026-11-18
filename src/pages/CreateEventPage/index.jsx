@@ -91,15 +91,11 @@ function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus }) {
               </div>
             )}
             <p className="mt-1 text-xs leading-5 text-[#68727C]">
-              Bước {step + 1} / {creationSteps.length}. Bản nháp chỉ nằm trên trình duyệt này.
+              Bước {step + 1} / {creationSteps.length}
             </p>
           </div>
         </div>
       </section>
-      <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#E7E2D8] bg-[#F6F4EF] p-4 text-xs leading-5 text-[#59645D]">
-        <Icon className="mt-0.5 shrink-0 text-[18px] text-[#A93624]" aria-hidden="true">info</Icon>
-        <p>Demo Frontend: lưu bản nháp trên trình duyệt, chưa gửi sự kiện hoặc yêu cầu duyệt lên máy chủ.</p>
-      </div>
     </aside>
   );
 }

@@ -73,7 +73,7 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
           <p className="mt-1 text-sm leading-6">
             {completed
               ? statusCfg.description
-              : 'Xem lại thông tin bên dưới. Bản nháp lưu trên trình duyệt; chưa gửi lên máy chủ.'}
+              : 'Xem lại thông tin sự kiện bên dưới trước khi lưu hoặc gửi kiểm duyệt.'}
           </p>
         </div>
       </div>
@@ -182,17 +182,12 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
               type="button"
               disabled={saving}
               onClick={onSaveDraft}
-              className="group flex flex-col items-start gap-3 rounded-2xl border border-[#E7E2D8] bg-[#F6F4EF] p-4 text-left transition hover:border-[#C94932]/30 hover:bg-[#FAE8E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C94932] disabled:opacity-60"
+              className="group flex items-center gap-3 rounded-2xl border border-[#E7E2D8] bg-[#F6F4EF] p-4 text-left transition hover:border-[#C94932]/30 hover:bg-[#FAE8E1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C94932] disabled:opacity-60"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E2D8] bg-white text-[#68727C] group-hover:border-[#C94932]/20 group-hover:text-[#C94932]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E7E2D8] bg-white text-[#68727C] group-hover:border-[#C94932]/20 group-hover:text-[#C94932]">
                 <Icon className="material-symbols-outlined text-[22px]" aria-hidden="true">save</Icon>
               </span>
-              <div>
-                <p className="font-bold text-[#20252B]">Lưu nháp</p>
-                <p className="mt-0.5 text-xs leading-5 text-[#68727C]">
-                  Lưu ở trạng thái <strong>DRAFT</strong>. Bạn có thể tiếp tục chỉnh sửa sau.
-                </p>
-              </div>
+              <p className="font-bold text-[#20252B]">Lưu nháp</p>
             </button>
 
             {/* Gửi kiểm duyệt — Main Flow bước 5–6 [21]: Event = PENDING_REVIEW */}
@@ -200,25 +195,13 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
               type="button"
               disabled={saving}
               onClick={onSubmitForReview}
-              className="group flex flex-col items-start gap-3 rounded-2xl border border-[#C94932]/30 bg-[#FAE8E1] p-4 text-left transition hover:bg-[#C94932] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C94932] disabled:opacity-60"
+              className="group flex items-center gap-3 rounded-2xl border border-[#C94932]/30 bg-[#FAE8E1] p-4 text-left transition hover:bg-[#C94932] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C94932] disabled:opacity-60"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C94932]/30 bg-white text-[#C94932] group-hover:border-white/30 group-hover:bg-white/20 group-hover:text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C94932]/30 bg-white text-[#C94932] group-hover:border-white/30 group-hover:bg-white/20 group-hover:text-white">
                 <Icon className="material-symbols-outlined text-[22px]" aria-hidden="true">send</Icon>
               </span>
-              <div>
-                <p className="font-bold text-[#20252B] group-hover:text-white">Gửi kiểm duyệt</p>
-                <p className="mt-0.5 text-xs leading-5 text-[#68727C] group-hover:text-white/80">
-                  Chuyển sang <strong className="group-hover:text-white">PENDING_REVIEW</strong>. Admin sẽ xem xét sự kiện của bạn.
-                </p>
-              </div>
+              <p className="font-bold text-[#20252B] group-hover:text-white">Gửi kiểm duyệt</p>
             </button>
-          </div>
-
-          <div className="flex items-start gap-2.5 border-t border-[#E7E2D8] bg-[#F6F4EF] px-5 py-3.5">
-            <Icon className="material-symbols-outlined mt-0.5 shrink-0 text-[16px] text-[#68727C]" aria-hidden="true">info</Icon>
-            <p className="text-xs leading-5 text-[#68727C]">
-              Demo Frontend: dữ liệu lưu trên trình duyệt. Trong phiên bản thực tế, "Gửi kiểm duyệt" sẽ gửi API call đến Backend.
-            </p>
           </div>
         </div>
       )}

@@ -2013,10 +2013,6 @@ input:where([type='file']):focus {
 .text-\[var\(--vv-ink\)\] {
   color: var(--vv-ink);
 }
-.text-amber-300 {
-  --tw-text-opacity: 1;
-  color: rgb(252 211 77 / var(--tw-text-opacity, 1));
-}
 .text-amber-400 {
   --tw-text-opacity: 1;
   color: rgb(251 191 36 / var(--tw-text-opacity, 1));
@@ -2100,10 +2096,6 @@ input:where([type='file']):focus {
 .text-red-800 {
   --tw-text-opacity: 1;
   color: rgb(153 27 27 / var(--tw-text-opacity, 1));
-}
-.text-rose-300 {
-  --tw-text-opacity: 1;
-  color: rgb(253 164 175 / var(--tw-text-opacity, 1));
 }
 .text-slate-100 {
   --tw-text-opacity: 1;
@@ -2648,10 +2640,6 @@ input:where([type='file']):focus {
 
   .sm\:w-72 {
     width: 18rem;
-  }
-
-  .sm\:basis-full {
-    flex-basis: 100%;
   }
 
   .sm\:grid-cols-2 {
