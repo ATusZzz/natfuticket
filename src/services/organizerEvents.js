@@ -140,6 +140,7 @@ export async function fetchEventBookings(event, { keyword = '', status = '', tic
 export async function createEventStaff(event, data) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff`, data); }
 export async function fetchEventStaff(event, { signal } = {}) { return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff`, { signal }); }
 export async function deactivateEventStaff(event, accountId) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff/${encodeURIComponent(accountId)}/deactivate`, {}); }
+export async function resetEventStaffPassword(event, accountId, data) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff/${encodeURIComponent(accountId)}/reset-password`, data); }
 export async function fetchCheckInProgress(event, { signal } = {}) { return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/check-in-progress`, { signal }); }
 export async function checkInTicket(data) { return postJson('/api/check-in', data); }
 

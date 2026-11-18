@@ -1121,7 +1121,7 @@ export default function OrganizerDashboardPage() {
                           onClick={() => setStaffAccountsEvent(selectedEvent)}
                           className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:border-[#A93624]"
                         >
-                          Xóa tài khoản nhân viên
+                          Quản lý tài khoản nhân viên
                         </Button>
                       </div>
                     </div>
