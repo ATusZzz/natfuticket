@@ -1,4 +1,9 @@
 const paths = {
+  home: 'M12 3 2 12h3v9h6v-6h2v6h6v-9h3L12 3z',
+  receipt_long:
+    'M5 2 3 4v18l3-2 3 2 3-2 3 2 3-2 3 2V4l-2-2-2 2-2-2-2 2-2-2-2 2-2-2zm1 5h12v2H6zm0 4h12v2H6zm0 4h8v2H6z',
+  account_balance_wallet:
+    'M21 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v13a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-2h1V7h-1zM5 5h14v2H5a1 1 0 0 1 0-2zm14 14H4V9h15v2h-6v6h6zm1-4h-5v-2h5z',
   arrow_back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
   arrow_forward: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
   calendar_month: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h4v4H7z',

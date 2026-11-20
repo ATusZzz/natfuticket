@@ -5,6 +5,7 @@ import BookingStatusBadge from './BookingStatusBadge.jsx';
 import { formatVND } from '../../utils/classes.js';
 import { formatShowTime } from '../../utils/eventDetails.js';
 import { cancelBooking, fetchBooking } from '../../services/bookings.js';
+import { fetchPaymentInfo, payBooking, transactionReasons, refundStatuses } from '../../services/payments.js';
 
 const reasons = {
   HOLD_EXPIRED: 'Hết thời gian giữ vé',
@@ -163,6 +164,52 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [paymentInfo, setPaymentInfo] = useState(null);
+  const [paymentMessage, setPaymentMessage] = useState('');
+  useEffect(() => {
+    if (booking.status !== 'PENDING') {
+      setPaymentInfo(null);
+      return;
+    }
+    const a = new AbortController();
+    let timer;
+    fetchPaymentInfo(booking.bookingCode, a.signal)
+      .then((d) => {
+        if (!a.signal.aborted) setPaymentInfo(d);
+      })
+      .catch((e) => {
+        if (!a.signal.aborted) setError(e.message);
+      });
+    async function poll() {
+      try {
+        const updated = await fetchBooking(booking.bookingCode, a.signal);
+        if (!a.signal.aborted) onChange(updated);
+      } catch (e) {
+        if (!a.signal.aborted) setError(e.message);
+      }
+      if (!a.signal.aborted) timer = setTimeout(poll, 3000);
+    }
+    timer = setTimeout(poll, 3000);
+    return () => {
+      a.abort();
+      clearTimeout(timer);
+    };
+  }, [booking.bookingCode, booking.status, onChange]);
+  async function pay() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setPaymentMessage('');
+    try {
+      const result = await payBooking(booking.bookingCode);
+      setPaymentMessage(result.message);
+      onChange(await fetchBooking(booking.bookingCode));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   useEffect(() => {
     const deadline = performance.now() + Date.parse(booking.expiresAt) - Date.parse(booking.serverTime);
     let refreshed = false;
@@ -208,6 +255,17 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
         </p>
       </div>
       {booking.status === 'PENDING' && <HoldNotice remaining={remaining} />}
+      {booking.status === 'CONFIRMED' && (
+        <div
+          role="status"
+          className="rounded-xl border border-[#BDE0CB] bg-[#EEF8F1] p-4 text-sm text-[#276545]"
+        >
+          <strong>Đặt vé thành công.</strong> Vé của bạn đã sẵn sàng.
+          <AppLink to="/ve-cua-toi?tab=tickets" className="ml-2 font-semibold underline">
+            Xem vé của tôi
+          </AppLink>
+        </div>
+      )}
       <div className={embedded ? 'space-y-4' : 'space-y-6'}>
         <div className={'min-w-0 ' + (embedded ? 'space-y-4' : 'space-y-5')}>
           <EventInformation booking={booking} compact={embedded} />
@@ -227,14 +285,70 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
           <h3 className="text-sm font-bold text-[#276545]">Thông tin thanh toán</h3>
           {booking.payments.map((payment) => (
             <p key={payment.transactionCode} className="break-words text-sm leading-relaxed text-[#414A52]">
-              {payment.transactionCode} · {payment.method} · {payment.status} · {formatVND(payment.amount)}
+              {payment.transactionCode} · {payment.method === 'FREE' ? 'Miễn phí' : payment.method} ·{' '}
+              {formatVND(payment.amount)}
               {payment.paidAt ? ' · ' + formatShowTime(payment.paidAt) : ''}
+              {payment.reason && (
+                <span className="mt-2 block">
+                  {transactionReasons[payment.reason] || 'Giao dịch cần kiểm tra.'}
+                </span>
+              )}
+              {payment.refundStatus && (
+                <strong className="mt-2 block">
+                  {refundStatuses[payment.refundStatus]} · {formatVND(payment.refundAmount)}
+                </strong>
+              )}
             </p>
           ))}
         </div>
       )}
       {booking.status === 'PENDING' && (
         <div className="border-t border-[#EEEAE2] pt-4">
+          {paymentInfo && (
+            <div className="mb-5 space-y-3 rounded-xl bg-[#F6F4EF] p-4 text-sm">
+              <h3 className="text-base font-bold">Thanh toán</h3>
+              <img
+                alt="Mã QR chuyển khoản"
+                className="mx-auto w-56 max-w-full rounded-xl bg-white"
+                src={
+                  'https://qr.sepay.vn/img?' +
+                  new URLSearchParams({
+                    acc: paymentInfo.accountNumber,
+                    bank: 'ICB',
+                    amount: paymentInfo.amount,
+                    des: paymentInfo.paymentCode,
+                  })
+                }
+              />
+              <dl className="space-y-3">
+                {[
+                  ['Ngân hàng', paymentInfo.bankName],
+                  ['Chủ tài khoản', paymentInfo.accountName],
+                  ['Số tài khoản', paymentInfo.accountNumber],
+                  ['Số tiền', formatVND(paymentInfo.amount)],
+                  ['Nội dung chuyển khoản', paymentInfo.paymentCode],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs text-[#68727C]">{label}</dt>
+                    <dd className="mt-1 break-all font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-xs leading-5 text-[#68727C]">
+                Vui lòng chuyển đúng số tiền và nội dung thanh toán. Giao dịch thiếu hoặc thừa tiền sẽ không
+                được xác nhận tự động. Nếu chuyển sai, vui lòng liên hệ bộ phận hỗ trợ NATFU Ticket.
+              </p>
+              <button
+                type="button"
+                disabled={busy || remaining <= 0}
+                onClick={pay}
+                className="vv-cta-text min-h-12 w-full rounded-full bg-[#C94932] px-5 py-3 font-semibold text-white disabled:opacity-50"
+              >
+                {busy ? 'Đang xử lý…' : 'Thanh toán'}
+              </button>
+              {paymentMessage && <p role="status">{paymentMessage}</p>}
+            </div>
+          )}
           {!confirming ? (
             <button
               type="button"

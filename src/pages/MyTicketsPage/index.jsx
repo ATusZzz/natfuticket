@@ -21,9 +21,9 @@ const PANELS = {
 };
 
 export default function MyTicketsPage() {
-  const controller = useMyTickets();
   const [params, setParams] = useSearchParams();
   const activeTab = params.get('tab') || 'tickets';
+  const controller = useMyTickets(activeTab === 'tickets');
   const setActiveTab = (tab) => setParams({ tab });
   const Panel = PANELS[activeTab] ?? TicketDashboard;
 
