@@ -66,7 +66,7 @@ export default function CheckInPage() {
       const r = await checkInTicket({
         eventId: Number(event.id),
         showId: showId ? Number(showId) : null,
-        ticketCode: code,
+        qrToken: code,
       });
       setResult(r);
       setCode('');
@@ -118,12 +118,12 @@ export default function CheckInPage() {
               </Button>
             </section>
             <section className="rounded-2xl bg-white p-5">
-              <h2 className="font-bold">Nhập mã vé</h2>
+              <h2 className="font-bold">Mã QR đã quét</h2>
               <form onSubmit={submit} className="mt-4 space-y-3">
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Nhập mã vé"
+                  placeholder="Quét hoặc dán mã QR"
                   className="w-full rounded-xl border px-3 py-3"
                 />
                 <Button className="w-full rounded-xl bg-[#C94932] py-3 font-bold text-white">
