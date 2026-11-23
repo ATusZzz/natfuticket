@@ -1162,10 +1162,10 @@ export default function OrganizerDashboardPage() {
                 <p className="font-bold">Cảnh báo quan trọng trước khi hủy:</p>
                 <ul className="mt-1 list-disc space-y-1 pl-4">
                   <li>
-                    Trạng thái sự kiện sẽ chuyển sang <strong>CANCELLED (Đã hủy)</strong> và ngừng mở bán vé ngay lập tức.
+                    Trạng thái sự kiện sẽ chuyển sang <strong>Đã hủy</strong> và ngừng mở bán vé ngay lập tức.
                   </li>
                   <li>
-                    Tất cả các suất diễn (Show) chưa diễn ra của sự kiện sẽ được chuyển sang trạng thái <strong>CANCELLED</strong>.
+                    Tất cả các suất diễn (Show) chưa diễn ra của sự kiện sẽ được chuyển sang trạng thái <strong>Đã hủy</strong>.
                   </li>
                   <li>
                     Thao tác này không thể hoàn tác sau khi xác nhận.
