@@ -252,7 +252,6 @@ export default function useEventCreation() {
       goToStep(invalid);
       return;
     }
-    setEventStatus('PENDING_REVIEW');
     savingRef.current = true;
     setSaving(true);
     setStatus('');
@@ -260,13 +259,16 @@ export default function useEventCreation() {
     try {
       // UC[21] bước 6: máy chủ kiểm tra dữ liệu và cập nhật Event = PENDING_REVIEW.
       const result = await createEvent(draft, 'PENDING_REVIEW', serverDraftId.current);
+      if (result.status !== 'PENDING_REVIEW')
+        throw new ApiError('Máy chủ chưa xác nhận trạng thái chờ kiểm duyệt. Vui lòng thử lại.');
       serverDraftId.current = null;
       // Sự kiện đã nằm trên máy chủ: xóa bản nháp cục bộ để không gửi trùng.
       await writeEventDraft(null).catch(() => {});
       if (!mounted.current) return;
+      // Only show the approval-success panel after the server has persisted the event.
+      setEventStatus('PENDING_REVIEW');
       setSavedAt(timestamp);
       if (revision.current === savedRevision) { setDirty(false); setCompleted(true); }
-      setStatus(result.message || 'Sự kiện đã được gửi kiểm duyệt. Admin sẽ xem xét và phê duyệt trong thời gian sớm nhất.');
     } catch (error) {
       if (mounted.current) {
         setEventStatus('DRAFT');

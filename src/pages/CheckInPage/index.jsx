@@ -18,6 +18,7 @@ export default function CheckInPage() {
   const [shows, setShows] = useState([]);
   const [showId, setShowId] = useState('');
   const [code, setCode] = useState('');
+  const [entrySource, setEntrySource] = useState('manual');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [camera, setCamera] = useState(false);
@@ -46,6 +47,7 @@ export default function CheckInPage() {
             const codes = await d.detect(video.current);
             if (codes[0]?.rawValue) {
               setCode(codes[0].rawValue);
+              setEntrySource('qr');
               setCamera(false);
             }
           }, 500);
@@ -60,16 +62,18 @@ export default function CheckInPage() {
   const submit = async (e) => {
     e.preventDefault();
     if (!event.id) return setError('Hãy mở Soát vé từ một sự kiện cụ thể.');
-    if (!code.trim()) return setError('Vui lòng nhập hoặc quét mã vé.');
+    if (!code.trim()) return setError('Vui lòng nhập mã vé hoặc quét mã QR.');
     try {
       setError('');
+      const reference = code.trim();
       const r = await checkInTicket({
         eventId: Number(event.id),
         showId: showId ? Number(showId) : null,
-        qrToken: code,
+        ...(entrySource === 'qr' ? { qrToken: reference } : { ticketCode: reference }),
       });
       setResult(r);
       setCode('');
+      setEntrySource('manual');
     } catch (x) {
       setResult(null);
       setError(x.message || 'Không thể check-in vé.');
@@ -118,12 +122,15 @@ export default function CheckInPage() {
               </Button>
             </section>
             <section className="rounded-2xl bg-white p-5">
-              <h2 className="font-bold">Mã QR đã quét</h2>
+              <h2 className="font-bold">Nhập mã vé</h2>
               <form onSubmit={submit} className="mt-4 space-y-3">
                 <input
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="Quét hoặc dán mã QR"
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setEntrySource('manual');
+                  }}
+                  placeholder="Nhập mã vé"
                   className="w-full rounded-xl border px-3 py-3"
                 />
                 <Button className="w-full rounded-xl bg-[#C94932] py-3 font-bold text-white">
