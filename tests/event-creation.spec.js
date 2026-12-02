@@ -124,6 +124,26 @@ async function assertNoOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
+test('venue capacity error appears beside ticket quantity and clears after correction', async ({ page }) => {
+  await mockEventCreationApis(page);
+  await page.goto(route);
+  await enterInformation(page);
+  await page.locator('[id="venue.capacity"]').fill('10');
+  await continueStep(page);
+  const panel = showPanel(page, 1);
+  await enterShow(panel);
+  const ticket = panel.getByRole('group', { name: 'Loại vé 1', exact: true });
+  const quantity = ticket.getByLabel(/^Tổng số vé/);
+  await quantity.fill('11');
+  await continueStep(page);
+  await expect(quantity).toHaveAttribute('aria-invalid', 'true');
+  await expect(quantity).toBeFocused();
+  await expect(ticket.getByText('Tổng số vé của suất diễn là 11, vượt sức chứa 10 người. Vui lòng giảm số lượng vé.')).toBeVisible();
+  await quantity.fill('10');
+  await continueStep(page);
+  await expect(page).toHaveURL(/step=review/);
+});
+
 async function captureStep(page, step, width) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(async () => {

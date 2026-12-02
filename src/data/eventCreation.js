@@ -90,12 +90,8 @@ export function validateCreationStep(draft, step) {
         errors[`${key}.end`] = 'Thời gian kết thúc phải sau thời gian bắt đầu.';
       if (!show.tickets.length) errors[`${key}.tickets`] = 'Suất diễn cần ít nhất một loại vé.';
 
-      // Exception Flow [22]: tổng số vé không được vượt sức chứa Venue
       const venueCapacity = draft.venue.capacity ? Number(draft.venue.capacity) : Infinity;
       const totalTickets = show.tickets.reduce((sum, t) => sum + (Number(t.totalQuantity) || 0), 0);
-      if (Number.isFinite(venueCapacity) && venueCapacity > 0 && totalTickets > venueCapacity) {
-        errors[`${key}.tickets`] = `Tổng số vé (${totalTickets.toLocaleString('vi-VN')}) vượt sức chứa địa điểm (${venueCapacity.toLocaleString('vi-VN')} người) theo Exception Flow [22].`;
-      }
 
       const names = show.tickets.map((ticket) => ticket.name.trim().toLocaleLowerCase('vi-VN'));
       show.tickets.forEach((ticket, index) => {
@@ -116,6 +112,12 @@ export function validateCreationStep(draft, step) {
         if (!Number.isFinite(saleEnd) || saleEnd <= saleStart || saleEnd > start)
           errors[`${ticketKey}.saleEnd`] = 'Đóng bán phải sau mở bán và không muộn hơn giờ bắt đầu suất diễn.';
       });
+      if (show.tickets.length && Number.isFinite(venueCapacity) && venueCapacity > 0 && totalTickets > venueCapacity) {
+        const quantityKey = `${key}.tickets.${show.tickets[0].id}.totalQuantity`;
+        if (!errors[quantityKey]) {
+          errors[quantityKey] = `Tổng số vé của suất diễn là ${totalTickets.toLocaleString('vi-VN')}, vượt sức chứa ${venueCapacity.toLocaleString('vi-VN')} người. Vui lòng giảm số lượng vé.`;
+        }
+      }
     });
   }
   return errors;
