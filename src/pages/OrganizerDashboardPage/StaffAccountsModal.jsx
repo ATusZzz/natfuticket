@@ -75,7 +75,7 @@ export default function StaffAccountsModal({ event, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#20252B]/55 p-4" onMouseDown={(eventMouse) => eventMouse.target === eventMouse.currentTarget && onClose()}>
-      <section role="dialog" aria-modal="true" aria-labelledby="staff-management-title" className="w-full max-w-4xl rounded-[24px] bg-white p-6 shadow-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="staff-management-title" className="fixed bottom-[2vh] left-1/2 h-[86vh] w-[calc(100%-2rem)] max-w-[1165px] -translate-x-1/2 overflow-y-auto rounded-[24px] border border-[#E2DED5] bg-white p-6 shadow-2xl">
         <div className="flex justify-between gap-3">
           <div>
             <h2 id="staff-management-title" className="text-xl font-bold">Quản lý tài khoản nhân viên</h2>
