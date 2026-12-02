@@ -775,26 +775,19 @@ export default function OrganizerDashboardPage() {
               aria-labelledby="selected-event-management-title"
               aria-label={`Quản lý sự kiện ${selectedEvent.title}`}
               tabIndex={-1}
-              className="fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[24px] border border-[#E2DED5] bg-white shadow-2xl focus:outline-none"
+              className="fixed bottom-[2vh] left-1/2 z-50 flex h-[86vh] w-[calc(100%-2rem)] max-w-[1165px] -translate-x-1/2 flex-col overflow-hidden rounded-[24px] border border-[#E2DED5] bg-white shadow-2xl focus:outline-none"
             >
               {/* Panel Header */}
-              <div className="flex items-start justify-between gap-4 border-b border-[#E2DED5] bg-[#F6F4EF] px-5 py-4 sm:px-6">
+              <div className="flex items-start justify-between gap-4 border-b border-[#E2DED5] bg-[#F6F4EF] px-5 py-3 sm:px-6">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#C94932]">
+                    <span className="text-sm font-bold uppercase tracking-wider text-[#C94932]">
                       Bảng điều khiển sự kiện
-                    </span>
-                    <span
-                      data-drawer-event-status={selectedEvent.status}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${selectedStatusMeta.badgeClass}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${selectedStatusMeta.dotClass}`} />
-                      {selectedStatusMeta.label}
                     </span>
                   </div>
                   <h2
                     id="selected-event-management-title"
-                    className="mt-1.5 text-xl font-bold leading-snug text-[#20252B] sm:text-2xl"
+                    className="mt-1 text-xl font-bold leading-snug text-[#20252B] sm:text-2xl"
                   >
                     {selectedEvent.title}
                   </h2>
@@ -806,7 +799,7 @@ export default function OrganizerDashboardPage() {
                   type="button"
                   aria-label="Đóng bảng quản lý sự kiện"
                   onClick={closeEventDrawer}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] transition-colors hover:border-[#C94932] hover:text-[#C94932] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-white px-4 py-2.5 text-sm font-semibold text-[#20252B] transition-colors hover:border-[#C94932] hover:text-[#C94932] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]"
                 >
                   <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                     close
@@ -816,28 +809,14 @@ export default function OrganizerDashboardPage() {
               </div>
 
               {/* Panel Scrollable Content */}
-              <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
                 {/* Tóm tắt thông tin sự kiện đang chọn + Các hành động nhanh */}
-                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2DED5] bg-[#F6F4EF] p-4 lg:flex-row lg:items-center">
-                  <div className="flex items-start gap-4">
-                    {selectedEvent.thumbnailUrl ? (
-                      <img
-                        src={selectedEvent.thumbnailUrl}
-                        alt={`Ảnh đại diện ${selectedEvent.title}`}
-                        className="h-16 w-24 shrink-0 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#D5CFC2] bg-[#F0EEE8] text-[#68727C]">
-                        <Icon className="material-symbols-outlined text-2xl" aria-hidden="true">
-                          event
-                        </Icon>
-                      </div>
-                    )}
-
-                    <dl className="min-w-0 flex-1 space-y-1.5 text-xs text-[#414A52]">
+                <div className="flex flex-col gap-3 rounded-2xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                    <dl className="min-w-0 flex-1 space-y-1 text-lg leading-6 text-[#414A52]">
                       <div className="flex items-start gap-1.5">
                         <Icon
-                          className="material-symbols-outlined mt-0.5 text-sm text-[#C94932]"
+                          className="material-symbols-outlined mt-0.5 text-lg text-[#C94932]"
                           aria-hidden="true"
                         >
                           schedule
@@ -851,7 +830,7 @@ export default function OrganizerDashboardPage() {
                       </div>
                       <div className="flex items-start gap-1.5">
                         <Icon
-                          className="material-symbols-outlined mt-0.5 text-sm text-[#C94932]"
+                          className="material-symbols-outlined mt-0.5 text-lg text-[#C94932]"
                           aria-hidden="true"
                         >
                           location_on
@@ -865,15 +844,22 @@ export default function OrganizerDashboardPage() {
                         </div>
                       </div>
                     </dl>
+                    <span
+                      data-drawer-event-status={selectedEvent.status}
+                      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-base font-bold ${selectedStatusMeta.badgeClass}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${selectedStatusMeta.dotClass}`} />
+                      {selectedStatusMeta.label}
+                    </span>
                   </div>
 
                   {/* Hành động nhanh trên sự kiện */}
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-1 gap-2 border-t border-[#E2DED5] pt-3 sm:grid-cols-3">
                     {(selectedEvent.status === 'PUBLISHED' ||
                       selectedEvent.status === 'COMPLETED') && (
                       <AppLink
                         to={`/chi-tiet-su-kien?event=${encodeURIComponent(selectedEvent.slug || selectedEvent.id)}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E2DED5] bg-white px-4 py-2.5 text-sm font-semibold text-[#20252B] hover:border-[#C94932]"
                       >
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                           visibility
@@ -885,7 +871,7 @@ export default function OrganizerDashboardPage() {
                     {selectedEvent.status === 'DRAFT' && (
                       <AppLink
                         to="/tao-su-kien?step=info"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#C94932]/40 bg-[#FAE8E1] px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:bg-[#C94932] hover:text-white"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#C94932]/40 bg-[#FAE8E1] px-4 py-2.5 text-sm font-semibold text-[#A93624] hover:bg-[#C94932] hover:text-white"
                       >
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                           edit_note
@@ -897,13 +883,13 @@ export default function OrganizerDashboardPage() {
                     {checkInAvailable ? (
                       <AppLink
                         to={`/soat-ve?event=${encodeURIComponent(selectedEvent.id)}&eventName=${encodeURIComponent(selectedEvent.title)}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#C94932] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#A93624]"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C94932] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#A93624]"
                       >
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">qr_code_scanner</Icon>
                         Soát vé
                       </AppLink>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-3.5 py-2 text-xs font-semibold text-[#68727C]">
+                      <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-4 py-2.5 text-center text-sm font-semibold text-[#68727C]">
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">schedule</Icon>
                         Chưa đến ngày soát vé
                       </span>
@@ -914,7 +900,7 @@ export default function OrganizerDashboardPage() {
                         type="button"
                         data-testid="panel-cancel-event-btn"
                         onClick={() => openCancelModal(selectedEvent)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-800 hover:bg-red-100"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-800 hover:bg-red-100"
                       >
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                           cancel
@@ -922,7 +908,7 @@ export default function OrganizerDashboardPage() {
                         Hủy sự kiện
                       </Button>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-3.5 py-2 text-xs font-semibold text-[#68727C]">
+                      <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-4 py-2.5 text-center text-sm font-semibold text-[#68727C]">
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                           block
                         </Icon>
@@ -942,11 +928,11 @@ export default function OrganizerDashboardPage() {
                 )}
 
                 {/* 9 Chức năng quản lý liên quan theo đúng đặc tả UC[23] Main Flow 4 */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                   {/* 1. Track Ticket Quantity */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Theo dõi số lượng vé
                       </h3>
                       <Icon
@@ -956,23 +942,25 @@ export default function OrganizerDashboardPage() {
                         confirmation_number
                       </Icon>
                     </div>
-                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
-                      {selectedEvent.soldTickets.toLocaleString('vi-VN')} /{' '}
-                      {selectedEvent.totalTickets.toLocaleString('vi-VN')} vé
-                    </p>
-                    <p className="mt-1 text-xs text-[#68727C]">
-                      Còn lại:{' '}
-                      {Math.max(
-                        0,
-                        selectedEvent.totalTickets - selectedEvent.soldTickets,
-                      ).toLocaleString('vi-VN')}{' '}
-                      vé
-                    </p>
+                    <div className="flex flex-1 flex-col justify-center py-1">
+                      <p className="text-lg font-extrabold text-[#A93624]">
+                        {selectedEvent.soldTickets.toLocaleString('vi-VN')} /{' '}
+                        {selectedEvent.totalTickets.toLocaleString('vi-VN')} vé
+                      </p>
+                      <p className="text-lg font-bold leading-6 text-[#276545]">
+                        Còn lại:{' '}
+                        {Math.max(
+                          0,
+                          selectedEvent.totalTickets - selectedEvent.soldTickets,
+                        ).toLocaleString('vi-VN')}{' '}
+                        vé
+                      </p>
+                    </div>
                     <Button
                       type="button"
                       data-testid="track-ticket-quantity-btn"
                       onClick={() => setTicketQuantityEvent(selectedEvent)}
-                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -980,9 +968,9 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 2. Monitor Ticket Sales Status */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Trạng thái bán vé
                       </h3>
                       <Icon
@@ -992,17 +980,19 @@ export default function OrganizerDashboardPage() {
                         sensors
                       </Icon>
                     </div>
-                    <p className="mt-2 text-sm font-bold text-[#20252B]">
-                      {selectedStatusMeta.salesStatus}
-                    </p>
-                    <p className="mt-1 text-xs text-[#68727C]">
-                      Số suất diễn: {selectedEvent.showCount || 0} suất
-                    </p>
+                    <div className="flex flex-1 flex-col justify-center py-1">
+                      <p className="text-lg font-bold leading-6 text-[#A93624]">
+                        {selectedStatusMeta.salesStatus}
+                      </p>
+                      <p className="text-lg font-bold leading-6 text-[#276545]">
+                        Số suất diễn: {selectedEvent.showCount || 0} suất
+                      </p>
+                    </div>
                     <Button
                       type="button"
                       data-testid="monitor-ticket-sales-status-btn"
                       onClick={() => setTicketSalesStatusEvent(selectedEvent)}
-                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -1010,9 +1000,9 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 3. View Event Revenue */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Doanh thu sự kiện
                       </h3>
                       <Icon
@@ -1022,14 +1012,14 @@ export default function OrganizerDashboardPage() {
                         payments
                       </Icon>
                     </div>
-                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
+                    <p className="flex flex-1 items-center py-1 text-lg font-extrabold text-[#A93624]">
                       {formatVND(selectedEvent.revenue)}
                     </p>
                     <Button
                       type="button"
                       data-testid="view-event-revenue-btn"
                       onClick={() => setEventRevenueEvent(selectedEvent)}
-                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem chi tiết
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon>
@@ -1037,9 +1027,9 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 4. View Event Statistics */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Thống kê sự kiện
                       </h3>
                       <Icon
@@ -1049,16 +1039,16 @@ export default function OrganizerDashboardPage() {
                         monitoring
                       </Icon>
                     </div>
-                    <p className="mt-2 text-lg font-extrabold text-[#20252B]">
+                    <p className="flex flex-1 items-center py-1 text-lg font-extrabold text-[#A93624]">
                       Tỷ lệ lấp đầy: {fillRate}%
                     </p>
-                    <Button type="button" data-testid="view-event-statistics-btn" onClick={() => setEventStatisticsEvent(selectedEvent)} className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]">Xem chi tiết<Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon></Button>
+                    <Button type="button" data-testid="view-event-statistics-btn" onClick={() => setEventStatisticsEvent(selectedEvent)} className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]">Xem chi tiết<Icon className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</Icon></Button>
                   </article>
 
                   {/* 5. Manage Event Bookings */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Quản lý đơn đặt vé
                       </h3>
                       <Icon
@@ -1071,16 +1061,16 @@ export default function OrganizerDashboardPage() {
                     <Button
                       type="button"
                       onClick={() => setEventBookingsEvent(selectedEvent)}
-                       className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                       className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem danh sách đơn đặt vé
                     </Button>
                   </article>
 
                   {/* 6. View Check-in Progress */}
-                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4">
+                  <article className="flex flex-col rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Tiến độ soát vé
                       </h3>
                       <Icon
@@ -1093,7 +1083,7 @@ export default function OrganizerDashboardPage() {
                     <Button
                       type="button"
                       onClick={() => setCheckInProgressEvent(selectedEvent)}
-                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1.5 text-xs font-semibold text-[#C94932] hover:border-[#C94932]"
+                      className="mt-auto inline-flex items-center gap-1 rounded-lg border border-[#E2DED5] bg-white px-3 py-1 text-base font-semibold text-[#C94932] hover:border-[#C94932]"
                     >
                       Xem tiến độ
                       <Icon className="material-symbols-outlined text-sm" aria-hidden="true">
@@ -1103,23 +1093,23 @@ export default function OrganizerDashboardPage() {
                   </article>
 
                   {/* 7 & 8. Create Staff Account & Delete Staff Account */}
-                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-4 sm:col-span-2 lg:col-span-3">
+                  <article className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] p-3 sm:col-span-2 lg:col-span-3">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                      <h3 className="text-sm font-bold text-[#20252B]">
+                      <h3 className="text-lg font-bold leading-6 text-[#20252B]">
                         Quản lý nhân sự soát vé
                       </h3>
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
                           onClick={() => setStaffEvent(selectedEvent)}
-                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#20252B] hover:border-[#C94932]"
+                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-base font-semibold text-[#20252B] hover:border-[#C94932]"
                         >
                           + Tạo tài khoản nhân viên
                         </Button>
                         <Button
                           type="button"
                           onClick={() => setStaffAccountsEvent(selectedEvent)}
-                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-xs font-semibold text-[#A93624] hover:border-[#A93624]"
+                          className="rounded-lg border border-[#E2DED5] bg-white px-3.5 py-2 text-base font-semibold text-[#A93624] hover:border-[#A93624]"
                         >
                           Quản lý tài khoản nhân viên
                         </Button>
