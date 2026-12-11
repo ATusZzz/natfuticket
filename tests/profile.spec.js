@@ -68,6 +68,7 @@ async function mockProfile(page, options = {}) {
 const patches = (calls) => calls.filter((call) => call.method === 'PATCH');
 
 test('account menu opens standalone profile, old tickets no longer contain profile tab', async ({ page }) => {
+  // Kiểm tra: mở hồ sơ riêng từ menu tài khoản.
   await mockProfile(page);
   await page.goto('/ve-cua-toi');
   await expect(
@@ -88,6 +89,7 @@ test('account menu opens standalone profile, old tickets no longer contain profi
 test('saves full form as multipart with csrf and synchronizes header without another me request', async ({
   page,
 }) => {
+  // Kiểm tra: gửi multipart có CSRF và cập nhật tên ở header.
   const calls = await mockProfile(page);
   await page.goto('/thong-tin-ca-nhan');
   await expect(page.getByLabel('Họ và tên')).toBeVisible();
@@ -116,6 +118,7 @@ test('saves full form as multipart with csrf and synchronizes header without ano
 test('new avatar is previewed locally and only uploaded once on save, with fields locked', async ({
   page,
 }) => {
+  // Kiểm tra: chỉ upload avatar khi lưu và khóa thao tác khi chờ.
   let release;
   const wait = new Promise((resolve) => {
     release = resolve;
@@ -138,6 +141,7 @@ test('new avatar is previewed locally and only uploaded once on save, with field
 });
 
 test('deletion is staged until save and selecting another image cancels deletion', async ({ page }) => {
+  // Kiểm tra: chờ lưu mới xóa ảnh và ưu tiên ảnh thay thế.
   const calls = await mockProfile(page);
   await page.goto('/thong-tin-ca-nhan');
   await page.getByRole('button', { name: 'Xóa ảnh đại diện' }).click();
@@ -162,6 +166,7 @@ test('deletion is staged until save and selecting another image cancels deletion
 });
 
 test('validates phone birthday and image size before calling update API', async ({ page }) => {
+  // Kiểm tra: xác thực điện thoại, ngày sinh và kích thước ảnh.
   const calls = await mockProfile(page);
   await page.goto('/thong-tin-ca-nhan');
   await page.getByLabel('Số điện thoại').fill('091234567890123');
@@ -177,6 +182,7 @@ test('validates phone birthday and image size before calling update API', async 
 });
 
 test('server validation failure retains edits and keeps saved header unchanged', async ({ page }) => {
+  // Kiểm tra: giữ dữ liệu đang sửa khi BE từ chối.
   await mockProfile(page, { failure: true });
   await page.goto('/thong-tin-ca-nhan');
   await page.getByLabel('Họ và tên').fill('Tên chưa lưu');
@@ -188,6 +194,7 @@ test('server validation failure retains edits and keeps saved header unchanged',
 });
 
 test('mobile layout fits screen and signed-out visitors are sent to login', async ({ page }) => {
+  // Kiểm tra: hiển thị hồ sơ trên màn hình nhỏ và chuyển khách về đăng nhập.
   await page.setViewportSize({ width: 390, height: 844 });
   await mockProfile(page);
   await page.goto('/thong-tin-ca-nhan');
@@ -198,6 +205,7 @@ test('mobile layout fits screen and signed-out visitors are sent to login', asyn
 });
 
 test('profile route requires authentication', async ({ page }) => {
+  // Kiểm tra: bắt buộc đăng nhập để xem hồ sơ.
   await mockProfile(page, { guest: true });
   await page.goto('/thong-tin-ca-nhan');
   await expect(page).toHaveURL(/\/dang-nhap$/);

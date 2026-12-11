@@ -12,8 +12,23 @@ const footerPages = new Set([
 ]);
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/**', (route) => route.fulfill({ status: 503, json: { message: 'Layout test only' } }));
-  await page.route('**/api/users/me', (route) => route.fulfill({ json: { accountId: 1, userId: 1, email: 'layout@natfu.test', fullName: 'Layout Customer', phone: null, avatarUrl: null, gender: 'OTHER', dateOfBirth: null } }));
+  await page.route('**/api/**', (route) =>
+    route.fulfill({ status: 503, json: { message: 'Layout test only' } }),
+  );
+  await page.route('**/api/users/me', (route) =>
+    route.fulfill({
+      json: {
+        accountId: 1,
+        userId: 1,
+        email: 'layout@natfu.test',
+        fullName: 'Layout Customer',
+        phone: null,
+        avatarUrl: null,
+        gender: 'OTHER',
+        dateOfBirth: null,
+      },
+    }),
+  );
   await page.route('**/api/auth/**', async (route) => {
     if (new URL(route.request().url()).pathname === '/api/auth/csrf') {
       return route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=layout-test; Path=/' } });
@@ -23,6 +38,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('NATFU branding and shared user menu on every existing header/footer', async ({ page }) => {
+  // Kiểm tra: hiển thị thương hiệu và menu tài khoản theo trạng thái phiên.
   let role = null;
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
@@ -41,19 +57,28 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
     }),
   );
   for (const screen of screens) {
-    role = ['soat_ve', 'giao_dien_mobile'].includes(screen.page) ? 'STAFF' : [
-      'tong_quan_admin',
-      'quan_ly_nguoi_dung',
-      'cau_hinh_he_thong',
-      'quan_ly_banner',
-      'bao_cao_doanh_thu',
-    ].includes(screen.page)
-      ? 'ADMIN'
-      : screen.page === 'tong_quan_btc'
-        ? 'ORGANIZER'
-        : ['tao_su_kien', 'thanh_toan', 'thong_tin_ca_nhan', 'doi_mat_khau'].includes(screen.page)
-          ? 'CUSTOMER'
-          : null;
+    role = ['soat_ve', 'giao_dien_mobile'].includes(screen.page)
+      ? 'STAFF'
+      : [
+            'tong_quan_admin',
+            'quan_ly_nguoi_dung',
+            'cau_hinh_he_thong',
+            'quan_ly_banner',
+            'bao_cao_doanh_thu',
+          ].includes(screen.page)
+        ? 'ADMIN'
+        : screen.page === 'tong_quan_btc'
+          ? 'ORGANIZER'
+          : [
+                'tao_su_kien',
+                'thanh_toan',
+                'thong_tin_ca_nhan',
+                'doi_mat_khau',
+                've_cua_toi',
+                'ticket_qr',
+              ].includes(screen.page)
+            ? 'CUSTOMER'
+            : null;
     await page.goto(screen.route);
     if (['dang_nhap', 'xac_thuc_otp', 'quen_mat_khau'].includes(screen.page)) {
       await expect(page.locator('header, footer')).toHaveCount(0);
@@ -61,13 +86,16 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
       continue;
     }
     await expect(
-      page.locator('header').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }), 'Header at ' + screen.route,
+      page.locator('header').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }),
+      'Header at ' + screen.route,
     ).toBeVisible();
     await expect(page.locator('header img')).toHaveCount(0);
     await expect(page.locator('header')).not.toContainText('VéViệt');
     if (screen.page !== 'giao_dien_mobile') {
       await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
-      await expect(page.getByRole('menuitem')).toHaveCount(role ? (['ADMIN', 'ORGANIZER'].includes(role) ? 5 : 4) : 1);
+      await expect(page.getByRole('menuitem')).toHaveCount(
+        role ? (['ADMIN', 'ORGANIZER'].includes(role) ? 5 : 4) : 1,
+      );
       await expect(
         page.getByRole('menuitem', { name: role ? 'Đăng xuất' : 'Đăng nhập', exact: true }),
       ).toBeVisible();
@@ -86,6 +114,7 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
 });
 
 test('rejected login cannot create frontend session', async ({ page }) => {
+  // Kiểm tra: không tạo phiên FE sau khi đăng nhập bị từ chối.
   await page.goto('/');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Đăng nhập', exact: true }).click();
@@ -104,6 +133,7 @@ test('rejected login cannot create frontend session', async ({ page }) => {
 });
 
 test('user menu opens only on click and closes outside or with Escape; keyboard access', async ({ page }) => {
+  // Kiểm tra: mở đóng menu bằng chuột và bàn phím.
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Tài khoản', exact: true });
   await trigger.hover();
@@ -122,7 +152,10 @@ test('user menu opens only on click and closes outside or with Escape; keyboard 
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
-test('customer headers match Home across page themes at desktop and mobile widths', async ({ page }, testInfo) => {
+test('customer headers match Home across page themes at desktop and mobile widths', async ({
+  page,
+}, testInfo) => {
+  // Kiểm tra: giữ header người dùng đồng nhất giữa các trang.
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
       status: 200,
@@ -191,7 +224,7 @@ test('customer headers match Home across page themes at desktop and mobile width
           const { rect, ...appearance } = capture[key];
           const { rect: homeRect, ...homeAppearance } = homeHeader[key];
           expect(appearance, `${label} ${key} styling must match Home at ${width}px`).toEqual(homeAppearance);
-          // Active-link font weights can change flex distribution by a fraction of a pixel.
+
           rect.forEach((value, index) => expect(value).toBeCloseTo(homeRect[index], 0));
         }
       }

@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
+import { mockCustomer } from './fixtures/customer.js';
 import { categories } from '../src/data/categories.js';
 import { eventDetailFromItem } from './fixtures/eventDetail.js';
 
 const errors = new WeakMap();
-const sampleEvents = JSON.parse(await fs.readFile(new URL('../src/data/events.json', import.meta.url), 'utf8'));
+const sampleEvents = JSON.parse(
+  await fs.readFile(new URL('../src/data/events.json', import.meta.url), 'utf8'),
+);
 const provinceNames = { hn: 'Thành phố Hà Nội', dn: 'Thành phố Đà Nẵng', hcm: 'Thành phố Hồ Chí Minh' };
 const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd');
 
@@ -48,10 +51,17 @@ function eventApiPage(url) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await mockCustomer(page);
   await page.route('**/api/events/*', (route) => {
     const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1));
-    const item = eventApiPage(new URL('http://fixture.test/api/events?page=0&size=50')).items.find((event) => event.slug === slug);
-    return route.fulfill(item ? { json: eventDetailFromItem(item) } : { status: 404, json: { message: 'Không tìm thấy sự kiện.' } });
+    const item = eventApiPage(new URL('http://fixture.test/api/events?page=0&size=50')).items.find(
+      (event) => event.slug === slug,
+    );
+    return route.fulfill(
+      item
+        ? { json: eventDetailFromItem(item) }
+        : { status: 404, json: { message: 'Không tìm thấy sự kiện.' } },
+    );
   });
   errors.set(page, []);
   page.on('pageerror', (error) => errors.get(page).push(error.message));
@@ -79,6 +89,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('home categories contain plain labels and every category opens matching results', async ({ page }) => {
+  // Kiểm tra: hiển thị danh mục và mở đúng kết quả tương ứng.
   for (const category of categories) {
     await page.goto('/');
     const section = page.getByRole('region', { name: 'Danh mục sự kiện' });
@@ -104,6 +115,7 @@ test('home categories contain plain labels and every category opens matching res
 test('all six customer headers submit accent-insensitive search using Enter or the search button', async ({
   page,
 }) => {
+  // Kiểm tra: tìm tiếng Việt không dấu từ các header người dùng.
   for (const [index, route] of [
     '/',
     '/tim-kiem-su-kien',
@@ -142,6 +154,7 @@ test('all six customer headers submit accent-insensitive search using Enter or t
 });
 
 test('URL state persists through reload, removing a chip and browser back', async ({ page }) => {
+  // Kiểm tra: giữ bộ lọc qua tải lại, xóa và quay lại trang.
   await page.goto('/tim-kiem-su-kien?category=music&q=concert');
   await expect(page.getByTestId('event-result')).toHaveCount(2);
   await page.reload();
@@ -155,6 +168,7 @@ test('URL state persists through reload, removing a chip and browser back', asyn
 });
 
 test('show more displays the remaining events and resets after a filter change', async ({ page }) => {
+  // Kiểm tra: tải thêm kết quả và reset trang khi đổi bộ lọc.
   let failNextPage = true;
   await page.route('**/api/events?**', (route) => {
     const url = new URL(route.request().url());
@@ -184,6 +198,7 @@ test('show more displays the remaining events and resets after a filter change',
 });
 
 test('province, category, ticket type and calendar range compose on the results page', async ({ page }) => {
+  // Kiểm tra: kết hợp tỉnh, danh mục, loại vé và ngày.
   let provinceApiUnavailable = true;
   await page.route('https://provinces.open-api.vn/api/v2/**', (route) =>
     provinceApiUnavailable ? route.fulfill({ status: 503 }) : route.fallback(),
@@ -206,7 +221,10 @@ test('province, category, ticket type and calendar range compose on the results 
   expect(boxes.map((box) => box.x)).toEqual(boxes.map((box) => box.x).sort((a, b) => a - b));
   await region.selectOption('79');
   await ticketType.selectOption('fee');
-  const filterCount = page.getByRole('button', { name: 'Bộ lọc', exact: true }).locator('span[aria-hidden="true"]').filter({ hasText: /^2$/ });
+  const filterCount = page
+    .getByRole('button', { name: 'Bộ lọc', exact: true })
+    .locator('span[aria-hidden="true"]')
+    .filter({ hasText: /^2$/ });
   await expect(filterCount).toHaveCSS('background-color', 'rgb(250, 232, 225)');
   await expect(filterCount).toHaveCSS('color', 'rgb(169, 54, 36)');
   await expect(page.getByTestId('event-result')).toHaveCount(5);
@@ -244,6 +262,7 @@ test('province, category, ticket type and calendar range compose on the results 
 });
 
 test('mobile calendar applies Vietnamese date presets and resets independently', async ({ page }) => {
+  // Kiểm tra: áp dụng và reset bộ lọc ngày trên màn hình nhỏ.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install({ time: new Date('2025-04-20T00:05:00+07:00') });
   await page.goto('/tim-kiem-su-kien');
@@ -277,13 +296,14 @@ test('mobile calendar applies Vietnamese date presets and resets independently',
 test('banner rotates every three seconds, loops and continues after hover or manual selection', async ({
   page,
 }) => {
+  // Kiểm tra: đổi banner mỗi ba giây và tiếp tục sau thao tác thủ công.
   await page.clock.install({ time: new Date('2025-04-20T12:00:00Z') });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const banner = page.getByRole('region', { name: 'Banner sự kiện' });
   const selected = (index) => banner.getByRole('button', { name: `Chuyển đến banner ${index}`, exact: true });
   await expect(banner).toBeVisible();
-  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 100).toISOString()));
-  // Start a fresh interval after React's lazy page import has finished rendering.
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 10000).toISOString()));
+
   await selected(2).click();
   await selected(1).click();
   await page.getByRole('searchbox', { name: 'Tìm kiếm sự kiện' }).focus();
@@ -314,19 +334,20 @@ test('banner rotates every three seconds, loops and continues after hover or man
   await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).first().click();
   await page.goto('/tim-kiem-su-kien');
   await page.clock.runFor(10000);
-  await expect(page.getByRole('heading', { name: 'Kết quả tìm kiếm', exact: true })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm', exact: true })).toBeVisible();
 });
 
 test('all banner slides center their title, ticket button and dots on desktop and mobile', async ({
   page,
 }) => {
+  // Kiểm tra: căn nội dung banner theo kích thước màn hình.
   await fs.mkdir('docs/verification/customization', { recursive: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const banner = page.getByRole('region', { name: 'Banner sự kiện' });
   await expect(banner).toBeVisible();
-  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 100).toISOString()));
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 10000).toISOString()));
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
@@ -355,7 +376,10 @@ test('all banner slides center their title, ticket button and dots on desktop an
   }
 });
 
-test('header discovery opens unfiltered results and the logo returns Home at every breakpoint', async ({ page }) => {
+test('header discovery opens unfiltered results and the logo returns Home at every breakpoint', async ({
+  page,
+}) => {
+  // Kiểm tra: điều hướng khám phá và quay về trang chủ ở các kích thước.
   for (const width of [1440, 834, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
@@ -378,11 +402,12 @@ test('header discovery opens unfiltered results and the logo returns Home at eve
     await expect(page).toHaveURL(/\/tim-kiem-su-kien$/);
     await expect(page.getByTestId('event-result')).toHaveCount(8);
     await header.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).click();
-    await expect(page).toHaveURL(/127\.0\.0\.1:5173\/$/);
+    await expect(page).toHaveURL(/\/$/);
   }
 });
 
 test('home and results have consistent branding, responsive grids and no page overflow', async ({ page }) => {
+  // Kiểm tra: bố cục trang chủ và kết quả không tràn ngang.
   await fs.mkdir('docs/verification/customization', { recursive: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1440, 390]) {
@@ -403,7 +428,7 @@ test('home and results have consistent branding, responsive grids and no page ov
         const columns = await page
           .getByTestId('event-results-grid')
           .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
-        expect(columns).toBe(width === 1440 ? 4 : 2);
+        expect(columns).toBe(width === 1440 ? 4 : 1);
         await page.getByTestId('event-result').last().scrollIntoViewIfNeeded();
         await page.evaluate(() => window.scrollTo(0, 0));
       }

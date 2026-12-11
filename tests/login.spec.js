@@ -81,6 +81,7 @@ async function submit(page) {
 
 for (const role of ['CUSTOMER', 'ORGANIZER', 'ADMIN']) {
   test(`${role} logs in to home and only sees its own role menu`, async ({ page }) => {
+    // Kiểm tra: đăng nhập và hiển thị menu đúng vai trò.
     const calls = await mockAuth(page, { role });
     await fillLogin(page, '  MEMBER@NATFU.TEST  ');
     expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(0);
@@ -117,6 +118,7 @@ for (const role of ['CUSTOMER', 'ORGANIZER', 'ADMIN']) {
 }
 
 test('authentication pages never restore me on open or reload', async ({ page }) => {
+  // Kiểm tra: không tự phục hồi phiên khi mở hoặc tải lại trang xác thực.
   const calls = await mockAuth(page, { signedIn: true });
   for (const route of [
     '/dang-nhap',
@@ -136,6 +138,7 @@ test('authentication pages never restore me on open or reload', async ({ page })
 test('leaving an authentication page restores session once and reuses it during navigation', async ({
   page,
 }) => {
+  // Kiểm tra: chỉ phục hồi phiên một lần khi rời trang xác thực.
   const calls = await mockAuth(page, { signedIn: true });
   await page.goto('/dang-nhap');
   await expect(page.locator('#login-email')).toBeVisible();
@@ -155,6 +158,7 @@ test('leaving an authentication page restores session once and reuses it during 
 });
 
 test('unverified login uses returned OTP metadata once, verifies and returns to login', async ({ page }) => {
+  // Kiểm tra: xác minh OTP cho tài khoản chưa xác minh trước khi đăng nhập.
   const calls = await mockAuth(page, { loginStatus: 202 });
   await fillLogin(page);
   await submit(page);
@@ -182,6 +186,7 @@ for (const [status, message] of [
   [503, 'Chưa thể gửi email OTP.'],
 ]) {
   test(`login ${status} displays BE message and leaves form available`, async ({ page }) => {
+    // Kiểm tra: hiển thị đúng lỗi đăng nhập từ BE.
     const calls = await mockAuth(page, { loginStatus: status, loginBody: { message } });
     await fillLogin(page);
     await submit(page);
@@ -193,6 +198,7 @@ for (const [status, message] of [
 }
 
 test('login blocks duplicate submissions and tabs while request is pending', async ({ page }) => {
+  // Kiểm tra: chống gửi đăng nhập lặp và chuyển tab khi đang chờ.
   let release;
   const wait = new Promise((resolve) => {
     release = resolve;
@@ -212,6 +218,7 @@ test('login blocks duplicate submissions and tabs while request is pending', asy
 });
 
 test('login cannot create frontend session when subsequent me fails', async ({ page }) => {
+  // Kiểm tra: không tạo phiên FE nếu bước lấy tài khoản thất bại.
   await mockAuth(page, { meStatus: 401, meBody: { message: 'Phiên đăng nhập không còn hợp lệ.' } });
   await fillLogin(page);
   await submit(page);
@@ -220,6 +227,7 @@ test('login cannot create frontend session when subsequent me fails', async ({ p
 });
 
 test('incomplete 202 response does not create pending OTP session', async ({ page }) => {
+  // Kiểm tra: không tạo phiên OTP từ phản hồi thiếu dữ liệu.
   await mockAuth(page, { loginStatus: 202, loginBody: { email, message: 'Thiếu thời hạn' } });
   await fillLogin(page);
   await submit(page);
@@ -228,6 +236,7 @@ test('incomplete 202 response does not create pending OTP session', async ({ pag
 });
 
 test('reload restores account through me and ignores former demo session', async ({ page }) => {
+  // Kiểm tra: phục hồi tài khoản qua API phiên và bỏ dữ liệu demo cũ.
   const calls = await mockAuth(page, { signedIn: true, role: 'ORGANIZER' });
   await page.addInitScript(() =>
     sessionStorage.setItem(
@@ -244,6 +253,7 @@ test('reload restores account through me and ignores former demo session', async
 });
 
 test('guest and customer cannot enter organizer or admin routes directly', async ({ page }) => {
+  // Kiểm tra: chặn khách và CUSTOMER vào trang quản trị hoặc ban tổ chức.
   await mockAuth(page);
   await page.goto('/tong-quan-admin');
   await expect(page).toHaveURL(/\/dang-nhap$/);
@@ -265,6 +275,7 @@ test('guest and customer cannot enter organizer or admin routes directly', async
 });
 
 test('organizer and admin cannot enter each other workspace', async ({ page }) => {
+  // Kiểm tra: chặn truy cập chéo giữa các vai trò.
   await mockAuth(page, { signedIn: true, role: 'ORGANIZER' });
   await page.goto('/tong-quan-admin');
   await expect(page).toHaveURL(/\/home$/);
@@ -275,6 +286,7 @@ test('organizer and admin cannot enter each other workspace', async ({ page }) =
 });
 
 test('logout calls backend with CSRF and session remains gone after reload', async ({ page }) => {
+  // Kiểm tra: gọi đăng xuất có CSRF và không khôi phục phiên khi tải lại.
   const calls = await mockAuth(page, { signedIn: true });
   await page.goto('/home');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
@@ -289,6 +301,7 @@ test('logout calls backend with CSRF and session remains gone after reload', asy
 });
 
 test('logout failure keeps authenticated menu and reports error', async ({ page }) => {
+  // Kiểm tra: giữ menu đã đăng nhập khi đăng xuất lỗi.
   await mockAuth(page, { signedIn: true, role: 'ADMIN', logoutStatus: 503 });
   await page.goto('/home');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
@@ -299,6 +312,7 @@ test('logout failure keeps authenticated menu and reports error', async ({ page 
 });
 
 test('role menus preserve arrow keys, Home, End and Escape navigation', async ({ page }) => {
+  // Kiểm tra: điều khiển menu vai trò bằng bàn phím.
   for (const role of ['CUSTOMER', 'ORGANIZER', 'ADMIN']) {
     await mockAuth(page, { signedIn: true, role });
     await page.goto('/home');
@@ -325,6 +339,7 @@ test('role menus preserve arrow keys, Home, End and Escape navigation', async ({
 });
 
 test('logout blocks duplicate requests while keeping menu available', async ({ page }) => {
+  // Kiểm tra: chống gửi yêu cầu đăng xuất lặp.
   let release;
   const wait = new Promise((resolve) => {
     release = resolve;

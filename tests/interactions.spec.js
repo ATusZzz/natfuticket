@@ -1,227 +1,161 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs/promises';
-
-test.beforeEach(async ({ page }) => {
-  page.on('dialog', (dialog) => dialog.dismiss());
-});
-
-test('Checkout keeps its ticket selection limits and validation', async ({
-  page,
-}) => {
-  await page.goto('/thanh-toan?event=anh-trai');
-  await expect(page).toHaveURL(/\/thanh-toan\?event=anh-trai$/);
-  await expect(page.locator('header a[data-path="ve-cua-toi"]')).not.toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('#total-price-display')).toHaveText('0đ (0 vé)');
-  const increase = page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true });
-  const decrease = page.getByRole('button', { name: 'Giảm số lượng GA Standing', exact: true });
-  await expect(decrease).toBeDisabled();
-  for (let index = 0; index < 8; index++) await increase.click();
-  await expect(page.locator('#qty-ga')).toHaveText('8');
-  await expect(increase).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Chọn vé GA Standing', exact: true })).toBeDisabled();
-  for (let index = 0; index < 8; index++) await decrease.click();
-  await expect(page.locator('#qty-ga')).toHaveText('0');
-  await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('ít nhất 1 vé');
-  await page.getByRole('button', { name: 'Chọn vé Fanzone VIP', exact: true }).click();
-  await expect(page.locator('#total-price-display')).toHaveText('1.800.000đ (1 vé)');
-  await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Thông tin khách hàng', exact: true })).toBeVisible();
-});
-test('login and register tabs, both password visibility controls', async ({ page }) => {
-  await fs.mkdir('docs/verification/customization', { recursive: true });
+import { mockCustomer, buyer } from './fixtures/customer.js';
+test('login and registration keep password visibility independent', async ({ page }) => {
+  // Kiểm tra: bật tắt mật khẩu độc lập giữa đăng nhập và đăng ký.
+  await mockCustomer(page, { guest: true });
   await page.goto('/dang-nhap');
-  await expect(page.locator('header, footer')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'NATFU Ticket — Trang chủ' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('NATFU Ticket');
-  await expect(page.locator('main img')).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText(
-    /VéViệt|Cần hỗ trợ sự cố vé|Bảo mật SSL|Nhận vé điện tử tức thì|Hỗ trợ sự kiện 24\/7|Độ mạnh mật khẩu|Tôi đồng ý|Google|Facebook|Hoặc đăng nhập với|Đặt vé thần tốc/,
-  );
-  await expect(page.locator('#view-login')).toBeVisible();
-  for (const input of await page.locator('main input:not([type="checkbox"])').all())
-    await expect(input).toHaveValue('');
-  await expect(page.locator('#view-login').getByRole('checkbox')).toHaveCount(0);
-  await expect(page.locator('#view-register')).not.toContainText('Email hợp lệ');
   await page.locator('#login-password').fill('test-password');
   await page.locator('#view-login').getByRole('button', { name: 'Ẩn hoặc hiện mật khẩu' }).click();
   await expect(page.locator('#login-password')).toHaveAttribute('type', 'text');
   await page.locator('#tab-btn-register').click();
   await expect(page.locator('#view-register')).toBeVisible();
-  await expect(page.locator('#view-login')).toBeHidden();
-  await page.locator('#view-register').getByRole('button', { name: 'Ẩn hoặc hiện mật khẩu' }).click();
-  await expect(page.locator('#reg-password')).toHaveAttribute('type', 'text');
+  await expect(page.locator('#reg-password')).toHaveAttribute('type', 'password');
   await page.locator('#tab-btn-login').click();
-  await expect(page.locator('#view-login')).toBeVisible();
   await expect(page.locator('#login-password')).toHaveValue('test-password');
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
-  await page.locator('#login-password').fill('');
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const view of ['login', 'register']) {
-      await page.locator(`#tab-btn-${view}`).click();
-      const form = page.locator(`#view-${view}`);
-      await expect(form).toBeVisible();
-      if (view === 'register') await expect(form.getByRole('checkbox')).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const logo = await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).boundingBox();
-      expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(1);
-      await page.screenshot({
-        path: `docs/verification/customization/auth-${view}-${width}.png`,
-        fullPage: true,
-        animations: 'disabled',
-      });
-    }
-  }
   await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:5173/');
+  await expect(page).toHaveURL(/\/$/);
 });
-
-test('checkout selects tickets, validates customer information and reviews a VNPay-only order', async ({
-  page,
-}) => {
-  await page.goto('/thanh-toan');
-  await expect(page.getByRole('button', { name: 'Bước 3: Thanh toán', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true }).click();
-  await page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true }).click();
-  await page.getByRole('button', { name: 'Chọn vé Fanzone VIP', exact: true }).click();
-  await expect(page.getByTestId('checkout-total')).toHaveText('3.460.000đ');
-  await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-  const name = page.getByRole('textbox', { name: 'Họ và tên', exact: true });
-  const email = page.getByRole('textbox', { name: 'Email nhận vé', exact: true });
-  const phone = page.getByRole('textbox', { name: 'Số điện thoại', exact: true });
-  await expect(name).toHaveValue('');
-  await expect(email).toHaveValue('');
-  await expect(phone).toHaveValue('');
-  await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-  await expect(name).toBeFocused();
-  await name.fill('Nguyễn Minh Anh');
-  await email.fill('buyer@natfu.test');
-  await phone.fill('abc');
-  await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('số điện thoại hợp lệ');
-  await phone.fill('0912345678');
-  await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-  await expect(page.getByTestId('vnpay-method')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Bước 3: Thanh toán', exact: true })).toHaveAttribute(
-    'aria-current',
-    'step',
-  );
-  await expect(page.locator('main')).not.toContainText(/MoMo|ZaloPay|ShopeePay|VISA|Mastercard/);
-  await expect(page.locator('#input-card-number, #card-form-container, #countdown-display')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Sửa thông tin', exact: true }).click();
-  await expect(name).toHaveValue('Nguyễn Minh Anh');
-  await expect(email).toHaveValue('buyer@natfu.test');
-  await page.getByRole('button', { name: 'Quay lại chọn vé', exact: true }).click();
-  await page.getByRole('button', { name: 'Giảm số lượng Fanzone VIP', exact: true }).click();
-  await expect(page.getByTestId('checkout-total')).toHaveText('1.640.000đ');
-  await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-  await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-  await page.getByRole('button', { name: 'Thanh toán qua VNPay', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('chưa khả dụng');
-  await expect(page.locator('main')).not.toContainText('Thanh toán thành công');
-  await expect(page).toHaveURL(/\/thanh-toan$/);
-});
-test('ticket states and sample ticket details open and close', async ({ page }) => {
-  await page.goto('/ve-cua-toi');
-  await page.getByRole('tab').nth(1).click();
-  await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tab').nth(0)).toHaveAttribute('aria-selected', 'false');
-  await page.getByRole('button', { name: 'Xem chi tiết vé mẫu', exact: true }).first().click();
-  await expect(page.locator('#ticket-qr-modal')).toBeVisible();
-  await expect(page.getByRole('dialog')).toContainText('Mã QR chưa được cấp');
-  await page.locator('#ticket-qr-modal button').first().click();
-  await expect(page.locator('#ticket-qr-modal')).toBeHidden();
-});
-
-test('my tickets search filters demo records and shows an honest empty state', async ({ page }) => {
-  await page.goto('/ve-cua-toi');
-  const search = page.getByRole('searchbox', { name: 'Tìm vé theo mã, sự kiện, loại vé hoặc người tham dự' });
-  await search.fill('Hà Anh Tuấn');
-  await expect(page.getByRole('heading', { name: 'Hà Anh Tuấn · Sketch A Rose Tour' })).toBeVisible();
-  await expect(page.locator('#ticket-list article')).toHaveCount(1);
-  await search.fill('khong-co-ve-nay');
-  await expect(page.getByRole('heading', { name: 'Không tìm thấy vé phù hợp' })).toBeVisible();
-  await page.getByRole('button', { name: 'Xem tất cả vé', exact: true }).click();
-  await expect(page.locator('#ticket-list article')).toHaveCount(5);
-});
-
-test('banner drawer, edit values, filtering, file upload and feedback', async ({ page }) => {
-  await page.goto('/quan-ly-banner');
-  await page.locator('#btn-open-drawer').click();
-  await expect(page.locator('#banner-drawer')).toHaveClass(/translate-x-0/);
-  await expect(page.locator('#drawer-title')).toHaveText('Thêm / Tạo Mới Banner Quảng Cáo');
-  await page.locator('#campaign-name').fill('Banner React');
-  await page
-    .locator('#file-input')
-    .setInputFiles({ name: 'banner.png', mimeType: 'image/png', buffer: Buffer.from('demo') });
-  await expect(page.locator('#toast-desc')).toContainText('banner.png');
-  await page.locator('#btn-publish-banner').click();
-  await expect(page.locator('#banner-drawer')).toHaveClass(/translate-x-0/);
-  await expect(page.locator('#toast-title')).toHaveText('Chưa thể xuất bản');
-  await page.locator('#btn-close-drawer').click();
-  await page.locator('[data-filter="category"]').click();
-  await expect(page.locator('.banner-card:visible')).toHaveCount(1);
-  await page.locator('[data-filter="all"]').click();
-  await expect(page.locator('.banner-card:visible')).toHaveCount(4);
-  const card = page.locator('.banner-card').first();
-  const title = await card.locator('h3').textContent();
-  await card.locator('.btn-edit-action').click();
-  await expect(page.locator('#drawer-title')).toHaveText('Chỉnh Sửa Banner & Tối Ưu Tần Suất');
-  await expect(page.locator('#campaign-name')).toHaveValue(title);
-  await page.locator('#btn-save-draft').click();
-  await expect(page.locator('#toast-title')).toHaveText('Bản nháp chưa được lưu');
-});
-
-test('manual check-in demo accepts only its sample code and cannot confirm it twice', async ({ page }) => {
-  await page.goto('/soat-ve');
-  await expect(page.locator('#manualInput')).toBeVisible();
-  await page.keyboard.press('F2');
-  await expect(page.locator('#manualInput')).toBeFocused();
-  await page.locator('#manualInput').fill('VV-998812');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('alert')).toContainText('Không khớp mã vé mẫu');
-  await expect(page.locator('#checkedInCount')).toHaveText('0');
-  await page.locator('#manualInput').fill('VV-AT-998812');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText('Mã mẫu hợp lệ');
-  await page.getByRole('button', { name: 'Xác nhận check-in demo', exact: true }).click();
-  await expect(page.locator('#checkedInCount')).toHaveText('1');
-  await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText('Mã mẫu đã được xác nhận');
-  await page.locator('#manualInput').fill('VV-AT-998812');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#manualCheckinForm [role="status"]')).toContainText(
-    'đã được xác nhận trong phiên demo',
-  );
-  await expect(page.locator('#checkedInCount')).toHaveText('1');
-});
-
-test('electronic ticket demo explains wallet and sharing limits while print works', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.print = () => {
-      window.printRequested = true;
-    };
-  });
+test('legacy QR URL opens purchased tickets without sample wallet controls', async ({ page }) => {
+  // Kiểm tra: chuyển đường dẫn QR cũ về vé đã mua.
+  await mockCustomer(page);
   await page.goto('/ticket-qr');
-  await page.locator('#btn-wallet').click();
-  await expect(page.locator('#wallet-toast')).toHaveClass(/opacity-100/);
-  await expect(page.locator('#wallet-toast')).toContainText('chưa tạo tệp pass');
-  await page.locator('#btn-share').click();
-  await expect(page.locator('#share-modal')).toBeVisible();
-  await expect(page.locator('#share-modal')).toContainText('chưa tạo liên kết truy cập vé riêng');
-  await expect(page.locator('#share-modal button:disabled')).toContainText('Chưa khả dụng');
-  await page.locator('#share-modal').getByRole('button', { name: 'Đóng', exact: true }).click();
-  await page.locator('#btn-print').click();
-  expect(await page.evaluate(() => window.printRequested)).toBe(true);
+  await expect(page).toHaveURL(/\/ve-cua-toi\?tab=tickets$/);
+  await expect(page.getByRole('heading', { name: 'NATFU Live Concert' })).toBeVisible();
+  await expect(page.locator('#btn-wallet,#btn-share,#btn-print')).toHaveCount(0);
+});
+test('ticket search and status call the API and show empty results', async ({ page }) => {
+  // Kiểm tra: gửi bộ lọc vé tới API và hiển thị kết quả rỗng.
+  const calls = await mockCustomer(page);
+  await page.goto('/ve-cua-toi');
+  await expect(page.getByRole('heading', { name: 'NATFU Live Concert' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Tìm vé', exact: true }).fill('khong-co-ve');
+  await expect(page.getByText('Chưa có vé phù hợp.')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Phân trang vé' })).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'Tìm vé', exact: true }).fill('');
+  await page.getByLabel('Trạng thái vé').selectOption('USED');
+  await expect
+    .poll(() => calls.some((c) => c.path === '/api/users/tickets' && c.query.includes('status=USED')))
+    .toBe(true);
+});
+test('owned ticket shows detail and short-lived QR then closes on Escape', async ({ page }) => {
+  // Kiểm tra: mở chi tiết vé, hiển thị QR có hạn và đóng bằng Escape.
+  await mockCustomer(page);
+  await page.goto('/ve-cua-toi');
+  await page
+    .getByRole('button', { name: /Xem.*vé/ })
+    .first()
+    .click();
+  const modal = page.getByRole('dialog');
+  await expect(modal).toContainText('NFT-TEST');
+  await expect(modal).toContainText(buyer.email);
+  await expect(modal.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+  await expect(modal.getByRole('timer')).toContainText(/Mã thay đổi sau \d+ giây/);
+  await page.keyboard.press('Escape');
+  await expect(modal).toHaveCount(0);
+});
+test('QR failure displays error without fabricating a QR', async ({ page }) => {
+  // Kiểm tra: hiển thị lỗi QR mà không tự tạo mã thay thế.
+  await mockCustomer(page, { qrError: true });
+  await page.goto('/ve-cua-toi');
+  await page
+    .getByRole('button', { name: /Xem.*vé/ })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Vé không còn hiệu lực.');
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toHaveCount(0);
+});
+test('guest cannot read purchased tickets', async ({ page }) => {
+  // Kiểm tra: không cho khách xem vé đã mua.
+  await mockCustomer(page, { guest: true });
+  await page.goto('/ve-cua-toi');
+  await expect(page).toHaveURL(/\/dang-nhap/);
+  await expect(page.getByText('NFT-TEST')).toHaveCount(0);
+});
+test('staff cannot open customer ticket management', async ({ page }) => {
+  // Kiểm tra: không cho STAFF truy cập trang vé của CUSTOMER.
+  await mockCustomer(page, { role: 'STAFF' });
+  await page.goto('/ve-cua-toi');
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('heading', { name: 'NATFU Live Concert' })).toHaveCount(0);
+  await expect(page.getByText('NFT-TEST')).toHaveCount(0);
+});
+test('guest account menu offers only login', async ({ page }) => {
+  // Kiểm tra: chỉ hiện mục đăng nhập trong menu khách.
+  await mockCustomer(page, { guest: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await expect(page.getByRole('menuitem')).toHaveCount(1);
+  await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeVisible();
+});
+test('navigation replaces the ticket screen theme instead of accumulating styles', async ({ page }) => {
+  // Kiểm tra: thay theme đúng khi chuyển từ trang vé về trang chủ.
+  await mockCustomer(page);
+  await page.goto('/ve-cua-toi');
+  await expect(page.locator('style[data-screen]')).toHaveAttribute('data-screen', 've_cua_toi');
+  await page.getByRole('link', { name: 'Trang chủ', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('style[data-screen]')).toHaveCount(1);
+  await expect(page.locator('style[data-screen]')).toHaveAttribute('data-screen', 'trang_chu');
 });
 
-test('search filter removal and navigation without style leaking', async ({ page }) => {
-  await page.goto('/tim-kiem-su-kien?city=hcm');
-  await page.getByRole('button', { name: 'Xóa bộ lọc TP. Hồ Chí Minh' }).click();
-  await expect(page.getByRole('button', { name: 'Xóa bộ lọc TP. Hồ Chí Minh' })).toHaveCount(0);
-  await page.locator('header a[data-path="ve-cua-toi"]').first().click();
-  await expect(page).toHaveURL(/\/ve-cua-toi$/);
-  await expect(page.locator('style[data-screen]')).toHaveCount(1);
-  await expect(page.locator('style[data-screen]')).toHaveAttribute('data-screen', 've_cua_toi');
+
+test('QR refreshes after sixty seconds and stops when dialog closes', async ({ page }) => {
+  // Kiểm tra: đổi QR sau 60 giây và dừng lấy mã khi đóng popup.
+  await page.clock.install({ time: new Date('2026-12-11T00:00:00Z') });
+  await mockCustomer(page);
+  let calls = 0;
+  await page.route('**/api/users/tickets/NFT-TEST/qr', async (route) => {
+    calls++;
+    const now = await page.evaluate(() => Date.now());
+    await route.fulfill({
+      json: {
+        token: 'signed-token-' + calls,
+        serverTime: new Date(now).toISOString(),
+        expiresAt: new Date(now + 60000).toISOString(),
+      },
+    });
+  });
+  await page.goto('/ve-cua-toi');
+  await page.getByRole('button', { name: 'Xem vé', exact: true }).click();
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 10000).toISOString()));
+  const before = calls;
+  await page.clock.runFor(61000);
+  await expect.poll(() => calls).toBe(before + 1);
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+  await page.getByRole('button', { name: 'Đóng chi tiết vé', exact: true }).click();
+  const closed = calls;
+  await page.clock.runFor(61000);
+  expect(calls).toBe(closed);
+});
+
+test('expired QR disappears when replacement request fails', async ({ page }) => {
+  // Kiểm tra: QR hết hạn bị ẩn khi mất mạng và không dùng lại mã cũ.
+  await page.clock.install({ time: new Date('2026-12-11T00:00:00Z') });
+  await mockCustomer(page);
+  let calls = 0;
+  await page.route('**/api/users/tickets/NFT-TEST/qr', async (route) => {
+    if (++calls > 1) return route.fulfill({ status: 503, json: { message: 'Chưa tải được QR mới.' } });
+    const now = await page.evaluate(() => Date.now());
+    return route.fulfill({ json: { token: 'first-signed-token', serverTime: new Date(now).toISOString(), expiresAt: new Date(now + 60000).toISOString() } });
+  });
+  await page.goto('/ve-cua-toi');
+  await page.getByRole('button', { name: 'Xem vé', exact: true }).click();
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+  await page.clock.runFor(61000);
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Chưa tải được QR mới.');
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toHaveCount(0);
+});
+
+test('QR countdown uses server offset instead of trusting buyer clock', async ({ page }) => {
+  // Kiểm tra: đồng hồ người mua lệch vẫn đếm đúng thời hạn QR từ máy chủ.
+  await page.clock.install({ time: new Date('2026-12-11T00:00:00Z') });
+  await mockCustomer(page);
+  await page.route('**/api/users/tickets/NFT-TEST/qr', (route) => route.fulfill({ json: {
+    token: 'server-offset-signed-token', serverTime: '2026-12-11T03:00:00Z', expiresAt: '2026-12-11T03:01:00Z',
+  } }));
+  await page.goto('/ve-cua-toi');
+  await page.getByRole('button', { name: 'Xem vé', exact: true }).click();
+  await expect(page.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('timer')).toContainText(/Mã thay đổi sau (59|60) giây/);
 });

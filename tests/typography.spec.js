@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
+import { mockCustomer, screenRole } from './fixtures/customer.js';
 import screens from '../src/data/screens.json' with { type: 'json' };
 
 for (const width of [1440, 390]) {
@@ -9,6 +10,7 @@ for (const width of [1440, 390]) {
     await fs.mkdir('docs/verification/customization', { recursive: true });
     await page.setViewportSize({ width, height: 844 });
     for (const screen of screens) {
+      await mockCustomer(page, { role: screenRole(screen.page) });
       await page.goto(screen.route, { waitUntil: 'networkidle' });
       await page.evaluate(async () => {
         for (const weight of [400, 600, 700])

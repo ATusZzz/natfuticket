@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.skip(!process.env.NATFU_CHANGE_PASSWORD_LIVE, 'Chỉ chạy với BE 8081 và PostgreSQL test riêng.');
+test.skip(process.env.NATFU_CHANGE_PASSWORD_LIVE !== '1', 'Chỉ chạy với BE 8081 và PostgreSQL test riêng.');
 
 async function login(page, password) {
   await page.goto('/dang-nhap');
@@ -23,7 +23,8 @@ async function submit(page, current, next, confirm = next) {
 }
 
 test('real change password checks old first, returns to login, rejects old and accepts new password', async ({ page }) => {
-  // Chỉ điều hướng API sang BE dùng DB test riêng, không đổi mật khẩu DB của dev.
+  // Kiểm tra: đổi mật khẩu qua BE thật và đăng nhập lại bằng mật khẩu mới.
+
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
     url.port = '8081';
@@ -44,7 +45,7 @@ test('real change password checks old first, returns to login, rejects old and a
   await page.locator('#view-login button[type="submit"]').click();
   await expect(page).toHaveURL(/\/home$/);
   await openChangePassword(page);
-  // Khôi phục mật khẩu fixture bằng chính chức năng vừa kiểm tra.
+
   await submit(page, 'ChangedPassword123', 'Natfu@123');
   await expect(page).toHaveURL(/\/dang-nhap$/);
   await expect(page.getByText('Đổi mật khẩu thành công. Vui lòng đăng nhập lại.', { exact: true })).toBeVisible();

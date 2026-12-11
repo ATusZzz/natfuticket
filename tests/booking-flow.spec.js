@@ -52,6 +52,7 @@ async function selectTicket(page) {
 }
 
 test('confirmation sends the real selection once, then F5 restores the same booking', async ({ page }) => {
+  // Kiểm tra: gửi đúng lựa chọn một lần và phục hồi cùng đơn sau F5.
   const requests = [];
   let saved = null;
   await page.route('**/api/bookings/by-request/*', (route) =>
@@ -80,6 +81,7 @@ test('confirmation sends the real selection once, then F5 restores the same book
 });
 
 test('lost response recovers the original request without another POST', async ({ page }) => {
+  // Kiểm tra: khôi phục đơn khi mất phản hồi mà không POST lại.
   let saved = false;
   let posts = 0;
   await page.route('**/api/bookings/by-request/*', (route) =>
@@ -101,6 +103,7 @@ test('lost response recovers the original request without another POST', async (
 test('details and checkout choose the first show with bookable tickets instead of a closed show', async ({
   page,
 }) => {
+  // Kiểm tra: chọn suất đầu còn vé đang bán.
   const event = detailFixture();
   event.shows[0].ticketTypes.forEach((ticket) => {
     ticket.saleEndAt = '2026-11-17T00:00:00Z';
@@ -120,6 +123,7 @@ test('details and checkout choose the first show with bookable tickets instead o
 });
 
 test('opening checkout directly cannot select tickets after all sales have closed', async ({ page }) => {
+  // Kiểm tra: không chọn vé khi tất cả loại vé đã đóng bán.
   const event = detailFixture();
   event.shows.forEach((show) =>
     show.ticketTypes.forEach((ticket) => {
@@ -143,6 +147,7 @@ test('opening checkout directly cannot select tickets after all sales have close
 test('my bookings filters real records and cancels after confirmation without a reason field', async ({
   page,
 }) => {
+  // Kiểm tra: lọc đơn và hủy sau khi người mua xác nhận.
   let current = order();
   const filters = [];
   await page.route('**/api/users/bookings?**', (route) => {
@@ -177,6 +182,7 @@ for (const loggedIn of [true, false]) {
   test(`mobile account menu shows ${loggedIn ? 'My tickets for customer' : 'only login for guest'}`, async ({
     page,
   }) => {
+    // Kiểm tra: hiển thị menu tài khoản đúng khi đăng nhập hoặc là khách.
     if (!loggedIn) await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: {} }));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
@@ -193,6 +199,7 @@ for (const loggedIn of [true, false]) {
 }
 
 test('checkout fits mobile and a sold-out ticket cannot be selected', async ({ page }, testInfo) => {
+  // Kiểm tra: hiển thị checkout trên màn hình nhỏ và chặn vé hết.
   await page.setViewportSize({ width: 390, height: 844 });
   await selectTicket(page);
   await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toHaveCSS(
@@ -206,6 +213,7 @@ test('checkout fits mobile and a sold-out ticket cannot be selected', async ({ p
 });
 
 test('login returns a guest to the event checkout they selected', async ({ page }) => {
+  // Kiểm tra: trả người dùng về checkout sau đăng nhập.
   let loggedIn = false;
   await page.route('**/api/auth/me', (route) =>
     route.fulfill(loggedIn ? { json: customer } : { status: 401, json: {} }),
@@ -225,6 +233,7 @@ test('login returns a guest to the event checkout they selected', async ({ page 
 
 for (const width of [1440, 390]) {
   test(`wide checkout form and ticket cards work at ${width}px`, async ({ page }, testInfo) => {
+    // Kiểm tra: bố cục checkout và thẻ vé theo kích thước màn hình.
     await page.setViewportSize({ width, height: 1000 });
     let posts = 0;
     page.on('request', (request) => {
@@ -307,6 +316,7 @@ for (const width of [1440, 390]) {
 }
 
 test('ticket controls enforce per-type, total-order and available-stock limits', async ({ page }) => {
+  // Kiểm tra: giới hạn số lượng theo loại vé, đơn và tồn kho.
   const fixture = detailFixture();
   fixture.shows[0].ticketTypes[1].remainingQuantity = 2;
   fixture.shows[0].ticketTypes[1].maxPerOrder = 3;
@@ -336,6 +346,7 @@ test('ticket controls enforce per-type, total-order and available-stock limits',
 
 for (const width of [1440, 390]) {
   test(`booking cards open a compact accessible detail dialog at ${width}px`, async ({ page }, testInfo) => {
+    // Kiểm tra: mở chi tiết đơn trong popup theo kích thước màn hình.
     await page.setViewportSize({ width, height: 900 });
     const current = { ...order(), thumbnailUrl: detailFixture().thumbnailUrl };
     const second = { ...current, bookingCode: 'NATFU-OLD-2', status: 'CONFIRMED' };
@@ -393,6 +404,7 @@ for (const width of [1440, 390]) {
   test(`booking list paginates four orders and hides navigation when empty at ${width}px`, async ({
     page,
   }, testInfo) => {
+    // Kiểm tra: phân trang bốn đơn và ẩn điều hướng khi rỗng.
     await page.setViewportSize({ width, height: 900 });
     const records = Array.from({ length: 9 }, (_, index) => ({
       ...order(),
@@ -476,6 +488,7 @@ for (const width of [1440, 390]) {
 
 for (const width of [1440, 390]) {
   test(`pending booking has readable sections and cancellation at ${width}px`, async ({ page }, testInfo) => {
+    // Kiểm tra: thông tin đơn chờ và thao tác hủy theo kích thước màn hình.
     await page.setViewportSize({ width, height: 900 });
     let current = order();
     await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: current }));

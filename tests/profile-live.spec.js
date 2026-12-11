@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 
-test.skip(!process.env.NATFU_PROFILE_LIVE, 'Chỉ chạy với BE riêng dùng PostgreSQL test và Cloudinary đã cấu hình.');
+test.skip(process.env.NATFU_PROFILE_LIVE !== '1', 'Chỉ chạy với BE riêng dùng PostgreSQL test và Cloudinary đã cấu hình.');
 
 test('real login and profile update persist through reload, upload and removal use Cloudinary', async ({ page }) => {
-  // Chuyển API sang BE test riêng; không sửa tài khoản hay dữ liệu DB đang dùng của dev.
+  // Kiểm tra: cập nhật hồ sơ qua BE thật và upload, xóa avatar trên Cloudinary.
+
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
     url.port = '8081';
@@ -38,7 +39,7 @@ test('real login and profile update persist through reload, upload and removal u
     await expect(page.locator('[data-customer-header] img')).toHaveAttribute('src', /^https:\/\/res\.cloudinary\.com\//);
   } finally {
     if (uploaded) {
-      // Dọn ảnh test bằng chính API profile sau khi đã xác nhận lưu thành công.
+
       await page.getByRole('button', { name: 'Xóa ảnh đại diện' }).click();
       await page.getByRole('button', { name: 'Cập nhật hồ sơ', exact: true }).click();
       await expect(page.getByRole('status')).toHaveText('Cập nhật hồ sơ thành công.', { timeout: 30000 });
