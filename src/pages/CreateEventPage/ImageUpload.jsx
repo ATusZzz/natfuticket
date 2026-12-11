@@ -34,8 +34,8 @@ export default function ImageUpload({
     setUploadError('');
     setBusy(false);
     onBusyChange?.(id, false);
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
-      setUploadError('Chọn ảnh PNG, JPG hoặc WEBP không quá 3 MB.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setUploadError('Chọn ảnh PNG, JPG hoặc WEBP không quá 10 MB.');
       return;
     }
     setBusy(true);
@@ -118,7 +118,7 @@ export default function ImageUpload({
         className={`flex gap-2 ${caption ? 'flex-col items-center' : 'flex-wrap items-center justify-between'}`}
       >
         <p id={`${id}-hint`} className="text-xs text-slate-400">
-          PNG, JPG, WEBP · Tối đa 3 MB
+          PNG, JPG, WEBP · Tối đa 10 MB
         </p>
         {value && (
           <div className="flex gap-3">

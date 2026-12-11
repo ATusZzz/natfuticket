@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import PageShell from '../../components/layout/PageShell.jsx';
 import Header from '../../components/layout/Header.jsx';
 import Footer from '../../components/layout/Footer.jsx';
@@ -5,15 +6,18 @@ import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import AppLink from '../../components/common/AppLink.jsx';
 import useEventCreation from '../../hooks/useEventCreation.js';
-import { creationSteps, eventCategories, formatEventDate } from '../../data/eventCreation.js';
+import { eventCategories, formatEventDate } from '../../data/eventCreation.js';
 import EventStepper from './EventStepper.jsx';
 import EventInfoStep from './EventInfoStep.jsx';
 import ScheduleStep from './ScheduleStep.jsx';
+import ZoneMapStep from './ZoneMapStep.jsx';
 import ReviewStep from './ReviewStep.jsx';
+import ReviewMapPreview from './ReviewMapPreview.jsx';
+import FormPanel from './FormPanel.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tao_su_kien.css?inline';
 
-function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus }) {
+function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus, creationSteps }) {
   const category = eventCategories.find(({ id }) => id === draft.category)?.label;
   const ticketCount = draft.shows.reduce((total, show) => total + show.tickets.length, 0);
   const firstShow = [...draft.shows]
@@ -69,7 +73,7 @@ function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus }) {
             <div className="flex items-start gap-3">
               <Icon className="mt-0.5 text-[18px] text-[#A93624]" aria-hidden="true">confirmation_number</Icon>
               <div className="min-w-0">
-                <dt className="text-xs text-[#68727C]">Quy mô bản nháp</dt>
+                <dt className="text-xs text-[#68727C]">{eventStatus === 'PENDING_REVIEW' ? 'Quy mô sự kiện' : 'Quy mô bản nháp'}</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-[#20252B]">
                   {draft.shows.length} suất diễn · {ticketCount} loại vé
                 </dd>
@@ -102,8 +106,10 @@ function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus }) {
 
 export default function CreateEventPage() {
   const controller = useEventCreation();
+  const [mapPending, setMapPending] = useState(false);
   const {
     draft,
+    creationSteps,
     step,
     loading,
     saving,
@@ -119,6 +125,7 @@ export default function CreateEventPage() {
     submitStep,
     submitForReview,
   } = controller;
+  const readOnly = eventStatus === 'PENDING_REVIEW';
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -134,26 +141,26 @@ export default function CreateEventPage() {
               <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[#A93624]">Dành cho ban tổ chức</p>
               <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#20252B] sm:text-4xl">Tạo sự kiện</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#68727C] sm:text-base">
-                Tạo thông tin sự kiện, lịch diễn và các loại vé trong một bản nháp.
+                {readOnly ? 'Xem lại thông tin sự kiện đã gửi kiểm duyệt.' : 'Tạo thông tin sự kiện, lịch diễn và các loại vé trong một bản nháp.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:justify-end">
               <p className="max-w-[200px] text-xs leading-5 text-[#68727C] sm:text-right" data-draft-save-status>
-                {dirty
+                {readOnly ? 'Đã gửi kiểm duyệt' : dirty
                   ? 'Có thay đổi chưa lưu'
                   : savedAt
                     ? `Đã lưu lúc ${new Date(savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`
                     : 'Bản nháp chỉ lưu trên thiết bị này'}
               </p>
-              <Button
+              {!readOnly && <Button
                 type="button"
-                disabled={loading || saving || uploading}
+                disabled={loading || saving || uploading || mapPending}
                 onClick={() => saveDraft()}
                 className="creation-secondary min-h-11 shrink-0"
               >
                 <Icon className="mr-2 text-[18px]" aria-hidden="true">save</Icon>
                 {saving ? 'Đang lưu…' : 'Lưu bản nháp'}
-              </Button>
+              </Button>}
             </div>
           </div>
 
@@ -168,7 +175,8 @@ export default function CreateEventPage() {
                   step={step}
                   allowedStep={controller.allowedStep}
                   goToStep={goToStep}
-                  busy={saving || uploading}
+                  busy={saving || uploading || mapPending}
+                  creationSteps={creationSteps}
                 />
                 <form
                   ref={formRef}
@@ -184,12 +192,15 @@ export default function CreateEventPage() {
                         {creationSteps[step].title}
                       </h2>
                     </div>
-                    {step < 2 && <p className="text-xs text-[#68727C]">Thông tin có dấu * là bắt buộc</p>}
+                    {readOnly ? <p className="text-xs font-semibold text-[#68727C]">Chỉ xem · Đã gửi kiểm duyệt</p> : step < 2 && <p className="text-xs text-[#68727C]">Thông tin có dấu * là bắt buộc</p>}
                   </div>
 
-                  {step === 0 && <EventInfoStep {...controller} />}
-                  {step === 1 && <ScheduleStep {...controller} />}
-                  {step === 2 && (
+                  {step === 0 && <fieldset disabled={readOnly || saving} className="min-w-0"><EventInfoStep {...controller} /></fieldset>}
+                  {step === 1 && <fieldset disabled={readOnly || saving} className="min-w-0"><ScheduleStep {...controller} /></fieldset>}
+                  {creationSteps[step].id === 'map' && (readOnly
+                    ? <FormPanel title="Sơ đồ khu vực"><ReviewMapPreview image={draft.seatingMap} shows={draft.shows} /></FormPanel>
+                    : <ZoneMapStep draft={draft} updateZones={controller.updateZones} pending={mapPending} onPendingChange={setMapPending} />)}
+                  {creationSteps[step].id === 'review' && (
                     <ReviewStep
                       draft={draft}
                       goToStep={goToStep}
@@ -213,7 +224,7 @@ export default function CreateEventPage() {
                       <Button
                         type="button"
                         className="creation-secondary min-h-11"
-                        disabled={saving || uploading}
+                        disabled={saving || uploading || mapPending}
                         onClick={() => goToStep(step - 1)}
                       >
                         <Icon className="mr-1.5 text-[18px]" aria-hidden="true">arrow_back</Icon>
@@ -225,10 +236,10 @@ export default function CreateEventPage() {
                       </AppLink>
                     )}
                     {/* Bước Review có nút hành động riêng trong ReviewStep */}
-                    {step < 2 && (
+                    {step < creationSteps.length - 1 && (
                       <Button
                         type="submit"
-                        disabled={saving || uploading}
+                        disabled={saving || uploading || mapPending}
                         className="creation-primary min-h-11 px-5 font-bold"
                       >
                         {uploading ? 'Đang đọc ảnh…' : saving ? 'Đang lưu…' : 'Tiếp tục'}
@@ -245,6 +256,7 @@ export default function CreateEventPage() {
                 dirty={dirty}
                 completed={completed}
                 eventStatus={eventStatus}
+                creationSteps={creationSteps}
                 step={step}
               />
             </div>

@@ -1,5 +1,5 @@
 import { ApiError, getCsrfToken, getJson, postJson, putJson } from './api.js';
-import { eventTimestamp } from '../data/eventCreation.js';
+import { eventTimestamp, ticketPalette } from '../data/eventCreation.js';
 
 const toInstant = (value) => new Date(eventTimestamp(value)).toISOString();
 const toNumber = (value) => (String(value ?? '').trim() === '' ? NaN : Number(value));
@@ -128,6 +128,8 @@ export async function createEvent(draft, status, eventId = null) {
         maxPerOrder: Number(ticket.maxPerOrder),
         saleStartAt: toInstant(ticket.saleStart),
         saleEndAt: toInstant(ticket.saleEnd),
+        colorCode: ticket.colorCode || ticketPalette[0],
+        zones: draft.seatingMap ? (ticket.zones || []) : [],
       })),
     })),
   };
