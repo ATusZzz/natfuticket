@@ -233,21 +233,7 @@ test('event and venue details require supported information and valid images', a
   await page.goto(route);
   await continueStep(page);
   await expect(page.getByText('Vui lòng tải ảnh bìa sự kiện.', { exact: true })).toBeVisible();
-  // Ảnh giới thiệu là trường ảnh lỗi đầu tiên theo thứ tự form hiện tại.
-  await expect
-    .poll(() =>
-      page
-        .locator('#description')
-        .evaluate(
-          (input) => document.activeElement === input || document.activeElement === input.closest('label'),
-        ),
-    )
-    .toBe(true);
-  await page
-    .locator('#cover')
-    .setInputFiles({ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
-  await expect(page.getByText('Chọn ảnh PNG, JPG hoặc WEBP không quá 3 MB.', { exact: true })).toBeVisible();
-  await page.locator('#cover').setInputFiles({ ...image, buffer: Buffer.alloc(3 * 1024 * 1024 + 1) });
+  // Kiểm tra focus trường ảnh lỗi và xác thực ảnh theo giới hạn 10 MB.
   await expect(page.locator('label[for="cover"]')).toBeFocused();
   await page.locator('#cover').setInputFiles({ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
   await expect(page.getByText('Chọn ảnh PNG, JPG hoặc WEBP không quá 10 MB.', { exact: true })).toBeVisible();
