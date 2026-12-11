@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  creationSteps,
+  creationStepsForDraft,
   makeEventDraft,
   makeShow,
   makeTicket,
+  ticketPalette,
   firstInvalidCreationStep,
   validateCreationStep,
 } from '../data/eventCreation.js';
@@ -34,8 +35,9 @@ export default function useEventCreation() {
   const revision = useRef(0);
   const serverDraftId = useRef(null);
   const stepId = searchParams.get('step');
+  const creationSteps = creationStepsForDraft(draft);
   const requestedStep = creationSteps.findIndex(({ id }) => id === stepId);
-  const allowedStep = firstInvalidCreationStep(draft);
+  const allowedStep = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft);
   const step = Math.min(Math.max(requestedStep, 0), allowedStep);
   const uploading = pendingImages.length > 0;
   const setImageUploading = useCallback((id, busy) => {
@@ -84,7 +86,7 @@ export default function useEventCreation() {
     const next = new URLSearchParams(searchParams);
     next.set('step', creationSteps[step].id);
     setSearchParams(next, { replace: true });
-  }, [loading, searchParams, setSearchParams, step, stepId]);
+  }, [loading, searchParams, setSearchParams, step, stepId, creationSteps]);
 
   useEffect(() => {
     if (loading) return;
@@ -95,6 +97,7 @@ export default function useEventCreation() {
   useEffect(() => {
     if (focusVersion) {
       const invalidField =
+        formRef.current?.querySelector('label[for="cover"][data-validation-focus]') ??
         formRef.current?.querySelector('[data-validation-focus]') ??
         formRef.current?.querySelector('[aria-invalid="true"]');
       invalidField?.focus();
@@ -102,6 +105,7 @@ export default function useEventCreation() {
   }, [focusVersion]);
 
   function changeDraft(updater) {
+    if (eventStatus === 'PENDING_REVIEW' || savingRef.current) return;
     setDraft(updater);
     revision.current += 1;
     setDirty(true);
@@ -109,7 +113,13 @@ export default function useEventCreation() {
     setErrors({});
     setStatus('');
   }
-  const updateInfo = (field, value) => changeDraft((current) => ({ ...current, [field]: value }));
+  const updateInfo = (field, value) => changeDraft((current) => ({
+    ...current,
+    [field]: value,
+    ...(field === 'seatingMap' && current.seatingMap?.url !== value?.url
+      ? { shows: current.shows.map((show) => ({ ...show, tickets: show.tickets.map((ticket) => ({ ...ticket, zones: [] })) })) }
+      : {}),
+  }));
   const updateVenue = (field, value) =>
     changeDraft((current) => ({ ...current, venue: { ...current.venue, [field]: value } }));
   const updateShow = (id, field, value) =>
@@ -141,7 +151,7 @@ export default function useEventCreation() {
     changeDraft((current) => ({
       ...current,
       shows: current.shows.map((show) =>
-        show.id === showId ? { ...show, tickets: [...show.tickets, makeTicket()] } : show,
+        show.id === showId ? { ...show, tickets: [...show.tickets, { ...makeTicket(), colorCode: ticketPalette[show.tickets.length % ticketPalette.length] }] } : show,
       ),
     }));
   const removeTicket = (showId, ticketId) =>
@@ -153,10 +163,16 @@ export default function useEventCreation() {
           : show,
       ),
     }));
+  const updateZones = (showId, zonesByTicket) => changeDraft((current) => ({
+    ...current,
+    shows: current.shows.map((show) => show.id === showId
+      ? { ...show, tickets: show.tickets.map((ticket) => ({ ...ticket, zones: zonesByTicket[ticket.id] || [] })) }
+      : show),
+  }));
 
   function goToStep(target) {
     if (uploading || savingRef.current) return;
-    const invalid = firstInvalidCreationStep(draft);
+    const invalid = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft);
     if (invalid < target) {
       setErrors(validateCreationStep(draft, invalid));
       setFocusVersion((value) => value + 1);
@@ -172,7 +188,7 @@ export default function useEventCreation() {
   }
 
   async function saveDraft(complete = completed && !dirty) {
-    if (savingRef.current || loading || uploading) return;
+    if (eventStatus === 'PENDING_REVIEW' || savingRef.current || loading || uploading) return;
     if (complete) {
       const invalid = firstInvalidCreationStep(draft);
       if (invalid < creationSteps.length - 1) {
@@ -246,7 +262,7 @@ export default function useEventCreation() {
 
   async function submitForReview() {
     // Main Flow bước 5-6 [21]: Gửi kiểm duyệt → status = PENDING_REVIEW
-    if (savingRef.current || loading || uploading) return;
+    if (eventStatus !== 'DRAFT' || savingRef.current || loading || uploading) return;
     const invalid = firstInvalidCreationStep(draft);
     if (invalid < creationSteps.length - 1) {
       goToStep(invalid);
@@ -283,6 +299,10 @@ export default function useEventCreation() {
   function submitStep(event) {
     event.preventDefault();
     if (uploading || savingRef.current) return;
+    if (eventStatus === 'PENDING_REVIEW') {
+      if (step < creationSteps.length - 1) goToStep(step + 1);
+      return;
+    }
     if (step === creationSteps.length - 1) {
       saveDraft(true);
       return;
@@ -297,6 +317,7 @@ export default function useEventCreation() {
 
   return {
     draft,
+    creationSteps,
     step,
     allowedStep,
     loading,
@@ -314,6 +335,7 @@ export default function useEventCreation() {
     updateVenue,
     updateShow,
     updateTicket,
+    updateZones,
     addShow,
     removeShow,
     addTicket,

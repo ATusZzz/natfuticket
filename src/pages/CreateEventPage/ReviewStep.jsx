@@ -2,6 +2,7 @@ import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { eventCategories, eventTimestamp, formatEventDate, formatEventMoney } from '../../data/eventCreation.js';
 import FormPanel from './FormPanel.jsx';
+import ReviewMapPreview from './ReviewMapPreview.jsx';
 
 function Detail({ label, children }) {
   return (
@@ -41,7 +42,8 @@ const STATUS_CONFIG = {
 };
 
 export default function ReviewStep({ draft, goToStep, completed, eventStatus, saving, onSaveDraft, onSubmitForReview }) {
-  const edit = (step) => (
+  const readOnly = eventStatus === 'PENDING_REVIEW';
+  const edit = (step) => readOnly ? null : (
     <Button type="button" className="creation-link shrink-0" onClick={() => goToStep(step)}>
       Chỉnh sửa
     </Button>
@@ -124,8 +126,11 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
         )}
         {draft.seatingMap && (
           <div>
-            <h3 className="mb-3 text-sm font-bold text-[#20252B]">Sơ đồ chỗ ngồi</h3>
-            <img src={draft.seatingMap.url} alt="Ảnh sơ đồ" className="max-h-[520px] w-full rounded-xl border border-[#E7E2D8] bg-[#FCFBF9] object-contain" />
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-[#20252B]">Sơ đồ chỗ ngồi</h3>
+              {!readOnly && <Button type="button" className="creation-link" onClick={() => goToStep(2)}>Chỉnh sửa vùng chọn</Button>}
+            </div>
+            <ReviewMapPreview image={draft.seatingMap} shows={draft.shows} />
           </div>
         )}
       </FormPanel>
