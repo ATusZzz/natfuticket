@@ -6,7 +6,12 @@ export const creationSteps = [
   { id: 'review', title: 'Kiểm tra bản nháp', shortTitle: 'Kiểm tra' },
 ];
 
+const creationStepsWithMap = [creationSteps[0], creationSteps[1], { id: 'map', title: 'Sơ đồ khu vực', shortTitle: 'Sơ đồ' }, creationSteps[2]];
+export const creationStepsForDraft = (draft) => draft.seatingMap ? creationStepsWithMap : creationSteps;
+
 export const eventCategories = categories.filter(({ id }) => id !== 'all');
+
+export const ticketPalette = ['#A93624', '#2459B4', '#087455', '#7041AC', '#A75B00', '#216D64', '#9B3C48', '#795E18'];
 
 export const makeTicket = () => ({
   id: crypto.randomUUID(),
@@ -17,6 +22,8 @@ export const makeTicket = () => ({
   maxPerOrder: '8',
   saleStart: '',
   saleEnd: '',
+  colorCode: ticketPalette[0],
+  zones: [],
 });
 
 export const makeShow = () => ({
@@ -124,7 +131,7 @@ export function validateCreationStep(draft, step) {
 }
 
 export const firstInvalidCreationStep = (draft) => {
-  for (let index = 0; index < creationSteps.length - 1; index++)
+  for (let index = 0; index < 2; index++)
     if (Object.keys(validateCreationStep(draft, index)).length) return index;
-  return creationSteps.length - 1;
+  return creationStepsForDraft(draft).length - 1;
 };

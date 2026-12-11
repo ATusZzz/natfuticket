@@ -1,13 +1,12 @@
 import Button from '../../components/common/Button.jsx';
-import { creationSteps } from '../../data/eventCreation.js';
 
-export default function EventStepper({ step, allowedStep, goToStep, busy }) {
+export default function EventStepper({ step, allowedStep, goToStep, busy, creationSteps }) {
   return (
     <nav
       aria-label="Các bước tạo sự kiện"
       className="w-full rounded-[20px] border border-[#E2DED5] bg-white p-3 shadow-sm lg:p-4"
     >
-      <ol className="grid grid-cols-4 gap-1 lg:gap-2">
+      <ol className={`grid gap-1 lg:gap-2 ${creationSteps.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
         {creationSteps.map((item, index) => (
           <li key={item.id}>
             <Button

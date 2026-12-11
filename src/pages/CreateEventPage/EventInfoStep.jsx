@@ -79,7 +79,7 @@ export default function EventInfoStep({ draft, errors, updateInfo, updateVenue, 
             </div>
             <FormField
               label="Sức chứa (không bắt buộc)"
-              inputMode="numeric"
+              numericFormat
               placeholder="Số người"
               hint="Theo thông tin địa điểm."
               {...venueField('capacity')}

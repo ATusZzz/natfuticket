@@ -1017,6 +1017,9 @@ input:where([type='file']):focus {
 .h-2 {
   height: 0.5rem;
 }
+.h-3 {
+  height: 0.75rem;
+}
 .h-3\/5 {
   height: 60%;
 }
@@ -1053,6 +1056,12 @@ input:where([type='file']):focus {
 .max-h-\[640px\] {
   max-height: 640px;
 }
+.max-h-\[70vh\] {
+  max-height: 70vh;
+}
+.min-h-10 {
+  min-height: 2.5rem;
+}
 .min-h-11 {
   min-height: 2.75rem;
 }
@@ -1061,6 +1070,9 @@ input:where([type='file']):focus {
 }
 .min-h-44 {
   min-height: 11rem;
+}
+.min-h-9 {
+  min-height: 2.25rem;
 }
 .min-h-screen {
   min-height: 100vh;
@@ -1073,6 +1085,9 @@ input:where([type='file']):focus {
 }
 .w-2 {
   width: 0.5rem;
+}
+.w-3 {
+  width: 0.75rem;
 }
 .w-3\/5 {
   width: 60%;
@@ -1100,6 +1115,9 @@ input:where([type='file']):focus {
 }
 .w-\[1em\] {
   width: 1em;
+}
+.w-fit {
+  width: fit-content;
 }
 .w-full {
   width: 100%;
@@ -1142,8 +1160,23 @@ input:where([type='file']):focus {
   --tw-scale-y: 1.05;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+.cursor-crosshair {
+  cursor: crosshair;
+}
+.cursor-pointer {
+  cursor: pointer;
+}
+.touch-none {
+  touch-action: none;
+}
+.select-none {
+  user-select: none;
+}
 .grid-cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .grid-cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1207,6 +1240,12 @@ input:where([type='file']):focus {
 }
 .gap-space-xs {
   gap: 0.25rem;
+}
+.gap-x-4 {
+  column-gap: 1rem;
+}
+.gap-y-2 {
+  row-gap: 0.5rem;
 }
 .space-y-1 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
@@ -1300,6 +1339,9 @@ input:where([type='file']):focus {
 .border-0 {
   border-width: 0px;
 }
+.border-2 {
+  border-width: 2px;
+}
 .border-b {
   border-bottom-width: 1px;
 }
@@ -1322,6 +1364,10 @@ input:where([type='file']):focus {
 .\!border-\[\#FF8C75\] {
   --tw-border-opacity: 1 !important;
   border-color: rgb(255 140 117 / var(--tw-border-opacity, 1)) !important;
+}
+.border-\[\#20252B\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(32 37 43 / var(--tw-border-opacity, 1));
 }
 .border-\[\#222F43\] {
   --tw-border-opacity: 1;
@@ -1450,6 +1496,10 @@ input:where([type='file']):focus {
 .border-transparent {
   border-color: transparent;
 }
+.border-white {
+  --tw-border-opacity: 1;
+  border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+}
 .border-white\/30 {
   border-color: rgb(255 255 255 / 0.3);
 }
@@ -1528,6 +1578,10 @@ input:where([type='file']):focus {
 .bg-\[\#FFF8E9\] {
   --tw-bg-opacity: 1;
   background-color: rgb(255 248 233 / var(--tw-bg-opacity, 1));
+}
+.bg-\[\#FFFBF8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 251 248 / var(--tw-bg-opacity, 1));
 }
 .bg-\[\#fe5d39\] {
   --tw-bg-opacity: 1;
@@ -1926,6 +1980,9 @@ input:where([type='file']):focus {
 .leading-6 {
   line-height: 1.5rem;
 }
+.leading-\[0\] {
+  line-height: 0;
+}
 .leading-\[20px\] {
   line-height: 20px;
 }
@@ -2229,12 +2286,19 @@ input:where([type='file']):focus {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(12 19 34 / var(--tw-ring-opacity, 1));
 }
+.ring-\[\#D8D2C8\] {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(216 210 200 / var(--tw-ring-opacity, 1));
+}
 .ring-white {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(255 255 255 / var(--tw-ring-opacity, 1));
 }
 .ring-white\/10 {
   --tw-ring-color: rgb(255 255 255 / 0.1);
+}
+.ring-offset-2 {
+  --tw-ring-offset-width: 2px;
 }
 .blur-sm {
   --tw-blur: blur(4px);
@@ -2321,6 +2385,18 @@ input:where([type='file']):focus {
 
 .focus-within\:border-\[\#C94932\]\/40:focus-within {
   border-color: rgb(201 73 50 / 0.4);
+}
+
+.focus-within\:outline:focus-within {
+  outline-style: solid;
+}
+
+.focus-within\:outline-2:focus-within {
+  outline-width: 2px;
+}
+
+.focus-within\:outline-\[\#A93624\]:focus-within {
+  outline-color: #A93624;
 }
 
 .focus-within\:ring-2:focus-within {
@@ -2419,6 +2495,11 @@ input:where([type='file']):focus {
 .hover\:bg-surface-container-high:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}
+
+.hover\:bg-white:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:\!text-\[\#20252B\]:hover {
@@ -2549,6 +2630,10 @@ input:where([type='file']):focus {
 
 .disabled\:cursor-not-allowed:disabled {
   cursor: not-allowed;
+}
+
+.disabled\:opacity-40:disabled {
+  opacity: 0.4;
 }
 
 .disabled\:opacity-50:disabled {
@@ -2721,6 +2806,10 @@ input:where([type='file']):focus {
 
   .lg\:hidden {
     display: none;
+  }
+
+  .lg\:grid-cols-\[minmax\(0\2c 1fr\)_240px\] {
+    grid-template-columns: minmax(0,1fr) 240px;
   }
 
   .lg\:flex-row {

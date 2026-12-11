@@ -2,6 +2,7 @@ import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import FormField from './FormField.jsx';
 import FormPanel from './FormPanel.jsx';
+import { ticketPalette } from '../../data/eventCreation.js';
 
 function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket }) {
   const prefix = `shows.${show.id}.tickets.${ticket.id}`;
@@ -32,6 +33,25 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
         )}
       </div>
 
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-[#20252B]">Màu loại vé</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={`Màu loại vé ${number}`}>
+          {ticketPalette.map((color) => (
+            <button key={color} type="button" aria-label={`Màu ${color}`} aria-pressed={(ticket.colorCode || ticketPalette[0]) === color}
+              onClick={() => updateTicket(show.id, ticket.id, 'colorCode', color)}
+              className={`h-9 w-9 rounded-full border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A93624] ${(ticket.colorCode || ticketPalette[0]) === color ? 'border-[#20252B] ring-2 ring-[#D8D2C8] ring-offset-2' : 'border-white'}`}
+              style={{ backgroundColor: color }} />
+          ))}
+          <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#D8D2C8] bg-white px-2 text-xs font-semibold text-[#414A52] focus-within:outline focus-within:outline-2 focus-within:outline-[#A93624]">
+            <input type="color" aria-label={`Màu tùy chỉnh loại vé ${number}`}
+              value={ticket.colorCode || ticketPalette[0]}
+              onChange={(event) => updateTicket(show.id, ticket.id, 'colorCode', event.target.value)}
+              className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0" />
+            Tùy chỉnh
+          </label>
+        </div>
+      </div>
+
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <FormField
@@ -44,7 +64,7 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
         </div>
         <FormField
           label="Giá vé (VNĐ)"
-          type="number"
+          numericFormat
           min={0}
           max={1000000000}
           step={1}
@@ -55,7 +75,7 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
         />
         <FormField
           label="Tổng số vé"
-          type="number"
+          numericFormat
           min={1}
           max={1000000}
           step={1}
@@ -65,7 +85,7 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
         />
         <FormField
           label="Số vé tối đa / đơn"
-          type="number"
+          numericFormat
           min={1}
           max={1000000}
           step={1}
