@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 
-test.skip(process.env.NATFU_PROFILE_LIVE !== '1', 'Chỉ chạy với BE riêng dùng PostgreSQL test và Cloudinary đã cấu hình.');
-
 test('real login and profile update persist through reload, upload and removal use Cloudinary', async ({ page }) => {
   // Kiểm tra: cập nhật hồ sơ qua BE thật và upload, xóa avatar trên Cloudinary.
 
