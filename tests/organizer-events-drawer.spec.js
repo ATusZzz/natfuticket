@@ -9,7 +9,8 @@ const mockOrganizerEvents = [
     slug: 'le-hoi-am-nhac-mua-he-2026',
     title: 'Lễ Hội Âm Nhạc Mùa Hè 2026',
     bannerUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=960&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=960&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=960&q=80',
     status: 'PUBLISHED',
     categoryName: 'Nhạc sống',
     venueName: 'SECC Quận 7',
@@ -26,7 +27,8 @@ const mockOrganizerEvents = [
     slug: 'chay-bo-binh-minh-5k',
     title: 'Chạy bộ Bình Minh 5K',
     bannerUrl: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=960&q=80',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=960&q=80',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=960&q=80',
     status: 'PENDING_REVIEW',
     categoryName: 'Thể thao',
     venueName: 'Hồ Bán Nguyệt',
@@ -41,6 +43,13 @@ const mockOrganizerEvents = [
 ];
 
 test.beforeEach(async ({ page }) => {
+  // POST cần CSRF; mock đủ handshake để test không phụ thuộc BE đang chạy.
+  await page.route('**/api/auth/csrf', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 204,
+      headers: { 'set-cookie': 'XSRF-TOKEN=organizer-test; Path=/' },
+    }),
+  );
   await page.route('**/api/auth/me', (routeHandler) =>
     routeHandler.fulfill({
       status: 200,
@@ -64,17 +73,47 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('ticket quantities show progress, sold-out labels and show filters', async ({ page }) => {
-  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) => routeHandler.fulfill({
-    status: 200,
-    json: { shows: [
-      { showId: 1, showName: 'Suất Sài Gòn', venueName: 'Nhà hát', startTime: '2027-12-16T10:00:00Z', ticketTypes: [
-        { ticketTypeId: 1, ticketTypeName: 'VIP', totalQuantity: 10, soldQuantity: 10, heldQuantity: 0, availableQuantity: 0 },
-      ] },
-      { showId: 2, showName: 'Suất Hà Nội', venueName: 'Sân vận động', startTime: '2027-12-18T10:00:00Z', ticketTypes: [
-        { ticketTypeId: 2, ticketTypeName: 'GA', totalQuantity: 10, soldQuantity: 0, heldQuantity: 2, availableQuantity: 8 },
-      ] },
-    ] },
-  }));
+  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        shows: [
+          {
+            showId: 1,
+            showName: 'Suất Sài Gòn',
+            venueName: 'Nhà hát',
+            startTime: '2027-12-16T10:00:00Z',
+            ticketTypes: [
+              {
+                ticketTypeId: 1,
+                ticketTypeName: 'VIP',
+                totalQuantity: 10,
+                soldQuantity: 10,
+                heldQuantity: 0,
+                availableQuantity: 0,
+              },
+            ],
+          },
+          {
+            showId: 2,
+            showName: 'Suất Hà Nội',
+            venueName: 'Sân vận động',
+            startTime: '2027-12-18T10:00:00Z',
+            ticketTypes: [
+              {
+                ticketTypeId: 2,
+                ticketTypeName: 'GA',
+                totalQuantity: 10,
+                soldQuantity: 0,
+                heldQuantity: 2,
+                availableQuantity: 8,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   const managementBox = await page.getByTestId('event-management-drawer').boundingBox();
@@ -82,7 +121,10 @@ test('ticket quantities show progress, sold-out labels and show filters', async 
   const dialog = page.getByRole('dialog', { name: mockOrganizerEvents[0].title }).last();
   await expect(dialog.getByText('Hết vé')).toBeVisible();
   await expect(dialog.getByText('50%')).toBeVisible();
-  await expect(dialog.getByRole('progressbar', { name: 'Tổng tiến độ bán vé' })).toHaveAttribute('aria-valuenow', '50');
+  await expect(dialog.getByRole('progressbar', { name: 'Tổng tiến độ bán vé' })).toHaveAttribute(
+    'aria-valuenow',
+    '50',
+  );
   const originalBox = await dialog.boundingBox();
   expect(originalBox.x).toBe(managementBox.x);
   expect(originalBox.y).toBe(managementBox.y);
@@ -101,17 +143,51 @@ test('ticket quantities show progress, sold-out labels and show filters', async 
 });
 
 test('ticket sales status filters shows and displays separate sale times', async ({ page }) => {
-  await page.route('**/api/organizer/events/101/ticket-sales-status', (routeHandler) => routeHandler.fulfill({
-    status: 200,
-    json: { shows: [
-      { showId: 1, showName: 'Suất A', venueName: 'Nhà hát', ticketTypes: [
-        { ticketTypeId: 1, ticketTypeName: 'VIP', status: 'OPEN', saleStartAt: '2027-12-01T10:00:00Z', saleEndAt: '2027-12-10T10:00:00Z', totalQuantity: 10, soldQuantity: 4, remainingQuantity: 6, soldPercentage: 40 },
-      ] },
-      { showId: 2, showName: 'Suất B', venueName: 'Sân vận động', ticketTypes: [
-        { ticketTypeId: 2, ticketTypeName: 'GA', status: 'NOT_OPEN', saleStartAt: '2027-12-02T10:00:00Z', saleEndAt: '2027-12-11T10:00:00Z', totalQuantity: 20, soldQuantity: 0, remainingQuantity: 20, soldPercentage: 0 },
-      ] },
-    ] },
-  }));
+  await page.route('**/api/organizer/events/101/ticket-sales-status', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        shows: [
+          {
+            showId: 1,
+            showName: 'Suất A',
+            venueName: 'Nhà hát',
+            ticketTypes: [
+              {
+                ticketTypeId: 1,
+                ticketTypeName: 'VIP',
+                status: 'OPEN',
+                saleStartAt: '2027-12-01T10:00:00Z',
+                saleEndAt: '2027-12-10T10:00:00Z',
+                totalQuantity: 10,
+                soldQuantity: 4,
+                remainingQuantity: 6,
+                soldPercentage: 40,
+              },
+            ],
+          },
+          {
+            showId: 2,
+            showName: 'Suất B',
+            venueName: 'Sân vận động',
+            ticketTypes: [
+              {
+                ticketTypeId: 2,
+                ticketTypeName: 'GA',
+                status: 'NOT_OPEN',
+                saleStartAt: '2027-12-02T10:00:00Z',
+                saleEndAt: '2027-12-11T10:00:00Z',
+                totalQuantity: 20,
+                soldQuantity: 0,
+                remainingQuantity: 20,
+                soldPercentage: 0,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   await page.getByTestId('monitor-ticket-sales-status-btn').click();
@@ -127,17 +203,31 @@ test('ticket sales status filters shows and displays separate sale times', async
 });
 
 test('event revenue filters shows while percentages use the event total', async ({ page }) => {
-  await page.route('**/api/organizer/events/101/revenue', (routeHandler) => routeHandler.fulfill({
-    status: 200,
-    json: { totalRevenue: 400000, platformFeePercent: 5, platformFee: 20000, netRevenue: 380000, shows: [
-      { showId: 1, showName: 'Suất A', venueName: 'Nhà hát', ticketTypes: [
-        { ticketTypeId: 1, ticketTypeName: 'VIP', revenue: 100000 },
-      ] },
-      { showId: 2, showName: 'Suất B', venueName: 'Sân vận động', ticketTypes: [
-        { ticketTypeId: 2, ticketTypeName: 'GA', revenue: 300000 },
-      ] },
-    ] },
-  }));
+  await page.route('**/api/organizer/events/101/revenue', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        totalRevenue: 400000,
+        platformFeePercent: 5,
+        platformFee: 20000,
+        netRevenue: 380000,
+        shows: [
+          {
+            showId: 1,
+            showName: 'Suất A',
+            venueName: 'Nhà hát',
+            ticketTypes: [{ ticketTypeId: 1, ticketTypeName: 'VIP', revenue: 100000 }],
+          },
+          {
+            showId: 2,
+            showName: 'Suất B',
+            venueName: 'Sân vận động',
+            ticketTypes: [{ ticketTypeId: 2, ticketTypeName: 'GA', revenue: 300000 }],
+          },
+        ],
+      },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   await page.getByTestId('view-event-revenue-btn').click();
@@ -154,23 +244,36 @@ test('event revenue filters shows while percentages use the event total', async 
 
 test('event statistics show dated area chart, donut breakdown and KPI percentages', async ({ page }) => {
   await page.setViewportSize({ width: 1217, height: 783 });
-  await page.route('**/api/organizer/events/101/statistics**', (routeHandler) => routeHandler.fulfill({
-    status: 200,
-    json: { issuedTickets: 2450, soldTickets: 350, checkedInTickets: 120, checkInPercentage: 34,
-      dailySales: [{ day: '2027-11-25', ticketsSold: 50 }, { day: '2027-12-03', ticketsSold: 300 }],
-      ticketBreakdown: [
-        { showId: 1, showName: 'Sài Gòn', ticketTypeId: 1, ticketTypeName: 'VIP', soldQuantity: 300 },
-        { showId: 1, showName: 'Sài Gòn', ticketTypeId: 2, ticketTypeName: 'GA', soldQuantity: 50 },
-        { showId: 1, showName: 'Sài Gòn', ticketTypeId: 3, ticketTypeName: 'VVIP', soldQuantity: 0 },
-      ] },
-  }));
+  await page.route('**/api/organizer/events/101/statistics**', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        issuedTickets: 2450,
+        soldTickets: 350,
+        checkedInTickets: 120,
+        checkInPercentage: 34,
+        dailySales: [
+          { day: '2027-11-25', ticketsSold: 50 },
+          { day: '2027-12-03', ticketsSold: 300 },
+        ],
+        ticketBreakdown: [
+          { showId: 1, showName: 'Sài Gòn', ticketTypeId: 1, ticketTypeName: 'VIP', soldQuantity: 300 },
+          { showId: 1, showName: 'Sài Gòn', ticketTypeId: 2, ticketTypeName: 'GA', soldQuantity: 50 },
+          { showId: 1, showName: 'Sài Gòn', ticketTypeId: 3, ticketTypeName: 'VVIP', soldQuantity: 0 },
+        ],
+      },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   await page.getByTestId('view-event-statistics-btn').click();
   const dialog = page.getByRole('dialog').last();
   await expect(dialog.getByText('14,3%', { exact: true })).toBeVisible();
   await expect(dialog.getByText('120 - 34%', { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('progressbar', { name: 'Tỷ lệ check-in' })).toHaveAttribute('aria-valuenow', '34');
+  await expect(dialog.getByRole('progressbar', { name: 'Tỷ lệ check-in' })).toHaveAttribute(
+    'aria-valuenow',
+    '34',
+  );
   await expect(dialog.getByRole('img', { name: 'Biểu đồ vé bán theo ngày' })).toBeVisible();
   await expect(dialog.getByText('25/11', { exact: true })).toBeVisible();
   await expect(dialog.getByText('03/12', { exact: true })).toBeVisible();
@@ -181,19 +284,93 @@ test('event statistics show dated area chart, donut breakdown and KPI percentage
   expect(await content.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
 });
 
-test('organizer bookings group ticket lines, filter, export and show issued tickets and refunds', async ({ page }) => {
+test('organizer bookings group ticket lines, filter, export and show issued tickets and refunds', async ({
+  page,
+}) => {
   const calls = [];
   const rows = [
-    { bookingId: 11, bookingCode: 'NATFU1234567890ABCDEF', contactName: 'Nguyễn An', contactEmail: 'an@example.test', contactPhone: '0901234567', bookingDate: '2026-12-02T11:02:00Z', status: 'CONFIRMED', totalAmount: 94500, ticketLines: [{ ticketTypeId: 1, name: 'VIP', quantity: 2, showName: 'Suất A' }, { ticketTypeId: 2, name: 'GA', quantity: 1, showName: 'Suất A' }] },
-    { bookingId: 12, bookingCode: 'NATFU234567890ABCDEFA', contactName: 'Trần Bình', contactEmail: 'binh@example.test', contactPhone: '0901234568', bookingDate: '2026-12-02T10:00:00Z', status: 'REFUNDED', totalAmount: 100000, ticketLines: [{ ticketTypeId: 2, name: 'GA', quantity: 1 }] },
+    {
+      bookingId: 11,
+      bookingCode: 'NATFU1234567890ABCDEF',
+      contactName: 'Nguyễn An',
+      contactEmail: 'an@example.test',
+      contactPhone: '0901234567',
+      bookingDate: '2026-12-02T11:02:00Z',
+      status: 'CONFIRMED',
+      totalAmount: 94500,
+      ticketLines: [
+        { ticketTypeId: 1, name: 'VIP', quantity: 2, showName: 'Suất A' },
+        { ticketTypeId: 2, name: 'GA', quantity: 1, showName: 'Suất A' },
+      ],
+    },
+    {
+      bookingId: 12,
+      bookingCode: 'NATFU234567890ABCDEFA',
+      contactName: 'Trần Bình',
+      contactEmail: 'binh@example.test',
+      contactPhone: '0901234568',
+      bookingDate: '2026-12-02T10:00:00Z',
+      status: 'REFUNDED',
+      totalAmount: 100000,
+      ticketLines: [{ ticketTypeId: 2, name: 'GA', quantity: 1 }],
+    },
   ];
-  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) => routeHandler.fulfill({ status: 200, json: { shows: [{ showId: 1, showName: 'Suất A', ticketTypes: [{ ticketTypeId: 1, ticketTypeName: 'VIP' }, { ticketTypeId: 2, ticketTypeName: 'GA' }] }] } }));
+  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        shows: [
+          {
+            showId: 1,
+            showName: 'Suất A',
+            ticketTypes: [
+              { ticketTypeId: 1, ticketTypeName: 'VIP' },
+              { ticketTypeId: 2, ticketTypeName: 'GA' },
+            ],
+          },
+        ],
+      },
+    }),
+  );
   await page.route('**/api/organizer/events/101/bookings**', (routeHandler) => {
     const url = new URL(routeHandler.request().url());
-    if (url.pathname.endsWith('/11')) return routeHandler.fulfill({ status: 200, json: { paymentMethod: 'SEPAY', tickets: [{ ticketCode: 'TICKET-1', ticketTypeName: 'VIP', status: 'USED', checkInTime: '2026-12-02T12:00:00Z' }], refunds: [{ refundCode: 'RF-1', amount: 94500, status: 'SUCCEEDED', completedAt: '2026-12-02T13:00:00Z' }] } });
-    const query = url.searchParams; calls.push(query.toString());
-    const filtered = rows.filter((row) => (!query.get('status') || row.status === query.get('status')) && (!query.get('ticketTypeId') || row.ticketLines.some((line) => String(line.ticketTypeId) === query.get('ticketTypeId'))) && (!query.get('keyword') || row.contactName.toLowerCase().includes(query.get('keyword').toLowerCase())));
-    return routeHandler.fulfill({ status: 200, json: { items: filtered, totalElements: filtered.length, totalPages: filtered.length ? 1 : 0, page: 0, size: 10 } });
+    if (url.pathname.endsWith('/11'))
+      return routeHandler.fulfill({
+        status: 200,
+        json: {
+          paymentMethod: 'SEPAY',
+          tickets: [
+            {
+              ticketCode: 'TICKET-1',
+              ticketTypeName: 'VIP',
+              status: 'USED',
+              checkInTime: '2026-12-02T12:00:00Z',
+            },
+          ],
+          refunds: [
+            { refundCode: 'RF-1', amount: 94500, status: 'SUCCEEDED', completedAt: '2026-12-02T13:00:00Z' },
+          ],
+        },
+      });
+    const query = url.searchParams;
+    calls.push(query.toString());
+    const filtered = rows.filter(
+      (row) =>
+        (!query.get('status') || row.status === query.get('status')) &&
+        (!query.get('ticketTypeId') ||
+          row.ticketLines.some((line) => String(line.ticketTypeId) === query.get('ticketTypeId'))) &&
+        (!query.get('keyword') || row.contactName.toLowerCase().includes(query.get('keyword').toLowerCase())),
+    );
+    return routeHandler.fulfill({
+      status: 200,
+      json: {
+        items: filtered,
+        totalElements: filtered.length,
+        totalPages: filtered.length ? 1 : 0,
+        page: 0,
+        size: 10,
+      },
+    });
   });
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
@@ -202,11 +379,13 @@ test('organizer bookings group ticket lines, filter, export and show issued tick
   await expect(dialog.getByRole('button', { name: 'Tất cả (2)' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Tất cả (2)' })).toHaveCSS('color', 'rgb(255, 255, 255)');
   const row = dialog.getByRole('row', { name: /Nguyễn An/ });
-  await expect(row).toContainText('VIP × 2'); await expect(row).toContainText('GA × 1');
+  await expect(row).toContainText('VIP × 2');
+  await expect(row).toContainText('GA × 1');
   await expect(row.getByTitle('NATFU1234567890ABCDEF')).toBeVisible();
   await row.getByRole('button', { name: /Xem chi tiết đơn/ }).click();
   const detail = page.getByRole('dialog', { name: 'Chi tiết đơn đặt vé' });
-  await expect(detail.getByText('TICKET-1')).toBeVisible(); await expect(detail.getByText('Mã hoàn: RF-1')).toBeVisible();
+  await expect(detail.getByText('TICKET-1')).toBeVisible();
+  await expect(detail.getByText('Mã hoàn: RF-1')).toBeVisible();
   await expect(detail.getByText('Vé đã phát hành (1)')).toBeVisible();
   await expect(detail.getByText('Suất diễn: Suất A')).toBeVisible();
   await expect(detail.getByText('Thanh toán: Chuyển khoản (SePay)')).toBeVisible();
@@ -229,12 +408,36 @@ test('organizer bookings group ticket lines, filter, export and show issued tick
 
 test('organizer bookings keep long ticket names and large totals within their columns', async ({ page }) => {
   const items = [100000000, 1234567890000].map((amount, index) => ({
-    bookingId: index + 1, bookingCode: `NATFU1234567890ABCDE${index}`, contactName: `Khách ${index}`,
-    contactEmail: 'guest@example.test', contactPhone: '0901234567', bookingDate: '2026-12-02T11:02:00Z',
-    status: 'CONFIRMED', totalAmount: amount, ticketLines: [{ ticketTypeId: 1, name: 'VIP', quantity: 1 }],
+    bookingId: index + 1,
+    bookingCode: `NATFU1234567890ABCDE${index}`,
+    contactName: `Khách ${index}`,
+    contactEmail: 'guest@example.test',
+    contactPhone: '0901234567',
+    bookingDate: '2026-12-02T11:02:00Z',
+    status: 'CONFIRMED',
+    totalAmount: amount,
+    ticketLines: [{ ticketTypeId: 1, name: 'VIP', quantity: 1 }],
   }));
-  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) => routeHandler.fulfill({ status: 200, json: { shows: [{ showId: 1, showName: 'Suất diễn có tên rất dài để kiểm tra bố cục', ticketTypes: [{ ticketTypeId: 1, ticketTypeName: 'Loại vé có tên rất dài' }] }] } }));
-  await page.route('**/api/organizer/events/101/bookings**', (routeHandler) => routeHandler.fulfill({ status: 200, json: { items, totalElements: items.length, totalPages: 1, page: 0, size: 10 } }));
+  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        shows: [
+          {
+            showId: 1,
+            showName: 'Suất diễn có tên rất dài để kiểm tra bố cục',
+            ticketTypes: [{ ticketTypeId: 1, ticketTypeName: 'Loại vé có tên rất dài' }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route('**/api/organizer/events/101/bookings**', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: { items, totalElements: items.length, totalPages: 1, page: 0, size: 10 },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   await page.getByRole('button', { name: 'Xem danh sách đơn đặt vé' }).click();
@@ -252,9 +455,50 @@ test('organizer bookings keep long ticket names and large totals within their co
 });
 
 test('ticket colors match between booking pills and statistics legend', async ({ page }) => {
-  await page.route('**/api/organizer/events/101/bookings**', (routeHandler) => routeHandler.fulfill({ status: 200, json: { items: [{ bookingId: 1, bookingCode: 'NATFU-1', contactName: 'An', contactPhone: '0900000000', contactEmail: 'an@example.test', status: 'CONFIRMED', totalAmount: 1000, ticketLines: [{ ticketTypeId: 5, name: 'VIP', quantity: 1 }] }], totalElements: 1, totalPages: 1 } }));
-  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) => routeHandler.fulfill({ status: 200, json: { shows: [{ showId: 1, showName: 'Suất A', ticketTypes: [{ ticketTypeId: 5, ticketTypeName: 'VIP' }] }] } }));
-  await page.route('**/api/organizer/events/101/statistics**', (routeHandler) => routeHandler.fulfill({ status: 200, json: { issuedTickets: 1, soldTickets: 1, checkedInTickets: 0, checkInPercentage: 0, dailySales: [], ticketBreakdown: [{ showId: 1, showName: 'Suất A', ticketTypeId: 5, ticketTypeName: 'VIP', soldQuantity: 1 }] } }));
+  await page.route('**/api/organizer/events/101/bookings**', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        items: [
+          {
+            bookingId: 1,
+            bookingCode: 'NATFU-1',
+            contactName: 'An',
+            contactPhone: '0900000000',
+            contactEmail: 'an@example.test',
+            status: 'CONFIRMED',
+            totalAmount: 1000,
+            ticketLines: [{ ticketTypeId: 5, name: 'VIP', quantity: 1 }],
+          },
+        ],
+        totalElements: 1,
+        totalPages: 1,
+      },
+    }),
+  );
+  await page.route('**/api/organizer/events/101/ticket-quantity', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        shows: [{ showId: 1, showName: 'Suất A', ticketTypes: [{ ticketTypeId: 5, ticketTypeName: 'VIP' }] }],
+      },
+    }),
+  );
+  await page.route('**/api/organizer/events/101/statistics**', (routeHandler) =>
+    routeHandler.fulfill({
+      status: 200,
+      json: {
+        issuedTickets: 1,
+        soldTickets: 1,
+        checkedInTickets: 0,
+        checkInPercentage: 0,
+        dailySales: [],
+        ticketBreakdown: [
+          { showId: 1, showName: 'Suất A', ticketTypeId: 5, ticketTypeName: 'VIP', soldQuantity: 1 },
+        ],
+      },
+    }),
+  );
   await page.goto(route);
   await page.getByRole('button', { name: 'Quản lý' }).first().click();
   await page.getByRole('button', { name: 'Xem danh sách đơn đặt vé' }).click();
@@ -371,9 +615,7 @@ test('organizer event drawer opens immediately on clicking Quản lý, switches 
   // 3. Open the second event after closing -> displays the second event's data
   await secondManageBtn.click();
   await expect(drawer).toBeVisible();
-  await expect(drawer.locator('#selected-event-management-title')).toContainText(
-    'Chạy bộ Bình Minh 5K',
-  );
+  await expect(drawer.locator('#selected-event-management-title')).toContainText('Chạy bộ Bình Minh 5K');
   await expect(drawer.locator('[data-drawer-event-status="PENDING_REVIEW"]')).toBeVisible();
   await expect(drawer.getByTestId('drawer-event-venue')).toContainText('Hồ Bán Nguyệt');
 
@@ -431,9 +673,6 @@ test('status filter and cancel event workflow work inside the right drawer', asy
   await cancelModal.getByRole('button', { name: 'Xác nhận hủy sự kiện' }).click();
 
   await expect(cancelModal).toHaveCount(0);
-  await expect(page.locator('#organizer-action-feedback')).toContainText(
-    'Đã hủy sự kiện thành công.',
-  );
+  await expect(page.locator('#organizer-action-feedback')).toContainText('Đã hủy sự kiện thành công.');
   await expect(drawer.locator('[data-drawer-event-status="CANCELLED"]')).toBeVisible();
 });
-

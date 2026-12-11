@@ -75,6 +75,7 @@ const resetCalls = (calls) => calls.filter((call) => call.path === '/api/auth/fo
 test('password recovery validates email, sends real contract and returns to login with server message', async ({
   page,
 }, testInfo) => {
+  // Kiểm tra: xác thực email, gửi yêu cầu khôi phục và quay về đăng nhập.
   const calls = await mockRecovery(page);
   await page.goto('/dang-nhap');
   await page.getByRole('link', { name: 'Quên mật khẩu?', exact: true }).click();
@@ -143,6 +144,7 @@ for (const [status, message] of [
   [503, 'Chưa thể gửi email OTP. Vui lòng thử lại sau.'],
 ]) {
   test(`recovery ${status} displays exact backend message: ${message}`, async ({ page }) => {
+    // Kiểm tra: hiển thị đúng thông báo khôi phục mật khẩu từ BE.
     const calls = await mockRecovery(page, { status, body: { status, message, validationErrors: null } });
     await page.goto('/quen-mat-khau');
     await page.locator('#recovery-email').fill(address);
@@ -160,6 +162,7 @@ for (const [status, message] of [
 }
 
 test('recovery field validation from backend marks email and clears on edit', async ({ page }) => {
+  // Kiểm tra: gắn lỗi vào trường email và xóa lỗi khi chỉnh sửa.
   await mockRecovery(page, {
     status: 400,
     body: {
@@ -178,6 +181,7 @@ test('recovery field validation from backend marks email and clears on edit', as
 });
 
 test('recovery locks form and rejects duplicate submissions while sending', async ({ page }) => {
+  // Kiểm tra: khóa form và chống gửi yêu cầu khôi phục lặp.
   let release;
   const wait = new Promise((resolve) => {
     release = resolve;
@@ -198,6 +202,7 @@ test('recovery locks form and rejects duplicate submissions while sending', asyn
 });
 
 test('recovery CSRF setup failure prevents changing password', async ({ page }) => {
+  // Kiểm tra: không gửi yêu cầu khi lấy CSRF lỗi.
   const calls = await mockRecovery(page, { csrfFailure: true });
   await page.goto('/quen-mat-khau');
   await page.locator('#recovery-email').fill(address);
@@ -207,6 +212,7 @@ test('recovery CSRF setup failure prevents changing password', async ({ page }) 
 });
 
 test('recovery network failure stays on form without claiming success', async ({ page }) => {
+  // Kiểm tra: giữ form và không báo thành công khi mạng lỗi.
   await mockRecovery(page, { networkFailure: true });
   await page.goto('/quen-mat-khau');
   await page.locator('#recovery-email').fill(address);
@@ -217,6 +223,7 @@ test('recovery network failure stays on form without claiming success', async ({
 });
 
 test('incomplete recovery success response cannot fabricate successful reset', async ({ page }) => {
+  // Kiểm tra: không tự tạo kết quả đặt lại từ phản hồi thiếu dữ liệu.
   await mockRecovery(page, { body: {} });
   await page.goto('/quen-mat-khau');
   await page.locator('#recovery-email').fill(address);
@@ -228,6 +235,7 @@ test('incomplete recovery success response cannot fabricate successful reset', a
 
 for (const target of [address, 'other@natfu.test']) {
   test(`recovery clears only the affected cached account: ${target}`, async ({ page }) => {
+    // Kiểm tra: chỉ xóa tài khoản lưu tạm tương ứng với email khôi phục.
     const calls = await mockRecovery(page);
     await page.goto('/quen-mat-khau');
     await page.getByRole('link', { name: 'Quay lại đăng nhập', exact: true }).click();
@@ -269,6 +277,7 @@ async function startReset(page) {
 const passwordCalls = (calls) => calls.filter((call) => call.path === '/api/auth/reset-password');
 
 test('OTP never auto-submits and passwords must match before API call', async ({ page }) => {
+  // Kiểm tra: không tự gửi OTP và kiểm tra mật khẩu xác nhận trước API.
   const calls = await mockRecovery(page);
   await startReset(page);
   await fillReset(page);
@@ -284,6 +293,7 @@ test('OTP never auto-submits and passwords must match before API call', async ({
 });
 
 test('reload preserves email and cooldown but never stores OTP or passwords', async ({ page }) => {
+  // Kiểm tra: chỉ lưu email và thời gian chờ sau khi tải lại.
   const calls = await mockRecovery(page);
   await startReset(page);
   await fillReset(page);
@@ -298,6 +308,7 @@ test('reload preserves email and cooldown but never stores OTP or passwords', as
 });
 
 test('expiry blocks reset and user can resend only after 300 seconds', async ({ page }) => {
+  // Kiểm tra: chặn OTP hết hạn và cho gửi lại sau 300 giây.
   await page.clock.install();
   const calls = await mockRecovery(page);
   await startReset(page);
@@ -321,6 +332,7 @@ for (const [status, message] of [
   [429, 'Bạn đã nhập sai OTP 5 lần. Vui lòng yêu cầu mã mới.'],
 ]) {
   test(`reset shows exact OTP error: ${message}`, async ({ page }) => {
+    // Kiểm tra: hiển thị đúng lỗi OTP khi đặt lại mật khẩu.
     await mockRecovery(page, { resetStatus: status, resetBody: { message } });
     await startReset(page);
     await fillReset(page);
@@ -336,6 +348,7 @@ for (const [status, message] of [
 }
 
 test('reset prevents duplicate submissions', async ({ page }) => {
+  // Kiểm tra: chống gửi đặt lại mật khẩu lặp.
   let release;
   const resetWait = new Promise((resolve) => {
     release = resolve;

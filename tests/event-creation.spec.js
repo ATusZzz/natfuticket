@@ -14,7 +14,9 @@ for (let offset = 0; offset < cover.data.length; offset += 4) {
 const image = { name: 'event-cover.png', mimeType: 'image/png', buffer: PNG.sync.write(cover) };
 const continueStep = (page) => page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
 const showPanel = (page, number) =>
-  page.locator('section').filter({ has: page.getByRole('heading', { name: `Suất diễn ${number}`, exact: true }) });
+  page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: `Suất diễn ${number}`, exact: true }) });
 
 const mockCategories = [
   { categoryId: 1, name: 'Âm nhạc', slug: 'music' },
@@ -177,7 +179,9 @@ test('venue capacity error appears beside ticket quantity and clears after corre
   await continueStep(page);
   await expect(quantity).toHaveAttribute('aria-invalid', 'true');
   await expect(quantity).toBeFocused();
-  await expect(ticket.getByText('Tổng số vé của suất diễn là 11, vượt sức chứa 10 người. Vui lòng giảm số lượng vé.')).toBeVisible();
+  await expect(
+    ticket.getByText('Tổng số vé của suất diễn là 11, vượt sức chứa 10 người. Vui lòng giảm số lượng vé.'),
+  ).toBeVisible();
   await quantity.fill('10');
   await continueStep(page);
   await expect(page).toHaveURL(/step=review/);
@@ -189,7 +193,10 @@ async function captureStep(page, step, width) {
     await document.fonts.ready;
     window.scrollTo(0, 0);
   });
-  await page.screenshot({ path: `docs/verification/customization/create-${step}-${width}.png`, fullPage: true });
+  await page.screenshot({
+    path: `docs/verification/customization/create-${step}-${width}.png`,
+    fullPage: true,
+  });
 }
 
 test('creation links open the dedicated page and invalid wizard steps are guarded', async ({ page }) => {
@@ -213,7 +220,10 @@ test('creation links open the dedicated page and invalid wizard steps are guarde
     for (const link of await links.all()) await expect(link).toHaveAttribute('href', route);
   }
   await page.goto('/tong-quan-btc');
-  await page.getByRole('link', { name: /Tạo sự kiện/i }).last().click();
+  await page
+    .getByRole('link', { name: /Tạo sự kiện/i })
+    .last()
+    .click();
   await expect(page.locator('#name')).toBeVisible();
   await page.goto('/tao-su-kien');
   await expect(page).toHaveURL(/\/tao-su-kien\?step=info$/);
@@ -223,6 +233,21 @@ test('event and venue details require supported information and valid images', a
   await page.goto(route);
   await continueStep(page);
   await expect(page.getByText('Vui lòng tải ảnh bìa sự kiện.', { exact: true })).toBeVisible();
+  // Ảnh giới thiệu là trường ảnh lỗi đầu tiên theo thứ tự form hiện tại.
+  await expect
+    .poll(() =>
+      page
+        .locator('#description')
+        .evaluate(
+          (input) => document.activeElement === input || document.activeElement === input.closest('label'),
+        ),
+    )
+    .toBe(true);
+  await page
+    .locator('#cover')
+    .setInputFiles({ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
+  await expect(page.getByText('Chọn ảnh PNG, JPG hoặc WEBP không quá 3 MB.', { exact: true })).toBeVisible();
+  await page.locator('#cover').setInputFiles({ ...image, buffer: Buffer.alloc(3 * 1024 * 1024 + 1) });
   await expect(page.locator('label[for="cover"]')).toBeFocused();
   await page.locator('#cover').setInputFiles({ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
   await expect(page.getByText('Chọn ảnh PNG, JPG hoặc WEBP không quá 10 MB.', { exact: true })).toBeVisible();
@@ -231,7 +256,9 @@ test('event and venue details require supported information and valid images', a
   await page.locator('#cover').setInputFiles({ ...image, buffer: Buffer.concat([image.buffer, Buffer.alloc(4 * 1024 * 1024)]) });
   await expect(page.getByAltText('Xem trước ảnh bìa', { exact: true })).toBeVisible();
   await page.locator('#cover').setInputFiles({ ...image, buffer: Buffer.from('not an image') });
-  await expect(page.getByText('Không đọc được ảnh này. Vui lòng chọn ảnh khác.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Không đọc được ảnh này. Vui lòng chọn ảnh khác.', { exact: true }),
+  ).toBeVisible();
 
   await enterInformation(page);
   await page.locator('[id="venue.capacity"]').fill('0');
@@ -268,8 +295,12 @@ test('show and ticket type fields validate dates, quantities and duplicate names
   await ticket.getByLabel(/^Giá vé/).fill('250000');
   await ticket.getByLabel(/^Tổng số vé/).fill('5');
   await continueStep(page);
-  await expect(page.getByText('Thời gian kết thúc phải sau thời gian bắt đầu.', { exact: true })).toBeVisible();
-  await expect(page.getByText('Đóng bán phải sau mở bán và không muộn hơn giờ bắt đầu suất diễn.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Thời gian kết thúc phải sau thời gian bắt đầu.', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Đóng bán phải sau mở bán và không muộn hơn giờ bắt đầu suất diễn.', { exact: true }),
+  ).toBeVisible();
 
   await enterShow(panel);
   await ticket.getByLabel(/^Tổng số vé/).fill('5');
@@ -340,7 +371,7 @@ for (const width of [1440, 390]) {
     await expect(review).toContainText('1.200 người');
     await expect(review).not.toContainText('VNPay');
     await expect(review).not.toContainText('Riêng tư');
-  await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
+    await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await expect(review.locator('[data-review-map-overlay]')).toHaveCount(0);
     await assertNoOverflow(page);
@@ -369,7 +400,7 @@ for (const width of [1440, 390]) {
     await page.reload();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');
     await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
-  await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
+    await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await assertNoOverflow(page);
     expect(errors).toEqual([]);
@@ -415,13 +446,19 @@ test('a draft storage failure preserves entered data and does not report saved',
   await page.goto(route);
   await page.locator('#name').fill('Không được mất nội dung này');
   await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
-  await expect(page.getByText('Không thể lưu bản nháp. Vui lòng thử lại hoặc kiểm tra dung lượng trình duyệt.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Không thể lưu bản nháp. Vui lòng thử lại hoặc kiểm tra dung lượng trình duyệt.', {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(page.locator('#name')).toHaveValue('Không được mất nội dung này');
   await expect(page.locator('[data-draft-save-status]')).toHaveText('Có thay đổi chưa lưu');
   await expect(page.getByRole('button', { name: 'Lưu bản nháp', exact: true })).toBeEnabled();
 });
 
-test('saving and changing steps wait for a selected replacement image to finish loading', async ({ page }) => {
+test('saving and changing steps wait for a selected replacement image to finish loading', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const readImage = FileReader.prototype.readAsDataURL;
     FileReader.prototype.readAsDataURL = function (file) {

@@ -8,6 +8,7 @@ test.beforeEach(async ({ page, context }) => {
 });
 
 test('details load directly by slug and show each performance with its own venue and tickets', async ({ page }) => {
+  // Kiểm tra: đọc trực tiếp theo slug và hiện đúng suất diễn, địa điểm, loại vé.
   const requests = [];
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/api/events/natfu-live-concert') requests.push(request);
@@ -51,6 +52,7 @@ test('details load directly by slug and show each performance with its own venue
 });
 
 test('details survive F5 and opening the URL in another tab without card state', async ({ page, context }) => {
+  // Kiểm tra: tải lại và mở tab mới mà không phụ thuộc dữ liệu card.
   await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('NATFU Live Concert');
   await page.reload();
@@ -62,6 +64,7 @@ test('details survive F5 and opening the URL in another tab without card state',
 });
 
 test('details use a light layout without horizontal overflow on desktop and mobile', async ({ page }, testInfo) => {
+  // Kiểm tra: bố cục chi tiết không tràn ngang trên máy tính và màn hình nhỏ.
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
@@ -83,6 +86,7 @@ test('details use a light layout without horizontal overflow on desktop and mobi
 });
 
 test('empty schedules, missing images and avatars render without invented data', async ({ page }) => {
+  // Kiểm tra: hiển thị dữ liệu thiếu mà không tự tạo thông tin.
   const event = detailFixture();
   event.description = null;
   event.thumbnailUrl = null;
@@ -105,6 +109,7 @@ test('empty schedules, missing images and avatars render without invented data',
 });
 
 test('an expired published event stays readable with a disabled buy button', async ({ page }) => {
+  // Kiểm tra: cho xem sự kiện hết hạn nhưng khóa mua vé.
   const event = detailFixture();
   event.endDate = '2026-11-11T04:59:00Z';
   await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
@@ -119,6 +124,7 @@ test('an expired published event stays readable with a disabled buy button', asy
 });
 
 test('an ongoing event can be bought until its end time, then disables automatically', async ({ page }) => {
+  // Kiểm tra: cho mua khi đang diễn ra và khóa khi kết thúc.
   const event = detailFixture();
   event.startDate = '2026-11-11T04:00:00Z';
   event.endDate = '2026-11-11T05:01:00Z';
@@ -137,6 +143,7 @@ test('an ongoing event can be bought until its end time, then disables automatic
 });
 
 test('404 shows Not found while server or network errors leave the content blank', async ({ page }) => {
+  // Kiểm tra: phân biệt sự kiện không tìm thấy với lỗi máy chủ hoặc mạng.
   for (const failure of ['missing', 'server', 'network']) {
     await page.route('**/api/events/*', (route) => failure === 'network'
       ? route.abort('failed')
@@ -156,6 +163,7 @@ test('404 shows Not found while server or network errors leave the content blank
 });
 
 test('a late response for a previous slug cannot replace the newly opened event', async ({ page }) => {
+  // Kiểm tra: không ghi đè sự kiện mới bằng phản hồi cũ đến muộn.
   const old = detailFixture();
   const newer = { ...old, id: 2, slug: 'su-kien-moi', title: 'Sự kiện mới' };
   let release;
@@ -211,6 +219,7 @@ const unavailableCases = [
 
 for (const [reason, configure] of unavailableCases) {
   test(`buy button is disabled when ${reason}`, async ({ page }) => {
+    // Kiểm tra: khóa nút mua khi loại vé không còn đủ điều kiện.
     const event = detailFixture();
     configure(event);
     await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
@@ -224,6 +233,7 @@ for (const [reason, configure] of unavailableCases) {
 }
 
 test('Test 17/11 cannot be booked after sales close even though ten tickets remain', async ({ page }, testInfo) => {
+  // Kiểm tra: khóa mua khi vé đã đóng bán dù vẫn còn số lượng.
   await page.clock.setSystemTime(new Date('2026-11-18T08:00:00Z'));
   const event = detailFixture();
   event.title = 'Test 17/11';
@@ -247,6 +257,7 @@ test('Test 17/11 cannot be booked after sales close even though ten tickets rema
 });
 
 test('buy availability updates at sale opening and closing without reloading', async ({ page }) => {
+  // Kiểm tra: cập nhật khả năng mua tại giờ mở và đóng bán.
   const event = detailFixture();
   event.shows = [event.shows[0]];
   event.shows[0].ticketTypes = [{ ...event.shows[0].ticketTypes[0],

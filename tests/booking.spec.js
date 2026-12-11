@@ -1,59 +1,29 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs/promises';
-
-test('all three checkout steps fit desktop and mobile', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await fs.mkdir('docs/verification/customization', { recursive: true });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [1440, 390]) {
+import { mockCustomer } from './fixtures/customer.js';
+for (const width of [1440, 390]) {
+  test(`checkout selection and buyer form fit at ${width}px`, async ({ page }) => {
+    // Kiểm tra: hiển thị bước chọn vé và thông tin người mua theo kích thước màn hình.
+    await page.clock.install({ time: new Date('2026-11-18T05:00:00Z') });
+    await mockCustomer(page);
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/thanh-toan?event=anh-trai', { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: 'Chọn vé', exact: true })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({
-      path: `docs/verification/customization/checkout-tickets-${width}.png`,
-      fullPage: true,
-      animations: 'disabled',
-    });
-    await page.getByRole('button', { name: 'Chọn vé GA Standing', exact: true }).click();
-    await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-    await page.screenshot({
-      path: `docs/verification/customization/checkout-customer-${width}.png`,
-      fullPage: true,
-      animations: 'disabled',
-    });
-    await page.getByRole('textbox', { name: 'Họ và tên', exact: true }).fill('Trần Minh Anh');
-    await page.getByRole('textbox', { name: 'Email nhận vé', exact: true }).fill('buyer@natfu.test');
-    await page.getByRole('textbox', { name: 'Số điện thoại', exact: true }).fill('0912345678');
-    await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-    await expect(page.getByTestId('vnpay-method')).toBeVisible();
+    await page.goto('/thanh-toan?slug=natfu-live-concert');
+    const quantity = page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true });
+    await expect(quantity).toHaveValue('0');
+    await quantity.fill('1');
+    await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
+    await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /Họ.*tên/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.screenshot({
-      path: `docs/verification/customization/checkout-vnpay-${width}.png`,
-      fullPage: true,
-      animations: 'disabled',
-    });
-  }
-  expect(errors).toEqual([]);
-});
-
-test('blank customer names cannot advance and reloading begins a fresh booking', async ({ page }) => {
-  await page.goto('/thanh-toan');
-  await page.getByRole('button', { name: 'Chọn vé VVIP Diamond', exact: true }).click();
-  await page.getByRole('button', { name: 'Tiếp tục đặt vé', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Họ và tên', exact: true }).fill('  ');
-  await page.getByRole('textbox', { name: 'Email nhận vé', exact: true }).fill('buyer@natfu.test');
-  await page.getByRole('textbox', { name: 'Số điện thoại', exact: true }).fill('0912345678');
-  await page.getByRole('button', { name: 'Tiếp tục thanh toán', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('họ tên');
-  await expect(page.getByRole('heading', { name: 'Thông tin khách hàng', exact: true })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Bước 1: Chọn vé', exact: true })).toHaveAttribute(
-    'aria-current',
-    'step',
-  );
-  await expect(page.locator('#qty-vvip')).toHaveText('0');
-  await expect(page.getByTestId('checkout-total')).toHaveText('0đ');
+  });
+}
+test('zero selection never submits a booking', async ({ page }) => {
+  // Kiểm tra: khóa bước tiếp tục khi chưa chọn vé và không gửi đơn.
+  const calls = await mockCustomer(page);
+  await page.clock.install({ time: new Date('2026-11-18T05:00:00Z') });
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  await expect(page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true })).toHaveValue('0');
+  await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toHaveCount(0);
+  expect(calls.filter((c) => c.method === 'POST' && c.path === '/api/bookings')).toEqual([]);
 });

@@ -60,6 +60,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Home loads four API cards per section and opens details by slug', async ({ page }) => {
+  // Kiểm tra: tải bốn sự kiện mỗi mục và mở chi tiết bằng slug.
   const requests = [];
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/api/events') requests.push(new URL(request.url()));
@@ -86,6 +87,7 @@ test('Home loads four API cards per section and opens details by slug', async ({
 });
 
 test('View all preserves upcoming through reload and pagination, then removes it on filtering', async ({ page }) => {
+  // Kiểm tra: giữ upcoming khi tải lại hoặc phân trang và bỏ khi lọc.
   await page.goto('/home');
   await page.getByRole('region', { name: 'Sự kiện sắp tới', exact: true })
     .getByRole('link', { name: /Xem tất cả/ }).click();
@@ -119,6 +121,7 @@ test('View all preserves upcoming through reload and pagination, then removes it
 });
 
 test('Date popup keeps upcoming until Apply and explicit dates can find past events', async ({ page }) => {
+  // Kiểm tra: chỉ áp dụng ngày sau khi xác nhận bộ lọc.
   await page.goto('/tim-kiem-su-kien?upcoming=true');
   await page.getByRole('button', { name: /^Thời gian diễn ra/ }).click();
   await expect(page).toHaveURL(/upcoming=true/);
@@ -139,6 +142,7 @@ test('Date popup keeps upcoming until Apply and explicit dates can find past eve
 });
 
 test('Featured view can be cleared and Home distinguishes API failure from empty results', async ({ page }) => {
+  // Kiểm tra: xóa lọc nổi bật và phân biệt lỗi API với dữ liệu rỗng.
   let unavailable = true;
   await page.route('**/api/events?**', (route) => unavailable
     ? route.fulfill({ status: 503, json: { message: 'Không tải được sự kiện.' } })
@@ -175,6 +179,7 @@ test('Featured view can be cleared and Home distinguishes API failure from empty
 
 for (const failure of ['server', 'network']) {
   test(`Initial ${failure} failure leaves Home and discovery empty without error or empty-state messages`, async ({ page }) => {
+    // Kiểm tra: xử lý lỗi tải ban đầu mà không tạo dữ liệu giả.
     let unavailable = true;
     await page.route('**/api/events?**', (route) => {
       if (!unavailable) return route.fallback();

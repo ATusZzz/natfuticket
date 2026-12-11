@@ -57,6 +57,7 @@ async function fill(page, current = 'CurrentPassword123', next = 'NewPassword123
 const changes = (calls) => calls.filter((call) => call.path === '/api/auth/change-password');
 
 test('signed-in menu links to protected light change-password page', async ({ page }) => {
+  // Kiểm tra: mở trang đổi mật khẩu từ menu đã đăng nhập.
   await mockApi(page);
   await page.goto('/home');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
@@ -72,6 +73,7 @@ test('signed-in menu links to protected light change-password page', async ({ pa
 test('sends exact three fields without trimming, clears FE session and shows success on login', async ({
   page,
 }) => {
+  // Kiểm tra: gửi đúng ba trường rồi xóa phiên và hiển thị thành công.
   const calls = await mockApi(page);
   await fill(page, ' CurrentPassword123 ', ' NewPassword123 ');
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -99,6 +101,7 @@ test('sends exact three fields without trimming, clears FE session and shows suc
 });
 
 test('only blank current is stopped locally and BE controls validation order', async ({ page }) => {
+  // Kiểm tra: chỉ kiểm tra rỗng tại FE và giữ thứ tự xác thực của BE.
   const calls = await mockApi(page, { failure: { message: 'Mật khẩu hiện tại không chính xác.' } });
   await fill(page, '', '', '');
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -112,6 +115,7 @@ test('only blank current is stopped locally and BE controls validation order', a
 });
 
 test('shows backend field error and clears it after editing', async ({ page }) => {
+  // Kiểm tra: hiển thị lỗi trường từ BE và xóa lỗi khi sửa.
   await mockApi(page, {
     failure: {
       message: 'Dữ liệu không hợp lệ.',
@@ -131,6 +135,7 @@ test('shows backend field error and clears it after editing', async ({ page }) =
 test('locks all inputs and visibility controls while waiting and prevents duplicate submission', async ({
   page,
 }) => {
+  // Kiểm tra: khóa dữ liệu khi chờ và chống gửi lặp.
   let release;
   const wait = new Promise((resolve) => {
     release = resolve;
@@ -150,6 +155,7 @@ test('locks all inputs and visibility controls while waiting and prevents duplic
 });
 
 test('expired session returns to login and a guest cannot open the form', async ({ page }) => {
+  // Kiểm tra: chuyển về đăng nhập khi phiên hết hạn.
   await mockApi(page, { status: 401, failure: { message: 'Phiên đăng nhập đã hết hiệu lực.' } });
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -157,6 +163,7 @@ test('expired session returns to login and a guest cannot open the form', async 
 });
 
 test('csrf failure prevents submission and network failure keeps the form available', async ({ page }) => {
+  // Kiểm tra: không gửi khi thiếu CSRF và cho thử lại khi mạng lỗi.
   const calls = await mockApi(page, { csrfFailure: true });
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -165,6 +172,7 @@ test('csrf failure prevents submission and network failure keeps the form availa
 });
 
 test('network failure never reports successful password change', async ({ page }) => {
+  // Kiểm tra: không báo đổi mật khẩu thành công khi mạng lỗi.
   await mockApi(page, { abort: true });
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -175,6 +183,7 @@ test('network failure never reports successful password change', async ({ page }
 });
 
 test('incomplete response stays on the form without reporting success', async ({ page }) => {
+  // Kiểm tra: giữ form nếu phản hồi thành công chưa đầy đủ.
   await mockApi(page, { body: {} });
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
@@ -187,6 +196,7 @@ test('incomplete response stays on the form without reporting success', async ({
 });
 
 test('desktop and mobile fit screen, and unauthenticated access is redirected', async ({ page }) => {
+  // Kiểm tra: bố cục đổi mật khẩu và chuyển khách về đăng nhập.
   await mockApi(page);
   await fill(page, '', '', '');
   await page.screenshot({ path: 'test-results/change-password-desktop.png', fullPage: true });
@@ -196,6 +206,7 @@ test('desktop and mobile fit screen, and unauthenticated access is redirected', 
 });
 
 test('guest is sent to login before seeing password fields', async ({ page }) => {
+  // Kiểm tra: không cho khách nhìn thấy các trường mật khẩu.
   await mockApi(page, { guest: true });
   await page.goto('/doi-mat-khau');
   await expect(page).toHaveURL(/\/dang-nhap$/);

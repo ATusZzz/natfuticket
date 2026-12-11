@@ -91,6 +91,7 @@ async function paste(page, text) {
 test('registration sends the backend contract with CSRF and saves only returned email and deadlines', async ({
   page,
 }) => {
+  // Kiểm tra: gửi đúng dữ liệu đăng ký, CSRF và lưu hạn OTP từ BE.
   const response = successResponse();
   const calls = await mockApi(page, { body: response });
   await begin(page);
@@ -131,6 +132,7 @@ test('registration sends the backend contract with CSRF and saves only returned 
 test('registration validates required fields and password confirmation before calling the API', async ({
   page,
 }) => {
+  // Kiểm tra: xác thực trường bắt buộc và mật khẩu xác nhận trước khi gửi.
   const calls = await mockApi(page);
   await page.goto('/dang-nhap?tab=register');
   await page.locator('#view-register button[type="submit"]').click();
@@ -143,6 +145,7 @@ test('registration validates required fields and password confirmation before ca
 });
 
 test('password validation follows the report and enforces the BCrypt UTF-8 byte limit', async ({ page }) => {
+  // Kiểm tra: áp dụng quy tắc mật khẩu và giới hạn byte BCrypt.
   const calls = await mockApi(page);
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
@@ -167,6 +170,7 @@ test('password validation follows the report and enforces the BCrypt UTF-8 byte 
 test('duplicate email and field errors from ErrorResponse stay on the registration form', async ({
   page,
 }) => {
+  // Kiểm tra: hiển thị lỗi email trùng và lỗi trường từ BE.
   await mockApi(page, {
     status: 409,
     body: {
@@ -191,6 +195,7 @@ test('duplicate email and field errors from ErrorResponse stay on the registrati
 test('mail failure displays the backend error without navigating or creating a pending registration', async ({
   page,
 }) => {
+  // Kiểm tra: không chuyển bước khi gửi email đăng ký lỗi.
   await mockApi(page, {
     status: 503,
     body: { message: 'Chưa thể gửi email OTP. Vui lòng yêu cầu gửi lại sau 60 giây.' },
@@ -206,6 +211,7 @@ test('mail failure displays the backend error without navigating or creating a p
 test('submission is locked while waiting and repeated submit events do not create duplicate requests', async ({
   page,
 }) => {
+  // Kiểm tra: khóa form và chống gửi đăng ký lặp.
   let finish;
   const gate = new Promise((resolve) => {
     finish = resolve;
@@ -230,6 +236,7 @@ test('submission is locked while waiting and repeated submit events do not creat
 });
 
 test('CSRF setup failure prevents sending credentials to the registration endpoint', async ({ page }) => {
+  // Kiểm tra: không gửi thông tin đăng ký khi lấy CSRF lỗi.
   const calls = await mockApi(page, { csrfStatus: 403 });
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
@@ -239,6 +246,7 @@ test('CSRF setup failure prevents sending credentials to the registration endpoi
 });
 
 test('network failure is shown without treating registration as successful', async ({ page }) => {
+  // Kiểm tra: không báo đăng ký thành công khi mạng lỗi.
   await page.route('**/api/auth/**', (route) => route.abort('connectionrefused'));
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
@@ -248,6 +256,7 @@ test('network failure is shown without treating registration as successful', asy
 });
 
 test('an incomplete success response cannot fabricate a local OTP session', async ({ page }) => {
+  // Kiểm tra: không tự tạo phiên OTP khi phản hồi thiếu dữ liệu.
   await mockApi(page, { body: { email, message: 'Created' } });
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
@@ -259,6 +268,7 @@ test('an incomplete success response cannot fabricate a local OTP session', asyn
 test('OTP uses server deadlines, checks every code with BE and never automatically resends', async ({
   page,
 }) => {
+  // Kiểm tra: dùng hạn OTP của BE và chỉ gửi lại theo thao tác.
   const start = new Date('2026-11-03T10:00:00Z');
   await page.clock.install({ time: start });
   const calls = await mockApi(page, {
@@ -276,7 +286,7 @@ test('OTP uses server deadlines, checks every code with BE and never automatical
   await expect(page.getByRole('alert')).toHaveText('Mã OTP không chính xác.');
   await expect(page.getByRole('button', { name: 'Xác nhận mã OTP', exact: true })).toBeEnabled();
   expect(calls.filter((call) => call.path === '/api/auth/verify-otp')).toHaveLength(1);
-  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 100).toISOString()));
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 10000).toISOString()));
   await page.clock.fastForward(60000);
   await expect(page.getByRole('button', { name: 'Gửi lại mã', exact: true })).toBeEnabled();
   expect(calls).toHaveLength(4);
@@ -290,6 +300,7 @@ test('OTP uses server deadlines, checks every code with BE and never automatical
 test('reload preserves real pending metadata and direct visits ignore old demo sessions', async ({
   page,
 }) => {
+  // Kiểm tra: khôi phục phiên OTP thật sau tải lại và bỏ phiên demo.
   await mockApi(page);
   await begin(page);
   const initial = await page.evaluate((key) => sessionStorage.getItem(key), storageKey);
@@ -319,6 +330,7 @@ test('reload preserves real pending metadata and direct visits ignore old demo s
 });
 
 test('registration and the pending OTP page fit mobile and desktop widths', async ({ page }) => {
+  // Kiểm tra: bố cục đăng ký và OTP trên máy tính và màn hình nhỏ.
   await mockApi(page);
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -329,6 +341,7 @@ test('registration and the pending OTP page fit mobile and desktop widths', asyn
 });
 
 test('registration displays the exact approved email and spam-folder instruction', async ({ page }) => {
+  // Kiểm tra: hiển thị hướng dẫn nhận OTP và kiểm tra thư rác.
   await page.goto('/dang-nhap?tab=register');
   await expect(
     page.getByText(
@@ -341,6 +354,7 @@ test('registration displays the exact approved email and spam-folder instruction
 test('the sixth digit verifies automatically once, locks submission and returns to login on success', async ({
   page,
 }) => {
+  // Kiểm tra: xác minh một lần khi nhập đủ sáu số.
   let release;
   const gate = new Promise((resolve) => {
     release = resolve;
@@ -376,6 +390,7 @@ test('the sixth digit verifies automatically once, locks submission and returns 
 test('pasting six digits verifies once and a rejected code does not loop on timer updates', async ({
   page,
 }) => {
+  // Kiểm tra: dán mã OTP một lần và không tự lặp lại mã bị từ chối.
   const calls = await mockApi(page);
   await begin(page);
   await paste(page, 'Mã OTP: 482913');
@@ -389,6 +404,7 @@ test('pasting six digits verifies once and a rejected code does not loop on time
 });
 
 test('editing a rejected complete code automatically verifies the new code', async ({ page }) => {
+  // Kiểm tra: xác minh lại sau khi sửa mã đã nhập sai.
   await mockApi(page);
   const submitted = [];
   await page.route('**/api/auth/verify-otp', async (route) => {
@@ -409,6 +425,7 @@ test('editing a rejected complete code automatically verifies the new code', asy
 });
 
 test('after a failed automatic attempt the user can manually retry the same code', async ({ page }) => {
+  // Kiểm tra: cho phép thử lại thủ công sau lần tự xác minh thất bại.
   await mockApi(page);
   let attempts = 0;
   await page.route('**/api/auth/verify-otp', async (route) => {
@@ -428,6 +445,7 @@ test('after a failed automatic attempt the user can manually retry the same code
 });
 
 test('expired pending codes are not submitted automatically', async ({ page }) => {
+  // Kiểm tra: không tự gửi mã OTP đã hết hạn.
   const calls = await mockApi(page);
   await page.goto('/');
   await page.evaluate(
@@ -451,6 +469,7 @@ test('expired pending codes are not submitted automatically', async ({ page }) =
 });
 
 test('an incomplete verification response keeps the pending session and unlocks retry', async ({ page }) => {
+  // Kiểm tra: giữ phiên và cho thử lại khi phản hồi xác minh thiếu.
   await mockApi(page, { verifyStatus: 200, verifyBody: {} });
   await begin(page);
   await paste(page, '482913');
@@ -465,6 +484,7 @@ for (const scenario of [
   { name: 'expired code', status: 400, message: 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.' },
 ]) {
   test(`verification displays the exact backend message for ${scenario.name}`, async ({ page }) => {
+    // Kiểm tra: hiển thị đúng thông báo lỗi OTP từ BE.
     const calls = await mockApi(page, {
       verifyStatus: scenario.status,
       verifyBody: { message: scenario.message },
@@ -480,6 +500,7 @@ for (const scenario of [
 test('resend waits sixty seconds and only sends on click, then resets digits and deadlines', async ({
   page,
 }) => {
+  // Kiểm tra: chỉ gửi lại sau 60 giây và reset mã theo hạn mới.
   const start = new Date('2026-11-03T10:00:00Z');
   await page.clock.install({ time: start });
   const calls = await mockApi(page, {
@@ -490,7 +511,7 @@ test('resend waits sixty seconds and only sends on click, then resets digits and
     }),
   });
   await begin(page);
-  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 100).toISOString()));
+  await page.clock.pauseAt(await page.evaluate(() => new Date(Date.now() + 10000).toISOString()));
   await slot(page, 1).fill('12');
   await expect(page.getByRole('button', { name: /Gửi lại mã sau/ })).toBeDisabled();
   expect(calls.filter((call) => call.path === '/api/auth/resend-otp')).toHaveLength(0);
@@ -515,6 +536,7 @@ test('resend waits sixty seconds and only sends on click, then resets digits and
 test('resending after an invalid full code clears it without automatically verifying the old code again', async ({
   page,
 }) => {
+  // Kiểm tra: xóa mã sai khi gửi lại và không tự xác minh mã cũ.
   const calls = await mockApi(page, {
     body: { ...successResponse(), resendAt: new Date(Date.now() - 1000).toISOString() },
   });
@@ -535,6 +557,7 @@ test('resending after an invalid full code clears it without automatically verif
 });
 
 test('resend locks both actions while sending and rejects duplicate clicks', async ({ page }) => {
+  // Kiểm tra: khóa thao tác và chống gửi lại OTP lặp.
   let release;
   const gate = new Promise((resolve) => {
     release = resolve;
@@ -568,6 +591,7 @@ for (const scenario of [
   test(`resend displays ${scenario.name} without replacing pending metadata or typed digits`, async ({
     page,
   }) => {
+    // Kiểm tra: giữ dữ liệu và mã đang nhập khi gửi lại OTP lỗi.
     const calls = await mockApi(page, {
       body: { ...successResponse(), resendAt: new Date(Date.now() - 1000).toISOString() },
       resendStatus: scenario.status,
@@ -587,6 +611,7 @@ for (const scenario of [
 }
 
 test('an incomplete resend response cannot invent fresh OTP deadlines', async ({ page }) => {
+  // Kiểm tra: không tự tạo hạn OTP mới từ phản hồi thiếu dữ liệu.
   await mockApi(page, {
     body: { ...successResponse(), resendAt: new Date(Date.now() - 1000).toISOString() },
     resendBody: { email },
