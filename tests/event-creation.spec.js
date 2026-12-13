@@ -328,8 +328,9 @@ for (const width of [1440, 390]) {
     await enterInformation(page, { optionalImages: true });
     await continueStep(page);
     await expect(page).toHaveURL(/step=tickets$/);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
     const firstPanel = showPanel(page, 1);
+    await expect(firstPanel).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await enterShow(firstPanel);
     await firstPanel.getByRole('button', { name: '+ Thêm loại vé', exact: true }).click();
     const freeTicket = firstPanel.getByRole('group', { name: 'Loại vé 2', exact: true });
