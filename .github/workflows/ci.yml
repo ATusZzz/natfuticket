@@ -1,0 +1,221 @@
+name: Frontend CI
+'on':
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+      - main
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  secret-scan:
+    name: FE secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned Gitleaks CLI
+        run: |-
+          curl --fail --silent --show-error --location --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan Git history (redacted)
+        run: '"$RUNNER_TEMP/gitleaks" git . --log-opts="--all" --redact --no-banner --report-format json --report-path "$RUNNER_TEMP/gitleaks.json"'
+      - name: Upload redacted secret scan
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fe-secret-scan
+          path: ${{ runner.temp }}/gitleaks.json
+          retention-days: 14
+  lint-build:
+    name: FE lint and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint -- --format json --output-file "$RUNNER_TEMP/eslint.json"
+      - run: npm run build
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-lint
+          path: ${{ runner.temp }}/eslint.json
+          retention-days: 14
+      - name: Upload frontend build
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-build
+          path: dist/
+          retention-days: 14
+  playwright:
+    name: FE Playwright (requires backend read token)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: natfu_verify
+          POSTGRES_DB: natfu_ticket_dev_nwte
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '55439:5432'
+        options: '--health-cmd "pg_isready -U natfu_verify -d natfu_ticket_dev_nwte" --health-interval 5s --health-timeout 5s --health-retries 15'
+    env:
+      CI: 'true'
+      TZ: Asia/Ho_Chi_Minh
+      API_PROXY_TARGET: http://127.0.0.1:8081
+      NATFU_LIVE_API_URL: http://127.0.0.1:8081
+      NATFU_LIVE_DETAILS: '1'
+      NATFU_LIVE_HOME: '1'
+      NATFU_CHANGE_PASSWORD_LIVE: '1'
+      SPRING_CONFIG_IMPORT: ''
+      DB_URL: jdbc:postgresql://127.0.0.1:55439/natfu_ticket_dev_nwte
+      DB_USERNAME: natfu_verify
+      DB_PASSWORD: ''
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      MAIL_USERNAME: test@example.invalid
+      MAIL_PASSWORD: ci-test-only
+      SPRING_MAIL_HOST: 127.0.0.1
+      SPRING_MAIL_PORT: '1'
+      REDIS_URL: redis://127.0.0.1:1
+      JWT_ACCESS_SECRET: ci-test-only-access-key-at-least-32-bytes
+      JWT_REFRESH_SECRET: ci-test-only-refresh-key-at-least-32-bytes
+      SEPAY_API_BASE_URL: https://userapi-sandbox.sepay.vn/v2
+      SEPAY_API_TOKEN: ci-invalid-token
+      SEPAY_WEBHOOK_SECRET: ci-test-only-webhook-secret
+      SEPAY_BANK_ACCOUNT_ID: ci-merchant
+      SEPAY_ACCOUNT_NUMBER: '0000000001'
+      SEPAY_BANK_NAME: TestBank
+      SEPAY_ACCOUNT_NAME: CI MERCHANT
+      SEPAY_PAYMENT_CODE_PREFIX: NATFU
+      SEPAY_DEMO_BUYER_BANK_ACCOUNT_ID: ci-buyer
+      SEPAY_DEMO_BUYER_ACCOUNT_NUMBER: '0000000002'
+      FRONTEND_URL: http://127.0.0.1:5180
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:5180
+      JWT_COOKIE_SECURE: 'false'
+      JWT_COOKIE_SAME_SITE: Lax
+      SPRING_JPA_SHOW_SQL: 'false'
+      APP_BOOKINGS_EXPIRATION_JOB_ENABLED: 'false'
+      PLAYWRIGHT_JSON_OUTPUT_FILE: playwright-results.json
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Generate disposable QR signing key for tests
+        run: |-
+          python3 - <<'PY'
+          import base64, os, secrets
+          key = base64.b64encode(secrets.token_bytes(32)).decode()
+          print('::add-mask::' + key)
+          with open(os.environ['GITHUB_ENV'], 'a') as handle:
+              handle.write('TICKET_QR_SECRET=' + key + '\n')
+          PY
+      - name: Check integration test configuration
+        env:
+          BACKEND_READ_TOKEN: ${{ secrets.CI_BACKEND_READ_TOKEN }}
+        run: |
+          for key in CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET BACKEND_READ_TOKEN; do
+            if [ -z "${!key}" ]; then
+              echo "::error::Missing integration configuration: $key"
+              exit 1
+            fi
+          done
+      - name: Checkout compatible backend
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ATusZzz/natfuticket_be
+          ref: ${{ vars.CI_BACKEND_REF || '65cd6d1cb359be76625f292eada0df99d37ca4fd' }}
+          token: ${{ secrets.CI_BACKEND_READ_TOKEN }}
+          persist-credentials: false
+          path: .ci-backend
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: .ci-backend/pom.xml
+      - name: Install browser dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Seed isolated test database and build backend
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+          psql -h 127.0.0.1 -p 55439 -U natfu_verify -d natfu_ticket_dev_nwte -v ON_ERROR_STOP=1 -f .ci-backend/database/natfu_ticket.sql
+          cd .ci-backend
+          bash mvnw -B -ntp -DskipTests package
+      - name: Start backend and wait until API is ready
+        run: |
+          java -jar .ci-backend/target/natfuticket-0.0.1-SNAPSHOT.jar --server.port=8081 > backend.log 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/natfu-backend.pid"
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:8081/api/events > /dev/null; then
+              exit 0
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/natfu-backend.pid")" 2>/dev/null; then
+              echo '::error::Test backend exited; inspect backend.log artifact.'
+              exit 1
+            fi
+            sleep 2
+          done
+          echo '::error::Test backend was not ready within 180 seconds.'
+          exit 1
+      - name: Run all Playwright tests
+        run: npx playwright test --workers=1 --retries=0 --reporter=line,json,html
+      - name: Check Playwright report contains no skipped tests
+        run: |
+          node --input-type=module - <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const { stats } = JSON.parse(readFileSync('playwright-results.json', 'utf8'));
+          console.log(stats);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Playwright results: ${JSON.stringify(stats)}\n`);
+          assert(stats.expected > 0, 'No tests passed');
+          assert.equal(stats.unexpected + stats.skipped + stats.flaky, 0);
+          JS
+      - name: Stop test backend
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/natfu-backend.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/natfu-backend.pid")" 2>/dev/null || true
+          fi
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-test-reports
+          path: |
+            playwright-results.json
+            playwright-report/
+            test-results/
+            backend.log
+          retention-days: 14
