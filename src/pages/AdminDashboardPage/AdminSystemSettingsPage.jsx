@@ -42,11 +42,7 @@ export default function AdminSystemSettingsPage() {
     }
   }
   return (
-    <AdminModulePage
-      activeVariant="cau_hinh_he_thong"
-      title="Cấu hình hệ thống"
-      summary="Quản lý cấu hình vận hành được lưu trong database. Các thay đổi có kiểm tra phiên bản và lịch sử."
-    >
+    <AdminModulePage activeVariant="cau_hinh_he_thong" title="Cấu hình hệ thống">
       <AdminPanel title="Tham số vận hành">
         <AdminFeedback {...resource} retry={resource.reload} />
         <AdminFeedback {...action} />

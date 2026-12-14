@@ -56,11 +56,7 @@ export default function BannerManagementPage() {
     }
   }
   return (
-    <AdminModulePage
-      activeVariant="quan_ly_banner"
-      title="Quản lý banner"
-      summary="Chọn ảnh bìa của sự kiện sắp diễn ra để hiển thị trên trang chủ."
-    >
+    <AdminModulePage activeVariant="quan_ly_banner" title="Quản lý banner">
       <AdminFeedback error={action.error} />
       <AdminPanel
         title={

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Icon from '../common/Icon.jsx';
 const fieldLabels = {
   reason: 'Lý do',
   version: 'Phiên bản dữ liệu',
@@ -114,6 +115,17 @@ export function AdminDialog({ title, onClose, busy, children }) {
       </div>
       {children}
     </dialog>
+  );
+}
+export function AdminMetric({ icon, label, amount, count }) {
+  return (
+    <div className="admin-metric">
+      <Icon className="admin-metric-icon" aria-hidden="true">
+        {icon}
+      </Icon>
+      <span className="admin-metric-label">{label}</span>
+      <strong>{count ?? <AdminMoney value={amount} />}</strong>
+    </div>
   );
 }
 export function AdminMoney({ value }) {

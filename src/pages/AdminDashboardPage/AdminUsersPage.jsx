@@ -95,11 +95,7 @@ export default function AdminUsersPage() {
   const [notice, setNotice] = useState('');
   const resource = useAdminResource('/api/admin/users?' + adminQuery({ ...query, page, size: 10 }));
   return (
-    <AdminModulePage
-      activeVariant="quan_ly_nguoi_dung"
-      title="Quản lý người dùng & vai trò"
-      summary="Tra cứu tài khoản, quản lý trạng thái và vai trò. Mỗi thay đổi được kiểm tra quyền và lưu lịch sử."
-    >
+    <AdminModulePage activeVariant="quan_ly_nguoi_dung" title="Quản lý người dùng & vai trò">
       <AdminPanel title="Danh sách tài khoản">
         <form
           className="admin-toolbar"

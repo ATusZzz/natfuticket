@@ -85,7 +85,7 @@ const variants = {
   tong_quan_admin: () => (
     <header
       className={
-        'fixed top-0 left-0 right-0 w-full z-50 bg-[#0c1322]/90 backdrop-blur-md border-b border-[#222f43] shadow-[0_4px_20px_rgba(0,0,0,0.4)]'
+        'fixed top-0 left-0 right-0 w-full z-50 backdrop-blur-md border-b border-[#222f43]'
       }
     >
       {'\n'}

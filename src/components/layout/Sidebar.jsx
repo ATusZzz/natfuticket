@@ -26,35 +26,36 @@ export default function Sidebar({ variant }) {
   if (!isAdmin && !organizerVariants.has(variant)) return null;
 
   const items = isAdmin ? adminItems : organizerItems;
-  const title = isAdmin ? 'Quản trị viên' : 'Ban tổ chức';
-
   return (
-    <aside className="fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r border-[#263248] bg-[#0c1322] p-4 lg:block">
-      <div className="mb-5 rounded-xl border border-[#263248] bg-[#141b2b] p-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-          {isAdmin ? 'Quản trị nền tảng' : 'Quản lý sự kiện'}
-        </p>
-        <p className="mt-1 text-sm font-semibold text-white">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-[#94A3B8]">
-          {isAdmin
-            ? 'Thao tác theo quyền quản trị được máy chủ xác thực.'
-            : 'Quản lý sự kiện và vận hành soát vé.'}
-        </p>
-      </div>
-      <nav
-        aria-label={isAdmin ? 'Điều hướng quản trị viên' : 'Điều hướng ban tổ chức'}
-        className="space-y-1"
-      >
+    <aside
+      className={`fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r p-4 lg:block ${isAdmin ? 'admin-sidebar' : 'border-[#263248] bg-[#0c1322]'}`}
+    >
+      {isAdmin ? (
+        <div className="admin-sidebar-title">
+          <Icon aria-hidden="true">admin_panel_settings</Icon>
+          Quản trị viên
+        </div>
+      ) : (
+        <div className="mb-5 rounded-xl border border-[#263248] bg-[#141b2b] p-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Quản lý sự kiện</p>
+          <p className="mt-1 text-sm font-semibold text-white">Ban tổ chức</p>
+          <p className="mt-1 text-xs leading-5 text-[#94A3B8]">Quản lý sự kiện và vận hành soát vé.</p>
+        </div>
+      )}
+      <nav aria-label={isAdmin ? 'Điều hướng quản trị viên' : 'Điều hướng ban tổ chức'} className="space-y-1">
         {items.map((item) => {
           const [pathname, hash = ''] = item.to.split('#');
-          const active =
-            location.pathname === pathname && location.hash === (hash ? `#${hash}` : '');
+          const active = location.pathname === pathname && location.hash === (hash ? `#${hash}` : '');
           return (
             <AppLink
               key={item.to}
               to={item.to}
               aria-current={active ? 'page' : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? 'border border-primary/25 bg-primary/10 text-primary' : 'text-[#A7B4C8] hover:bg-[#141b2b] hover:text-white'}`}
+              className={
+                isAdmin
+                  ? 'admin-nav-link'
+                  : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? 'border border-primary/25 bg-primary/10 text-primary' : 'text-[#A7B4C8] hover:bg-[#141b2b] hover:text-white'}`
+              }
             >
               <Icon className="material-symbols-outlined text-[19px]" aria-hidden="true">
                 {item.icon}
@@ -64,11 +65,6 @@ export default function Sidebar({ variant }) {
           );
         })}
       </nav>
-      {isAdmin && (
-        <p className="mt-6 rounded-lg border border-[#263248] bg-[#101827] p-3 text-[11px] leading-5 text-[#718096]">
-          Các thao tác thay đổi được kiểm tra quyền và lưu lịch sử quản trị.
-        </p>
-      )}
     </aside>
   );
 }
