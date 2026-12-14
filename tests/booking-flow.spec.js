@@ -51,6 +51,126 @@ async function selectTicket(page) {
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
 }
 
+for (const width of [1440, 390]) {
+  test(`seating map aligns ticket zones and preserves quantities at ${width}px`, async ({ page }) => {
+    // Kiểm tra: bố cục chọn vé và vùng bấm đúng loại vé theo suất diễn.
+    await page.setViewportSize({ width, height: 800 });
+    const event = detailFixture();
+    const image = event.images.find((item) => item.type === 'SEAT_MAP');
+    image.url = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><rect width="1200" height="600" fill="#ffffff"/></svg>');
+    const zone = (id, left, right) => ({
+      id, mapImageId: image.id,
+      shape: { type: 'polygon', points: [{ x: left, y: 20 }, { x: right, y: 20 }, { x: right, y: 75 }, { x: left, y: 75 }] },
+    });
+    const [ga, vip] = event.shows[0].ticketTypes;
+    ga.zones = [zone(1, 10, 45)];
+    vip.zones = [zone(2, 55, 90)];
+    await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+    await page.goto('/thanh-toan?slug=natfu-live-concert');
+
+    const map = page.getByRole('region', { name: 'Sơ đồ chỗ ngồi' });
+    const photo = map.getByRole('img', { name: 'Sơ đồ chỗ ngồi' });
+    const region = map.getByRole('button', { name: 'GA Standing' });
+    const quantity = page.getByRole('spinbutton', { name: 'Số lượng GA Standing' });
+    await expect(photo).toHaveJSProperty('naturalWidth', 1200);
+    await expect(photo).toHaveCSS('filter', 'none');
+    await expect(region).toHaveAttribute('fill', '#A93624');
+    await expect(region).toHaveCSS('stroke', 'none');
+    await expect(region).toHaveCSS('fill-opacity', '0');
+    const unavailableRegion = map.getByRole('button', { name: 'Fanzone VIP' });
+    await expect(unavailableRegion).toBeDisabled();
+    await expect(unavailableRegion).toHaveAttribute('tabindex', '-1');
+    await expect(unavailableRegion).toHaveAttribute('fill', '#68727C');
+    await expect(unavailableRegion).toHaveAttribute('fill-opacity', '0.42');
+    await expect(unavailableRegion).toHaveCSS('stroke', 'none');
+    const photoBox = await photo.boundingBox();
+    const vertex = await region.evaluate((polygon) => {
+      const point = polygon.points.getItem(0).matrixTransform(polygon.getScreenCTM());
+      return { x: point.x, y: point.y };
+    });
+    expect(Math.abs(vertex.x - (photoBox.x + photoBox.width * 0.1))).toBeLessThan(1);
+    expect(Math.abs(vertex.y - (photoBox.y + photoBox.height * 0.2))).toBeLessThan(1);
+    const showsBox = await page.getByRole('region', { name: 'Chọn suất diễn' }).boundingBox();
+    const ticketsBox = await page.getByRole('region', { name: 'Chọn loại vé' }).boundingBox();
+    const mapBox = await map.boundingBox();
+    const information = page.locator('dl[aria-label="Thông tin suất diễn"] > div');
+    const timeBox = await information.nth(0).boundingBox();
+    const venueBox = await information.nth(1).boundingBox();
+    const selectorBox = await page.getByRole('combobox', { name: 'Suất diễn' }).boundingBox();
+    const summaryBox = await page.locator('[aria-label="Chi phí dự kiến"] > div').first().boundingBox();
+    const buttonBox = await page.getByRole('button', { name: 'Tiếp tục', exact: true }).boundingBox();
+    expect(venueBox.y).toBe(timeBox.y);
+    expect(venueBox.x).toBeGreaterThan(timeBox.x + timeBox.width);
+    expect(timeBox.y).toBeGreaterThan(selectorBox.y + selectorBox.height);
+    expect(mapBox.y).toBeGreaterThanOrEqual(showsBox.y + showsBox.height);
+    expect(photoBox.y).toBeGreaterThan(showsBox.y + showsBox.height);
+    expect(summaryBox.y).toBeGreaterThan(ticketsBox.y + ticketsBox.height);
+    expect(buttonBox.y).toBeGreaterThan(summaryBox.y + summaryBox.height);
+    if (width === 1440) {
+      expect(photoBox.x + photoBox.width).toBeLessThan(ticketsBox.x);
+      expect(mapBox.y).toBe(ticketsBox.y);
+      expect(mapBox.width / (mapBox.width + ticketsBox.width)).toBeCloseTo(0.65);
+      expect(buttonBox.x + buttonBox.width).toBeCloseTo(summaryBox.x + summaryBox.width);
+    } else {
+      expect(ticketsBox.y).toBeGreaterThan(photoBox.y + photoBox.height);
+      expect(buttonBox.width).toBeCloseTo(summaryBox.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+
+    if (width === 1440) {
+      await region.hover();
+      await expect(region).toHaveCSS('fill-opacity', '0.74');
+      await expect(region).toHaveCSS('fill', 'rgb(169, 54, 36)');
+      await expect(unavailableRegion).toHaveCSS('fill-opacity', '0.42');
+      await page.mouse.move(0, 0);
+      await expect(region).toHaveCSS('fill-opacity', '0');
+      await page.getByRole('combobox', { name: 'Suất diễn' }).focus();
+      await page.keyboard.press('Tab');
+      await expect(region).toBeFocused();
+      await expect(region).toHaveCSS('fill-opacity', '0.74');
+      await region.press('Enter');
+    } else {
+      await region.click();
+      await page.mouse.move(0, 0);
+    }
+    await expect(region).toHaveAttribute('aria-pressed', 'true');
+    await expect(region).toHaveCSS('fill-opacity', '0.74');
+    await expect(region).toHaveCSS('stroke', 'none');
+    await expect(region).toHaveCSS('outline-style', 'none');
+    await expect(region).toHaveCSS('fill', 'rgb(169, 54, 36)');
+    await expect(page.getByRole('article', { name: 'GA Standing' })).toBeFocused();
+    await expect(quantity).toHaveValue('0');
+    await quantity.fill('1');
+    await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
+
+    await page.getByRole('combobox', { name: 'Suất diễn' }).selectOption('10');
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveCSS('filter', 'none');
+    await expect(map.getByRole('button')).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'Suất diễn' }).selectOption('30');
+    await expect(region).toHaveAttribute('aria-pressed', 'false');
+    await expect(region).toHaveCSS('fill-opacity', '0');
+    await expect(quantity).toHaveValue('0');
+  });
+}
+
+test('ticket selection stays in one column without a seating map', async ({ page }) => {
+  // Kiểm tra: chọn vé bình thường với sự kiện chưa có ảnh sơ đồ.
+  const event = detailFixture();
+  event.images = event.images.filter((image) => image.type !== 'SEAT_MAP');
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+
+  const shows = page.getByRole('region', { name: 'Chọn suất diễn' });
+  const tickets = page.getByRole('region', { name: 'Chọn loại vé' });
+  await expect(shows).toBeVisible();
+  await expect(tickets).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Sơ đồ chỗ ngồi' })).toHaveCount(0);
+  expect((await tickets.boundingBox()).x).toBe((await shows.boundingBox()).x);
+  await page.getByRole('button', { name: 'Tăng số lượng GA Standing' }).click();
+  await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
+});
+
 test('confirmation sends the real selection once, then F5 restores the same booking', async ({ page }) => {
   // Kiểm tra: gửi đúng lựa chọn một lần và phục hồi cùng đơn sau F5.
   const requests = [];
@@ -254,12 +374,36 @@ for (const width of [1440, 390]) {
     const vip = page
       .getByRole('article')
       .filter({ has: page.getByRole('heading', { name: 'Fanzone VIP', exact: true }) });
-    await expect(ga).toContainText('Tối đa 4 vé loại này/đơn');
+    const count = page.getByRole('region', { name: 'Chọn loại vé' }).getByRole('status');
+    await expect(count).toHaveText('Đã chọn 0/10 vé');
+    await expect(ga).toContainText('Tối đa: 0/4');
+    const [title, stock] = await Promise.all([
+      ga.getByRole('heading').boundingBox(),
+      ga.getByText(/^Còn \d+ vé$/).boundingBox(),
+    ]);
+    expect(stock.y).toBe(title.y);
+    expect(stock.x).toBeGreaterThan(title.x + title.width);
+    const [price, limit, quantityBox] = await Promise.all([
+      ga.getByText(/800[.,]000/).boundingBox(),
+      ga.getByText('Tối đa: 0/4').boundingBox(),
+      ga.getByRole('spinbutton').boundingBox(),
+    ]);
+    expect(limit.y).toBe(title.y);
+    expect(limit.x).toBeGreaterThan(stock.x + stock.width);
+    expect(Math.abs(price.y + price.height / 2 - quantityBox.y - quantityBox.height / 2)).toBeLessThan(2);
+    expect(price.x).toBe(title.x);
+    await expect(vip).toHaveCSS('background-color', 'rgb(240, 241, 242)');
+    await expect(vip.getByText('Hết vé', { exact: true })).toBeVisible();
+    await expect(vip.getByRole('button', { name: /Giảm số lượng/ })).toBeDisabled();
+    await expect(vip.getByRole('button', { name: /Tăng số lượng/ })).toBeDisabled();
+    await expect(vip.getByRole('spinbutton')).toBeDisabled();
     await expect(page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true })).toHaveValue(
       '0',
     );
     await expect(page.getByRole('button', { name: 'Giảm số lượng GA Standing', exact: true })).toBeDisabled();
     await page.getByRole('button', { name: 'Tăng số lượng GA Standing', exact: true }).click();
+    await expect(count).toHaveText('Đã chọn 1/10 vé');
+    await expect(ga).toContainText('Tối đa: 1/4');
     await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
     await page.getByRole('button', { name: 'Giảm số lượng GA Standing', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();

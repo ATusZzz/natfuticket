@@ -12,6 +12,7 @@ const itemClassName =
 
 export default function AccountMenu({ className = '', buttonClassName = '' }) {
   const { user, isAuthenticated, authLoading, signOut } = useAuthSession();
+  const canViewTickets = user?.role === 'CUSTOMER';
   const displayName = user?.fullName?.trim() || user?.email || 'Tài khoản';
   const roleLink =
     user?.role === 'ORGANIZER'
@@ -34,7 +35,8 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
   useEffect(() => {
     if (!open) return;
     if (pendingFocus.current !== null) {
-      itemsRef.current[pendingFocus.current]?.focus();
+      const items = itemsRef.current.filter((node) => node && !node.disabled);
+      items.at(pendingFocus.current)?.focus();
       pendingFocus.current = null;
     }
     function onOutsidePointer(event) {
@@ -57,11 +59,11 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
 
   function handleArrowKeys(event) {
     const items = itemsRef.current.filter((node) => node && !node.disabled);
-    const count = open ? items.length : isAuthenticated ? (roleLink ? 5 : 4) : 1;
+    const count = items.length;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!open) {
-        pendingFocus.current = event.key === 'ArrowDown' ? 0 : count - 1;
+        pendingFocus.current = event.key === 'ArrowDown' ? 0 : -1;
         setOpen(true);
       } else {
         const index = items.indexOf(event.target);
@@ -159,20 +161,22 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
                 </Icon>
                 <span>Đổi mật khẩu</span>
               </AppLink>
-              <AppLink
-                ref={(node) => {
-                  itemsRef.current[2] = node;
-                }}
-                to="/ve-cua-toi"
-                role="menuitem"
-                className={itemClassName}
-                onClick={() => setOpen(false)}
-              >
-                <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  confirmation_number
-                </Icon>
-                <span>Vé của tôi</span>
-              </AppLink>
+              {canViewTickets && (
+                <AppLink
+                  ref={(node) => {
+                    itemsRef.current[2] = node;
+                  }}
+                  to="/ve-cua-toi"
+                  role="menuitem"
+                  className={itemClassName}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    confirmation_number
+                  </Icon>
+                  <span>Vé của tôi</span>
+                </AppLink>
+              )}
               {roleLink && (
                 <AppLink
                   ref={(node) => {

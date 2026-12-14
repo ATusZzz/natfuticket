@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
+import useAuthSession from '../../hooks/useAuthSession.js';
 import { formatVND } from '../../utils/classes.js';
 import { findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
 
 export default function EventHero({ event }) {
   const navigate = useNavigate();
+  const { user, authLoading } = useAuthSession();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   const bookableShow = findBookableShow(event, now);
+  const requiresCustomerAccount = Boolean(user && user.role !== 'CUSTOMER');
+  const bookingStatus = requiresCustomerAccount
+    ? 'Vui lòng đăng nhập bằng tài khoản Người dùng để mua vé.'
+    : !bookableShow ? 'Đã đóng bán' : null;
   const show =
     bookableShow ??
     event.shows.find(
@@ -80,8 +86,8 @@ export default function EventHero({ event }) {
             <div className="space-y-2">
               <button
                 type="button"
-                disabled={!bookableShow}
-                aria-describedby={!bookableShow ? 'event-booking-status' : undefined}
+                disabled={authLoading || Boolean(bookingStatus)}
+                aria-describedby={bookingStatus ? 'event-booking-status' : undefined}
                 onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
                 className="disabled:cursor-not-allowed disabled:bg-[#899199] disabled:hover:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
               >
@@ -90,9 +96,12 @@ export default function EventHero({ event }) {
                 </Icon>
                 Mua vé ngay
               </button>
-              {!bookableShow && (
-                <p id="event-booking-status" className="text-sm font-semibold text-[#68727C]">
-                  Đã đóng bán
+              {bookingStatus && (
+                <p
+                  id="event-booking-status"
+                  className={`text-sm font-semibold ${requiresCustomerAccount ? 'text-[#A93624]' : 'text-[#68727C]'}`}
+                >
+                  {bookingStatus}
                 </p>
               )}
             </div>
