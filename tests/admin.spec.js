@@ -2,6 +2,42 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { mockAdmin } from './fixtures/admin.js';
 
+test('Admin navigation opens separate pages and overview metrics form two rows of three', async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto('/tong-quan-admin');
+  const menu = page.getByRole('navigation', { name: 'Điều hướng quản trị viên', exact: true });
+  const cards = page.locator('.admin-dashboard-metrics .admin-metric');
+  await expect(cards).toHaveCount(6);
+  const boxes = await cards.evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { x: box.x, y: box.y, width: box.width };
+  }));
+  expect(boxes[0].y).toBe(boxes[1].y);
+  expect(boxes[1].y).toBe(boxes[2].y);
+  expect(boxes[3].y).toBe(boxes[4].y);
+  expect(boxes[4].y).toBe(boxes[5].y);
+  expect(boxes[3].y).toBeGreaterThan(boxes[0].y);
+  expect(boxes[3].x).toBe(boxes[0].x);
+  expect(boxes[1].width).toBeCloseTo(boxes[0].width, 0);
+  await expect(page.locator('#pending-approvals, #live-transactions')).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Yêu cầu sự kiện', exact: true }).click();
+  await expect(page).toHaveURL(/\/yeu-cau-su-kien$/);
+  await expect(menu.getByRole('link', { name: 'Yêu cầu sự kiện' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#pending-approvals')).toBeVisible();
+  await expect(page.locator('.admin-dashboard-metrics, #live-transactions')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#pending-approvals')).toBeVisible();
+  await menu.getByRole('link', { name: 'Giao dịch', exact: true }).click();
+  await expect(page).toHaveURL(/\/giao-dich-he-thong$/);
+  await expect(menu.getByRole('link', { name: 'Giao dịch', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#live-transactions')).toBeVisible();
+  await expect(page.locator('#pending-approvals, .admin-dashboard-metrics')).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Tổng quan', exact: true }).click();
+  await expect(cards).toHaveCount(6);
+  await page.goto('/tong-quan-admin#live-transactions');
+  await expect(page).toHaveURL(/\/giao-dich-he-thong$/);
+});
+
 test('user role changes through API, survives reload, and protects current admin', async ({
   page,
 }) => {
@@ -87,7 +123,7 @@ test('event rejection requires a reason and persists backend decision', async ({
 
 test('stale event decision shows conflict and can refresh the record', async ({ page }) => {
   await mockAdmin(page, { eventConflict: true });
-  await page.goto('/tong-quan-admin');
+  await page.goto('/yeu-cau-su-kien');
   await page.getByRole('button', { name: 'Xem hồ sơ' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Lý do xử lý').fill('Test đồng thời');
@@ -344,13 +380,16 @@ test('admin screens fit mobile width and keep navigation accessible', async ({
   await mockAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [path, title] of [
+    ['/tong-quan-admin', 'Tổng quan nền tảng'],
+    ['/yeu-cau-su-kien', 'Yêu cầu sự kiện'],
+    ['/giao-dich-he-thong', 'Giao dịch hệ thống'],
     ['/quan-ly-nguoi-dung', 'Quản lý người dùng & vai trò'],
     ['/quan-ly-banner', 'Quản lý banner'],
     ['/cau-hinh-he-thong', 'Cấu hình hệ thống'],
     ['/bao-cao-doanh-thu', 'Doanh thu toàn nền tảng'],
   ]) {
     await page.goto(path);
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
     await expect(
       page.getByRole('navigation', { name: 'Điều hướng quản trị trên điện thoại' }),
     ).toBeVisible();

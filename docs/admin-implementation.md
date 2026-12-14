@@ -7,12 +7,12 @@ Các trang dùng khung `AdminModulePage`, component chung tại `src/components/
 | Trang | Logic/API |
 | --- | --- |
 | `/quan-ly-nguoi-dung` | `AdminUsersPage.jsx`, `services/adminUsers.js` |
-| `/tong-quan-admin#pending-approvals` | `PendingApprovals.jsx`, `services/adminEvents.js` |
-| `/tong-quan-admin#live-transactions` | `LiveTransactions.jsx`, API GET giao dịch |
+| `/yeu-cau-su-kien` | `AdminEventRequestsPage.jsx` bọc `PendingApprovals.jsx`, `services/adminEvents.js` |
+| `/giao-dich-he-thong` | `AdminTransactionsPage.jsx` bọc `LiveTransactions.jsx`, API GET giao dịch |
 | `/cau-hinh-he-thong` | `AdminSystemSettingsPage.jsx`, `services/adminSettings.js` |
 | `/quan-ly-banner` | `BannerManagementPage/index.jsx`, `SelectedBannerList.jsx`, `hooks/useBannerDrag.js`, `services/adminBanners.js` |
 | `/bao-cao-doanh-thu` | `RevenueReportPage/index.jsx`, `services/adminReports.js` |
-| `/tong-quan-admin` | Dashboard API và hai component duyệt/giao dịch |
+| `/tong-quan-admin` | Dashboard API, sáu chỉ số xếp ba cột trên desktop. Các liên kết hash cũ chuyển đến trang yêu cầu/giao dịch tương ứng. |
 | Banner trang chủ | `HomePage/HeroBanner.jsx` hiển thị ảnh bìa nguyên bản, chấm chuyển slide đè giữa đáy ảnh và nút Xem chi tiết ở góc dưới bên phải. API `/api/banners?source=events` tự chọn một sự kiện sắp tới khi danh sách Admin chọn trống. Admin chọn, sắp xếp và gỡ sự kiện tại `/quan-ly-banner`. |
 
 `adminApi.js` dùng lại `getJson`/`ApiError`, bổ sung write request có cookie và CSRF cho PATCH/PUT/DELETE/multipart. `useAdminResource` hủy request cũ khi đổi bộ lọc/đóng trang; `useAdminAction` chống gửi lặp, giữ lỗi BE và chỉ báo lưu sau khi server thành công.

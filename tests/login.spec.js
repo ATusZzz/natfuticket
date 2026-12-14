@@ -263,6 +263,8 @@ test('guest and customer cannot enter organizer or admin routes directly', async
   await mockAuth(page, { signedIn: true });
   for (const path of [
     '/tong-quan-admin',
+    '/yeu-cau-su-kien',
+    '/giao-dich-he-thong',
     '/tong-quan-btc',
     '/quan-ly-nguoi-dung',
     '/cau-hinh-he-thong',

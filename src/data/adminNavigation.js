@@ -1,7 +1,7 @@
 export const adminItems = [
   { label: 'Tổng quan', to: '/tong-quan-admin', icon: 'dashboard' },
-  { label: 'Yêu cầu sự kiện', to: '/tong-quan-admin#pending-approvals', icon: 'fact_check' },
-  { label: 'Giao dịch', to: '/tong-quan-admin#live-transactions', icon: 'receipt_long' },
+  { label: 'Yêu cầu sự kiện', to: '/yeu-cau-su-kien', icon: 'fact_check' },
+  { label: 'Giao dịch', to: '/giao-dich-he-thong', icon: 'receipt_long' },
   { label: 'Người dùng & vai trò', to: '/quan-ly-nguoi-dung', icon: 'group' },
   { label: 'Quản lý banner', to: '/quan-ly-banner', icon: 'ad_units' },
   { label: 'Doanh thu nền tảng', to: '/bao-cao-doanh-thu', icon: 'query_stats' },
