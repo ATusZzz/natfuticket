@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import useAuthSession from '../../hooks/useAuthSession.js';
 import HeaderSearch from './HeaderSearch.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import BrandLogo from '../common/BrandLogo.jsx';
@@ -16,11 +17,13 @@ const discoveryLink = {
 const links = [
   discoveryLink,
   { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] },
-  { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] },
 ];
+const ticketsLink = { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] };
 
 export default function CustomerHeader() {
   const { pathname } = useLocation();
+  const { user } = useAuthSession();
+  const visibleLinks = user?.role === 'CUSTOMER' ? [...links, ticketsLink] : links;
   return (
     <header
       data-customer-header
@@ -36,7 +39,7 @@ export default function CustomerHeader() {
         <HeaderSearch discoveryActive={discoveryLink.paths.includes(pathname)} />
         <div className="flex shrink-0 items-center gap-3 lg:gap-8">
           <nav aria-label="Điều hướng chính" className="hidden items-center gap-2 lg:flex">
-            {links.map((link) => {
+            {visibleLinks.map((link) => {
               const active = link.paths.includes(pathname);
               return (
                 <AppLink

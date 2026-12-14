@@ -688,6 +688,9 @@ input:where([type='file']):focus {
 .pointer-events-none {
   pointer-events: none;
 }
+.pointer-events-auto {
+  pointer-events: auto;
+}
 .visible {
   visibility: visible;
 }
@@ -906,6 +909,9 @@ input:where([type='file']):focus {
 .h-2 {
   height: 0.5rem;
 }
+.h-3 {
+  height: 0.75rem;
+}
 .h-3\/5 {
   height: 60%;
 }
@@ -945,6 +951,9 @@ input:where([type='file']):focus {
 .h-full {
   height: 100%;
 }
+.max-h-\[680px\] {
+  max-height: 680px;
+}
 .min-h-11 {
   min-height: 2.75rem;
 }
@@ -974,6 +983,9 @@ input:where([type='file']):focus {
 }
 .w-2 {
   width: 0.5rem;
+}
+.w-3 {
+  width: 0.75rem;
 }
 .w-3\/5 {
   width: 60%;
@@ -1014,6 +1026,9 @@ input:where([type='file']):focus {
 .w-auto {
   width: auto;
 }
+.w-fit {
+  width: fit-content;
+}
 .w-full {
   width: 100%;
 }
@@ -1037,6 +1052,9 @@ input:where([type='file']):focus {
 }
 .max-w-\[520px\] {
   max-width: 520px;
+}
+.max-w-\[65\%\] {
+  max-width: 65%;
 }
 .max-w-full {
   max-width: 100%;
@@ -1093,6 +1111,9 @@ input:where([type='file']):focus {
 .animate-spin {
   animation: spin 1s linear infinite;
 }
+.cursor-not-allowed {
+  cursor: not-allowed;
+}
 .cursor-pointer {
   cursor: pointer;
 }
@@ -1107,6 +1128,9 @@ input:where([type='file']):focus {
 }
 .grid-cols-\[6rem_minmax\(0\2c 1fr\)\] {
   grid-template-columns: 6rem minmax(0,1fr);
+}
+.grid-cols-\[minmax\(0\2c 1fr\)_auto\] {
+  grid-template-columns: minmax(0,1fr) auto;
 }
 .flex-col {
   flex-direction: column;
@@ -1177,6 +1201,9 @@ input:where([type='file']):focus {
 .gap-x-3 {
   column-gap: 0.75rem;
 }
+.gap-x-4 {
+  column-gap: 1rem;
+}
 .gap-y-2 {
   row-gap: 0.5rem;
 }
@@ -1226,6 +1253,9 @@ input:where([type='file']):focus {
 }
 .self-start {
   align-self: flex-start;
+}
+.justify-self-center {
+  justify-self: center;
 }
 .overflow-hidden {
   overflow: hidden;
@@ -2311,6 +2341,9 @@ input:where([type='file']):focus {
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+.ring-inset {
+  --tw-ring-inset: inset;
+}
 .ring-\[\#070e1d\] {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(7 14 29 / var(--tw-ring-opacity, 1));
@@ -2326,6 +2359,10 @@ input:where([type='file']):focus {
 .ring-\[\#222f43\] {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(34 47 67 / var(--tw-ring-opacity, 1));
+}
+.ring-\[\#C94932\] {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(201 73 50 / var(--tw-ring-opacity, 1));
 }
 .ring-secondary\/30 {
   --tw-ring-color: rgb(255 180 163 / 0.3);
@@ -2418,6 +2455,62 @@ input:where([type='file']):focus {
   box-shadow: var(--vv-shadow);
 }
 ::-webkit-scrollbar { display: none; }
+
+.booking-ticket-card {
+  scroll-margin-top: 7rem;
+  scroll-margin-bottom: 1rem;
+}
+
+.booking-ticket-card[data-unavailable] {
+  background-color: #F0F1F2;
+  border-color: #D8DCE0;
+}
+
+.booking-ticket-card[data-unavailable] .booking-ticket-status {
+  background-color: #DDE1E5;
+}
+
+.checkout-seat-zone {
+  outline: none;
+  stroke: none;
+  transition: fill-opacity 150ms ease;
+}
+
+.checkout-seat-zone[aria-pressed='true'],
+.checkout-seat-zone:focus-visible {
+  fill-opacity: 0.74;
+}
+
+@media (hover: hover) {
+  .checkout-seat-zone:hover { fill-opacity: 0.74; }
+}
+
+.checkout-show-information {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.checkout-seat-map {
+  padding: 1.5rem 1rem 0;
+}
+
+@media (min-width: 640px) {
+  .checkout-seat-map { padding-inline: 1.75rem; }
+}
+
+@media (min-width: 1024px) {
+  .checkout-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.5rem 1.75rem;
+  }
+
+  .checkout-map-layout > .checkout-seat-map,
+  .checkout-map-layout > .checkout-ticket-list { padding: 0; }
+
+  .checkout-map-layout .booking-ticket-card { gap: 0.75rem; padding: 1rem; }
+}
 
 .booking-quantity-input {
   appearance: textfield;
@@ -2702,6 +2795,10 @@ input:where([type='file']):focus {
 }
 @media (min-width: 640px) {
 
+  .sm\:col-start-2 {
+    grid-column-start: 2;
+  }
+
   .sm\:inline-block {
     display: inline-block;
   }
@@ -2726,16 +2823,16 @@ input:where([type='file']):focus {
     align-items: center;
   }
 
+  .sm\:justify-end {
+    justify-content: flex-end;
+  }
+
   .sm\:justify-between {
     justify-content: space-between;
   }
 
   .sm\:gap-4 {
     gap: 1rem;
-  }
-
-  .sm\:gap-6 {
-    gap: 1.5rem;
   }
 
   .sm\:self-auto {
@@ -2772,8 +2869,16 @@ input:where([type='file']):focus {
     padding-bottom: 1.5rem;
   }
 
+  .sm\:pb-7 {
+    padding-bottom: 1.75rem;
+  }
+
   .sm\:pt-28 {
     padding-top: 7rem;
+  }
+
+  .sm\:pt-7 {
+    padding-top: 1.75rem;
   }
 
   .sm\:text-2xl {

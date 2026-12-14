@@ -7,6 +7,31 @@ test.beforeEach(async ({ page, context }) => {
   await context.route('**/api/events/*', (route) => route.fulfill({ json: detailFixture() }));
 });
 
+for (const role of ['ADMIN', 'ORGANIZER', 'STAFF']) {
+  test(`${role} cannot buy tickets and has no My Tickets links`, async ({ page }) => {
+    // Kiểm tra: tài khoản ngoài CUSTOMER bị khóa mua vé và ẩn mục Vé của tôi.
+    await page.route('**/api/auth/me', (route) =>
+      route.fulfill({ json: { accountId: 1, userId: 1, email: 'staff@example.invalid', role } }),
+    );
+    await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+
+    const buy = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
+    await expect(buy).toBeDisabled();
+    await expect(buy).toHaveAccessibleDescription(
+      'Vui lòng đăng nhập bằng tài khoản Người dùng để mua vé.',
+    );
+    await expect(page.getByText('Vui lòng đăng nhập bằng tài khoản Người dùng để mua vé.')).toBeVisible();
+
+    const header = page.locator('[data-customer-header]');
+    await expect(header.locator('nav a[href="/ve-cua-toi"]')).toHaveCount(0);
+    const account = header.getByRole('button', { name: 'Tài khoản', exact: true });
+    await account.focus();
+    await account.press('ArrowUp');
+    await expect(page.getByRole('menuitem', { name: 'Đăng xuất' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Vé của tôi', exact: true })).toHaveCount(0);
+  });
+}
+
 test('details load directly by slug and show each performance with its own venue and tickets', async ({ page }) => {
   // Kiểm tra: đọc trực tiếp theo slug và hiện đúng suất diễn, địa điểm, loại vé.
   const requests = [];

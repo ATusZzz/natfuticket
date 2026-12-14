@@ -11,6 +11,62 @@
 }
 ::-webkit-scrollbar { display: none; }
 
+.booking-ticket-card {
+  scroll-margin-top: 7rem;
+  scroll-margin-bottom: 1rem;
+}
+
+.booking-ticket-card[data-unavailable] {
+  background-color: #F0F1F2;
+  border-color: #D8DCE0;
+}
+
+.booking-ticket-card[data-unavailable] .booking-ticket-status {
+  background-color: #DDE1E5;
+}
+
+.checkout-seat-zone {
+  outline: none;
+  stroke: none;
+  transition: fill-opacity 150ms ease;
+}
+
+.checkout-seat-zone[aria-pressed='true'],
+.checkout-seat-zone:focus-visible {
+  fill-opacity: 0.74;
+}
+
+@media (hover: hover) {
+  .checkout-seat-zone:hover { fill-opacity: 0.74; }
+}
+
+.checkout-show-information {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.checkout-seat-map {
+  padding: 1.5rem 1rem 0;
+}
+
+@media (min-width: 640px) {
+  .checkout-seat-map { padding-inline: 1.75rem; }
+}
+
+@media (min-width: 1024px) {
+  .checkout-map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.5rem 1.75rem;
+  }
+
+  .checkout-map-layout > .checkout-seat-map,
+  .checkout-map-layout > .checkout-ticket-list { padding: 0; }
+
+  .checkout-map-layout .booking-ticket-card { gap: 0.75rem; padding: 1rem; }
+}
+
 .booking-quantity-input {
   appearance: textfield;
   -moz-appearance: textfield;
