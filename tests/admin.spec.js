@@ -581,7 +581,7 @@ test('homepage hides Hero when the banner API is unavailable', async ({ page }) 
   await expect(page.getByRole('region', { name: 'Banner sự kiện' })).toHaveCount(0);
 });
 
-test('Hero overlays centered dots and the bottom right link on desktop and mobile', async ({page}, testInfo) => {
+test('Hero links the full banner and centers dots on desktop and mobile', async ({page}, testInfo) => {
   await page.clock.install();
   const state = await mockAdmin(page);
   state.banners = [1, 2].map(id => ({
@@ -596,17 +596,25 @@ test('Hero overlays centered dots and the bottom right link on desktop and mobil
     await expect(image).toHaveCSS('object-fit', 'contain');
     await expect(image).toHaveCSS('opacity', '1');
     const area = await hero.locator('.home-hero__images').boundingBox();
-    const button = await hero.getByRole('link', {name:'Xem chi tiết'}).boundingBox();
+    const link = hero.getByRole('link', { name: 'Xem chi tiết' });
+    await expect(link).toHaveAttribute('href', state.banners[0].targetUrl);
+    await expect(hero.getByText('Xem chi tiết')).toHaveCount(0);
+    const banner = await image.boundingBox();
+    const target = await link.boundingBox();
+    for (const key of ['x', 'y', 'width', 'height']) {
+      expect(Math.abs(target[key] - banner[key])).toBeLessThan(1);
+    }
     const dots = await hero.getByRole('button', {name:'Chuyển đến banner 1', exact:true}).boundingBox();
-    expect(button.y + button.height).toBeLessThan(area.y + area.height);
-    expect(button.y).toBeGreaterThan(area.y + area.height / 2);
-    expect(button.x + button.width).toBeGreaterThan(area.x + area.width - 40);
-    expect(dots.y + dots.height).toBeLessThan(area.y + area.height);
+    expect(dots.y).toBeGreaterThan(banner.y + banner.height / 2);
+    expect(dots.y + dots.height).toBeLessThanOrEqual(banner.y + banner.height + 1);
     const pagination = await hero.locator('.home-hero__pagination').boundingBox();
     expect(Math.abs(pagination.x + pagination.width / 2 - (area.x + area.width / 2))).toBeLessThan(1);
-    expect(pagination.x + pagination.width).toBeLessThan(button.x);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await hero.screenshot({path: testInfo.outputPath('hero-' + width + '.png')});
+    await hero.getByRole('button', { name: 'Banner tiếp theo' }).click();
+    await expect(link).toHaveAttribute('href', state.banners[1].targetUrl);
+    await hero.getByRole('button', { name: 'Banner trước' }).click();
+    await expect(link).toHaveAttribute('href', state.banners[0].targetUrl);
   }
 });
 

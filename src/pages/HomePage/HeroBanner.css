@@ -1,109 +1,222 @@
 .home-hero {
+  --inset: clamp(12px, 1.5vw, 24px);
+  --radius: clamp(12px, 1.2vw, 16px);
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   width: 100%;
-  background: #f0eee8;
-}
-
-.home-hero__images {
-  position: relative;
   height: clamp(240px, 38vw, 560px);
   max-height: 70svh;
+  background: #242329;
 }
 
-.home-hero__image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: opacity 700ms ease;
-}
-
-.home-hero__toolbar {
+.home-hero__backdrop,
+.home-hero__backdrop img,
+.home-hero__backdrop::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.home-hero__controls,
+.home-hero__backdrop {
+  z-index: 0;
+}
+
+.home-hero__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(28px);
+  transition: all 0.5s ease;
+}
+
+.home-hero__backdrop::after {
+  content: '';
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.home-hero__images {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--inset);
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* Fit each image to the same available space, including during the crossfade. */
+.home-hero__frame,
+.home-hero__image {
+  width: min(100cqw, 100cqh * var(--ratio, 1.77778));
+  aspect-ratio: var(--ratio, 1.77778);
+  border-radius: var(--radius);
+}
+
+.home-hero__frame {
+  position: relative;
+  transition-property: none;
+}
+
+.home-hero__link {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+  box-shadow: 0 14px 38px -10px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.25s ease;
+}
+
+.home-hero .home-hero__image {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  max-width: none;
+  height: auto;
+  object-fit: contain;
+  transition:
+    opacity 0.5s ease,
+    filter 0.25s ease;
+}
+
+.home-hero__image[aria-hidden='true'] {
+  pointer-events: none;
+}
+
 .home-hero__pagination {
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-}
-
-.home-hero__controls {
-  position: absolute;
-  inset: 0;
-}
-
-.home-hero__pagination {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
   flex-wrap: wrap;
-  max-width: min(220px, calc(100% - 300px));
-  width: max-content;
-  gap: 2px;
-  padding: 0;
-  pointer-events: auto;
+  padding: 26px 2px 5px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.44));
+  border-radius: 0 0 var(--radius) var(--radius);
+  pointer-events: none;
 }
 
 .home-hero .home-hero__dot {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 28px;
+  width: 22px;
+  height: 30px;
   padding: 0;
-  border: 0;
+  border: none;
   background: transparent;
+  border-radius: 8px;
+  pointer-events: auto;
   cursor: pointer;
 }
 
 .home-hero__dot::after {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 8px;
-  background: #8a929b;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 4px #0005;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
 }
 
 .home-hero__dot[aria-current='true']::after {
-  width: 16px;
-  background: #c94932;
+  width: 18px;
+  background: white;
 }
 
-.home-hero .home-hero__link {
+.home-hero .home-hero__arrow {
   position: absolute;
-  right: 24px;
-  bottom: 18px;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  border-radius: 10px;
-  background: #c94932;
+  top: 50%;
+  z-index: 11;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff70;
   color: white;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
+  background: rgba(20, 20, 24, 0.28);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 10px #0002;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.home-hero__link:hover { background: #a93624; }
-.home-hero__link:focus-visible,
-.home-hero__dot:focus-visible { outline: 3px solid #20252b; outline-offset: 3px; }
+.home-hero__arrow--prev {
+  left: clamp(10px, 3vw, 56px);
+}
+.home-hero__arrow--next {
+  right: clamp(10px, 3vw, 56px);
+}
+
+.home-hero__arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-hero:not(:hover):not(:focus-within) .home-hero__arrow {
+    opacity: 0;
+  }
+  .home-hero__arrow:hover {
+    background: rgba(20, 20, 24, 0.55);
+  }
+  .home-hero__link:hover .home-hero__image {
+    filter: brightness(1.045);
+  }
+  .home-hero__link:hover {
+    box-shadow: 0 16px 42px -8px #0008;
+  }
+}
+
+.home-hero :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0008;
+}
 
 @media (max-width: 640px) {
-  .home-hero .home-hero__link { right: 12px; bottom: 12px; padding: 10px 12px; font-size: 12px; gap: 6px; }
-  .home-hero__pagination { bottom: 12px; max-width: calc(100% - 260px); gap: 2px; }
-  .home-hero .home-hero__dot { width: 18px; }
-  .home-hero__dot[aria-current='true']::after { width: 14px; }
+  .home-hero .home-hero__arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .home-hero__arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+  .home-hero__pagination {
+    padding-block: 16px 2px;
+  }
+  .home-hero .home-hero__dot {
+    width: 18px;
+    height: 24px;
+  }
+  .home-hero__dot[aria-current='true']::after {
+    width: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero__image { transition: none; }
+  .home-hero .home-hero__image,
+  .home-hero__backdrop img,
+  .home-hero__link,
+  .home-hero .home-hero__arrow,
+  .home-hero__dot::after {
+    transition: none;
+  }
 }
