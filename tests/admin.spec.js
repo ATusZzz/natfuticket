@@ -312,8 +312,22 @@ test('banner sorting supports keyboard and cancelling a drag without saving', as
 test('report renders API figures and exports UTF-8 CSV', async ({ page }, testInfo) => {
   await mockAdmin(page);
   await page.goto('/bao-cao-doanh-thu');
+  await expectTwoRowsOfThree(page);
+  for (const note of [
+    'Chỉ dành cho tài khoản Admin',
+    'Thao tác theo quyền quản trị',
+    'Các thao tác thay đổi được kiểm tra quyền',
+    'Theo dõi thanh toán thành công',
+  ]) {
+    await expect(page.getByText(note)).toHaveCount(0);
+  }
+  await expect(page.getByRole('form', { name: 'Kỳ báo cáo' })).toBeVisible();
+  await expect(page.getByText('Cách tính đối soát')).toBeVisible();
+  await expect(page.getByText(/Bảng hiển thị tối đa 100 hồ sơ/)).toBeHidden();
+  await page.getByText('Cách tính đối soát').click();
+  await expect(page.getByText(/Bảng hiển thị tối đa 100 hồ sơ/)).toBeVisible();
   await expect(page.getByRole('table', { name: 'Doanh thu theo ngày' })).toContainText(
-    '2026-11-02',
+    '02/11/2026',
   );
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất CSV' }).click();
@@ -322,10 +336,228 @@ test('report renders API figures and exports UTF-8 CSV', async ({ page }, testIn
   await download.saveAs(path);
   const text = await readFile(path, 'utf8');
   expect(text).toContain('300000');
+  expect(text).toContain('"2026-11-02","300000","100000","200000"');
   expect(text).toContain('Asia/Ho_Chi_Minh');
   expect(text.charCodeAt(0)).toBe(0xfeff);
 });
 
+test('revenue groups partial weeks and months across New Year without refetching', async ({ page }, testInfo) => {
+  const state = await mockAdmin(page);
+  Object.assign(state.report, {
+    from: '2023-12-30',
+    to: '2024-01-09',
+    grossAmount: 850000,
+    refundedBookingAmount: 150000,
+    netSales: 700000,
+    successfulPayments: 4,
+    daily: [
+      { day: '2023-12-31', grossAmount: 100000, refundedBookingAmount: 0, netSales: 100000 },
+      { day: '2024-01-01', grossAmount: 200000, refundedBookingAmount: 50000, netSales: 150000 },
+      { day: '2024-01-07', grossAmount: 500000, refundedBookingAmount: 50000, netSales: 450000 },
+      { day: '2024-01-09', grossAmount: 50000, refundedBookingAmount: 50000, netSales: 0 },
+    ],
+  });
+  let requests = 0;
+  page.on('request', (request) => {
+    if (request.url().includes('/api/admin/revenue')) requests++;
+  });
+  await page.goto('/bao-cao-doanh-thu');
+  const slots = page.locator('.revenue-slot');
+  await expect(slots).toHaveCount(11);
+  const initialRequests = requests;
+  await page.getByRole('button', { name: 'Tuần', exact: true }).click();
+  await expect(slots).toHaveCount(3);
+  await slots.nth(1).hover();
+  const tip = page.getByRole('tooltip');
+  for (const label of ['01/01/2024 – 07/01/2024', '700.000', '100.000', '600.000']) {
+    await expect(tip).toContainText(label);
+  }
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await slots.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(slots.nth(1)).toBeFocused();
+  await expect(tip).toContainText('600.000');
+  const table = page.getByRole('table', { name: 'Doanh thu theo tuần' });
+  await expect(table).toContainText('30/12/2023 – 31/12/2023');
+  await expect(table).toContainText('08/01/2024 – 09/01/2024');
+  await page.getByRole('button', { name: 'Biểu đồ đường' }).click();
+  await expect(page.locator('.revenue-track polyline')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Tháng', exact: true }).click();
+  await expect(slots).toHaveCount(2);
+  await expect(page.getByRole('table', { name: 'Doanh thu theo tháng' })).toContainText('750.000');
+  expect(requests).toBe(initialRequests);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Xuất CSV' }).click();
+  const path = testInfo.outputPath('revenue-month.csv');
+  await (await download).saveAs(path);
+  const csv = await readFile(path, 'utf8');
+  expect(csv).toContain('"2024-01-01 – 2024-01-09","750000","150000","600000"');
+  expect(csv).toContain('"Tổng","850000","150000","700000"');
+});
+
+test('revenue presets use Vietnam dates, omit future days and handle empty reports', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2024-02-29T17:30:00Z'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await mockAdmin(page);
+  Object.assign(state.report, {
+    from: '2024-03-01',
+    to: '2024-03-31',
+    daily: [{ ...state.report.daily[0], day: '2024-03-01' }],
+  });
+  await page.goto('/bao-cao-doanh-thu');
+  const slots = page.locator('.revenue-slot');
+  await expect(slots).toHaveCount(1);
+  await slots.first().click();
+  await expect(page.getByRole('tooltip')).toContainText('01/03/2024');
+  for (const [name, from, count] of [
+    ['7 ngày qua', '2024-02-24', 7],
+    ['30 ngày qua', '2024-02-01', 30],
+    ['12 tháng qua', '2023-04-01', 12],
+  ]) {
+    Object.assign(state.report, { from, to: '2024-03-01' });
+    const request = page.waitForRequest('**/api/admin/revenue?*');
+    await page.getByRole('button', { name, exact: true }).click();
+    const params = new URL((await request).url()).searchParams;
+    expect(params.get('from')).toBe(from);
+    expect(params.get('to')).toBe('2024-03-01');
+    await expect(slots).toHaveCount(count);
+  }
+  await expect(page.getByRole('button', { name: 'Tháng', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
+  Object.assign(state.report, { daily: [], grossAmount: 0, netSales: 0, refundedBookingAmount: 0, successfulPayments: 0 });
+  await page.getByRole('button', { name: 'Tháng hiện tại' }).click();
+  await expect(page.getByText('Không có thanh toán thành công trong kỳ.')).toBeVisible();
+  await expect(page.getByText('Chưa có giao dịch trong kỳ.')).toBeVisible();
+  await expect(page.getByText('Không có sự kiện phát sinh giao dịch trong kỳ.')).toBeVisible();
+  await expect(slots).toHaveCount(0);
+});
+
+test('revenue dates stay Vietnamese and both API exports use the applied period', async ({ page }) => {
+  const state = await mockAdmin(page);
+  const requests = [];
+  await page.route('**/api/admin/revenue/export?*', async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    requests.push(Object.fromEntries(params));
+    if (requests.length === 3) {
+      return route.fulfill({ status: 400, json: { message: 'Không thể xuất kỳ đã chọn.' } });
+    }
+    return route.fulfill({ contentType: 'text/csv;charset=UTF-8', body: '\uFEFF"Tiếng Việt"\r\n' });
+  });
+  await page.goto('/bao-cao-doanh-thu');
+  const from = page.getByRole('textbox', { name: 'Từ ngày', exact: true });
+  const to = page.getByRole('textbox', { name: 'Đến ngày', exact: true });
+  await expect(from).toHaveValue('01/11/2026');
+  await expect(to).toHaveValue('30/11/2026');
+  await from.fill('31/02/2026');
+  await page.getByRole('button', { name: 'Xem báo cáo' }).click();
+  expect(await from.evaluate((field) => field.validity.valid)).toBe(false);
+  await from.fill('02112026');
+  await page.getByLabel('Mở lịch chọn đến ngày').fill('2026-11-24');
+  await expect(from).toHaveValue('02/11/2026');
+  await expect(to).toHaveValue('24/11/2026');
+  Object.assign(state.report, { from: '2026-11-02', to: '2026-11-24' });
+  const query = page.waitForRequest('**/api/admin/revenue?from=2026-11-02&to=2026-11-24');
+  await page.getByRole('button', { name: 'Xem báo cáo' }).click();
+  await query;
+  await expect(page.locator('.revenue-trend-heading')).toContainText('02/11/2026 – 24/11/2026');
+  const toggle = page.getByRole('button', { name: 'Xuất báo cáo' });
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  for (const [label, type] of [
+    ['Tổng hợp theo sự kiện (.csv)', 'summary_by_event'],
+    ['Chi tiết giao dịch (.csv)', 'transaction_details'],
+  ]) {
+    await toggle.click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: label }).click();
+    const file = await download;
+    expect(requests.at(-1)).toEqual({ startDate: '2026-11-02', endDate: '2026-11-24', type });
+    expect(await readFile(await file.path(), 'utf8')).toBe('\uFEFF"Tiếng Việt"\r\n');
+  }
+  await toggle.click();
+  await page.getByRole('button', { name: 'Chi tiết giao dịch (.csv)' }).click();
+  await expect(page.getByRole('alert')).toContainText('Không thể xuất kỳ đã chọn.');
+  await expect(toggle).toBeEnabled();
+  await page.getByRole('button', { name: 'Tháng hiện tại' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('revenue displays fees, method shares and filters event reconciliation locally', async ({ page }) => {
+  const state = await mockAdmin(page);
+  const item = {
+    eventId: 1, eventName: 'Đêm nhạc', organizerName: 'Mây Concert', ticketsSold: 2,
+    netGmv: 200000, platformRevenue: 15000, paidToOrganizer: 0, pendingPayout: 185000, status: 'PENDING_PAYOUT',
+  };
+  Object.assign(state.report, {
+    from: '2026-11-02', to: '2026-11-03', pendingPayout: -100000,
+    comparison: { netSalesChangePercent: 12.25, platformRevenueChangePercent: -5 },
+    paymentMethods: [
+      { method: 'VNPAY', netSales: 150000, transactionCount: 2 },
+      { method: 'SEPAY', netSales: 50000, transactionCount: 1 },
+    ],
+    eventReconciliations: [
+      item,
+      { ...item, eventId: 2, eventName: 'Workshop', organizerName: 'Đồng Xanh', ticketsSold: 0,
+        netGmv: 0, platformRevenue: 0, paidToOrganizer: 285000, pendingPayout: -285000, status: 'NEGATIVE_BALANCE' },
+    ],
+    daily: [
+      { ...state.report.daily[0], platformRevenue: 5000 },
+      { day: '2026-11-03', grossAmount: 0, netSales: 0, refundedBookingAmount: 0, platformRevenue: 10000 },
+    ],
+  });
+  await page.goto('/bao-cao-doanh-thu');
+  await expectTwoRowsOfThree(page);
+  const kpis = page.locator('.revenue-kpis');
+  for (const text of ['-100.000', '+12,25%', '-5%', 'Doanh thu thực nền tảng', 'Net GMV']) {
+    await expect(kpis).toContainText(text);
+  }
+  await expect(page.getByRole('progressbar', { name: 'Tỷ trọng VNPAY' })).toHaveAttribute('value', '75');
+  await expect(page.locator('.revenue-track polyline.platformRevenue')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Biểu đồ đường' }).click();
+  await expect(page.locator('.revenue-track polyline')).toHaveCount(3);
+  for (const unit of ['Tuần', 'Tháng']) {
+    await page.getByRole('button', { name: unit, exact: true }).click();
+    await page.locator('.revenue-slot').first().hover();
+    await expect(page.getByRole('tooltip')).toContainText('15.000');
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const table = page.getByRole('table', { name: 'Doanh thu & Đối soát theo sự kiện' });
+  const search = page.getByRole('searchbox', { name: /Tìm theo tên sự kiện/ });
+  await search.fill('dong xanh');
+  await expect(table).toContainText('Workshop');
+  await expect(table).not.toContainText('Đêm nhạc');
+  await page.getByLabel('Trạng thái đối soát').selectOption('PENDING_PAYOUT');
+  await expect(page.getByText('Không tìm thấy sự kiện phù hợp với bộ lọc.')).toBeVisible();
+  await search.fill('dem nhac');
+  await expect(table).toContainText('185.000');
+  await expect(table).not.toContainText('Workshop');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(state.writes).toHaveLength(0);
+});
+
+test('revenue loading blocks exports and failed report can be retried', async ({ page }) => {
+  const state = await mockAdmin(page);
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  let retry = false;
+  await page.route(url => url.pathname === '/api/admin/revenue', async route => {
+    await pending;
+    if (retry) return route.fulfill({ json: state.report });
+    return route.fulfill({ status: 500, json: { message: 'Không thể tải báo cáo.' } });
+  });
+  await page.goto('/bao-cao-doanh-thu');
+  const button = page.getByRole('button', { name: 'Xuất báo cáo' });
+  await expect(page.getByText('Đang tải dữ liệu...')).toBeVisible();
+  await expect(button).toBeDisabled();
+  release();
+  await expect(page.getByRole('alert')).toContainText('Không thể tải báo cáo.');
+  retry = true;
+  await page.getByRole('button', { name: 'Tải lại' }).click();
+  await expect(button).toBeEnabled();
+  await expectTwoRowsOfThree(page);
+});
 
 test('active managed banner is displayed on public homepage', async ({ page }) => {
   const state = await mockAdmin(page);

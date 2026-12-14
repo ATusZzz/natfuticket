@@ -1,159 +1,88 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import AdminModulePage from '../AdminDashboardPage/AdminModulePage.jsx';
-import {
-  AdminPanel,
-  AdminField,
-  AdminFeedback,
-  AdminMoney,
-  AdminDate,
-} from '../../components/admin/AdminControls.jsx';
+import { AdminPanel, AdminMoney, AdminDate } from '../../components/admin/AdminControls.jsx';
 import useAdminResource from '../../hooks/useAdminResource.js';
 import { adminQuery } from '../../services/adminApi.js';
-import { downloadRevenueCsv } from '../../services/adminReports.js';
+import RevenueTrend, { RevenueBreakdown } from './RevenueTrend.jsx';
+import RevenueFilters from './RevenueFilters.jsx';
+import { RevenueMetrics, PaymentMethods } from './RevenueSummary.jsx';
+import EventReconciliations from './EventReconciliations.jsx';
+import { groupRevenue, quickRange } from './revenuePeriods.js';
+import './RevenueTrend.css';
+import './RevenueReport.css';
+
+const presets = {
+  week: '7 ngày qua',
+  thirty: '30 ngày qua',
+  current: 'Tháng hiện tại',
+  year: '12 tháng qua',
+};
 
 export default function RevenueReportPage() {
-  const [dates, setDates] = useState({ from: '', to: '' });
+  const [customDates, setDates] = useState(null);
   const [query, setQuery] = useState({});
   const resource = useAdminResource('/api/admin/revenue?' + adminQuery(query));
   const report = resource.data;
-  const max = report ? Math.max(1, ...report.daily.map((day) => Number(day.grossAmount))) : 1;
+  const dates = customDates ?? { from: report?.from ?? '', to: report?.to ?? '' };
+  const [period, setPeriod] = useState('day');
+  const [preset, setPreset] = useState('current');
+  const buckets = useMemo(() => groupRevenue(report, period), [report, period]);
+  const rows = buckets.filter((bucket) => bucket.hasActivity);
+
+  function applyPreset(key) {
+    const range = key === 'current' ? {} : quickRange(key);
+    setDates(key === 'current' ? null : range);
+    setQuery(range);
+    setPreset(key);
+    setPeriod(key === 'year' ? 'month' : 'day');
+    if (preset === key) resource.reload();
+  }
+
   return (
     <AdminModulePage
       activeVariant="bao_cao_doanh_thu"
       title="Doanh thu toàn nền tảng"
-      summary="Theo dõi thanh toán thành công, giá trị thuộc đơn đã hoàn và số tiền đối soát thực tế. Khoảng ngày tính theo giờ Việt Nam."
+      actions={
+        <div className="revenue-presets" role="group" aria-label="Chọn nhanh kỳ báo cáo">
+          {Object.entries(presets).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={key === preset} onClick={() => applyPreset(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      }
     >
-      <AdminPanel title="Kỳ báo cáo">
-        <form
-          className="admin-toolbar"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setQuery({ ...dates });
-          }}
-        >
-          <AdminField label="Từ ngày">
-            <input
-              type="date"
-              required
-              value={dates.from}
-              onChange={(event) => setDates({ ...dates, from: event.target.value })}
-            />
-          </AdminField>
-          <AdminField label="Đến ngày">
-            <input
-              type="date"
-              required
-              value={dates.to}
-              onChange={(event) => setDates({ ...dates, to: event.target.value })}
-            />
-          </AdminField>
-          <button type="submit">Xem báo cáo</button>
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => {
-              setQuery({});
-              setDates({ from: '', to: '' });
-              resource.reload();
-            }}
-          >
-            Tháng hiện tại
-          </button>
-          <button
-            type="button"
-            disabled={!report || resource.loading}
-            onClick={() => downloadRevenueCsv(report)}
-          >
-            Xuất CSV
-          </button>
-        </form>
-        <AdminFeedback {...resource} retry={resource.reload} />
-      </AdminPanel>
+      <RevenueFilters
+        key={resource.loading ? 'loading' : 'ready'}
+        dates={dates}
+        setDates={setDates}
+        resource={resource}
+        onSubmit={() => {
+          setPreset(null);
+          setQuery({ ...dates });
+          resource.reload();
+        }}
+      />
+      {resource.loading && (
+        <div className="report-loading" aria-hidden="true">
+          <div className="admin-grid admin-dashboard-metrics">
+            {Array.from({ length: 6 }, (_, i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <span />
+        </div>
+      )}
       {report && (
         <>
-          <div className="admin-grid">
-            {[
-              ['Thanh toán thành công', report.grossAmount],
-              ['Giá trị thuộc đơn đã hoàn', report.refundedBookingAmount],
-              ['Doanh thu còn lại', report.netSales],
-              ['Phí ghi nhận trên đối soát', report.recordedPlatformFees],
-              ['Đã chuyển Organizer', report.paidOutAmount],
-            ].map(([label, value]) => (
-              <div className="admin-metric" key={label}>
-                <span>{label}</span>
-                <strong>
-                  <AdminMoney value={value} />
-                </strong>
-              </div>
-            ))}
-            <div className="admin-metric">
-              <span>Vé trong đơn đã xác nhận</span>
-              <strong>{report.ticketsSold}</strong>
-            </div>
+          <RevenueMetrics report={report} />
+          <div className="report-analytics">
+            <RevenueTrend report={report} period={period} onPeriod={setPeriod} buckets={buckets} />
+            <PaymentMethods methods={report.paymentMethods} />
           </div>
-          <AdminPanel title={`Thanh toán theo ngày · ${report.from} → ${report.to}`}>
-            <p className="admin-muted">
-              {report.successfulPayments} giao dịch thành công · Múi giờ {report.timeZone}. Mỗi báo
-              cáo tối đa 366 ngày.
-            </p>
-            {report.daily.length ? (
-              <div
-                className="admin-chart"
-                role="img"
-                aria-label="Biểu đồ tiền thanh toán thành công theo ngày"
-              >
-                {report.daily.map((day) => (
-                  <div key={day.day} title={`${day.day}: ${day.grossAmount} VND`}>
-                    <i
-                      style={{ height: `${Math.max(1, (Number(day.grossAmount) / max) * 90)}%` }}
-                    />
-                    <small>{day.day.slice(5)}</small>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="admin-notice">Không có thanh toán thành công trong kỳ.</p>
-            )}
-            <div className="admin-table-scroll">
-              <table aria-label="Doanh thu theo ngày">
-                <thead>
-                  <tr>
-                    <th>Ngày thanh toán</th>
-                    <th>Thành công</th>
-                    <th>Thuộc đơn đã hoàn</th>
-                    <th>Còn lại</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.daily.map((day) => (
-                    <tr key={day.day}>
-                      <td>{day.day}</td>
-                      <td>
-                        <AdminMoney value={day.grossAmount} />
-                      </td>
-                      <td>
-                        <AdminMoney value={day.refundedBookingAmount} />
-                      </td>
-                      <td>
-                        <AdminMoney value={day.netSales} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="admin-muted">
-              Giá trị thuộc đơn đã hoàn được xác định theo trạng thái đã hoàn tiền hiện tại của đơn
-              và ngày thanh toán gốc. Đây chưa phải báo cáo dòng tiền hoàn theo ngày hoàn; hệ thống
-              hiện chưa có sổ giao dịch hoàn tiền riêng.
-            </p>
-          </AdminPanel>
+          <EventReconciliations events={report.eventReconciliations} />
+          {rows.length > 0 && <RevenueBreakdown report={report} period={period} rows={rows} />}
           <AdminPanel title="Đối soát sự kiện tạo trong kỳ">
-            <p className="admin-muted">
-              Tối đa 100 hồ sơ gần nhất. Tổng phí tính trên toàn bộ hồ sơ không bị từ chối được tạo
-              trong kỳ; tiền đã chuyển tính theo ngày chuyển thực tế của hồ sơ đã hoàn tất. Các chỉ
-              số dùng mốc ngày riêng, không tính lại phí lịch sử theo cấu hình hiện tại.
-            </p>
             <div className="admin-table-scroll">
               <table aria-label="Đối soát sự kiện">
                 <thead>
@@ -193,6 +122,21 @@ export default function RevenueReportPage() {
                 </tbody>
               </table>
             </div>
+            <details className="admin-report-note">
+              <summary>Cách tính đối soát</summary>
+              <p>
+                Doanh thu thực nền tảng là phí ghi nhận khi tạo đối soát. Số còn phải trả bằng Net GMV trừ phí
+                và tiền đã chuyển. Số này có thể âm nếu có khoản chuyển cho doanh thu kỳ trước.
+              </p>
+              <p>
+                Bảng hiển thị tối đa 100 hồ sơ gần nhất. Tổng phí tính trên toàn bộ hồ sơ tạo trong kỳ, trừ hồ
+                sơ bị từ chối.
+              </p>
+              <p>
+                Tiền đã chuyển tính theo ngày chuyển thực tế của hồ sơ hoàn tất. Phí lịch sử giữ nguyên khi
+                cấu hình thay đổi.
+              </p>
+            </details>
           </AdminPanel>
         </>
       )}
