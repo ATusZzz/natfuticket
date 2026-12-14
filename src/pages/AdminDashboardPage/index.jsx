@@ -1,6 +1,7 @@
 import AdminModulePage from './AdminModulePage.jsx';
 import { Navigate, useLocation } from 'react-router-dom';
-import { AdminFeedback, AdminMoney, AdminPanel } from '../../components/admin/AdminControls.jsx';
+import { AdminFeedback, AdminMetric } from '../../components/admin/AdminControls.jsx';
+import Icon from '../../components/common/Icon.jsx';
 import useAdminResource from '../../hooks/useAdminResource.js';
 
 export default function AdminDashboardPage() {
@@ -15,46 +16,41 @@ export default function AdminDashboardPage() {
     <AdminModulePage
       activeVariant="tong_quan_admin"
       title="Tổng quan nền tảng"
-      summary="Theo dõi tài khoản, yêu cầu sự kiện và giao dịch từ dữ liệu hệ thống."
+      actions={
+        <button
+          type="button"
+          aria-label="Làm mới tổng quan"
+          disabled={resource.loading}
+          onClick={resource.reload}
+        >
+          <Icon aria-hidden="true">refresh</Icon>
+          Làm mới
+        </button>
+      }
     >
       <AdminFeedback {...resource} retry={resource.reload} />
       {resource.data && (
         <div className="admin-grid admin-dashboard-metrics">
-          <div className="admin-metric">
-            <span>Tổng tài khoản</span>
-            <strong>{resource.data.totalUsers}</strong>
-          </div>
-          <div className="admin-metric">
-            <span>Tài khoản hoạt động</span>
-            <strong>{resource.data.activeUsers}</strong>
-          </div>
-          <div className="admin-metric">
-            <span>Sự kiện chờ duyệt</span>
-            <strong>{resource.data.pendingEvents}</strong>
-          </div>
-          <div className="admin-metric">
-            <span>Sự kiện đã xuất bản</span>
-            <strong>{resource.data.publishedEvents}</strong>
-          </div>
-          <div className="admin-metric">
-            <span>Thanh toán thành công tháng này</span>
-            <strong>
-              <AdminMoney value={resource.data.month.grossAmount} />
-            </strong>
-          </div>
-          <div className="admin-metric">
-            <span>Phí ghi nhận trên đối soát tháng này</span>
-            <strong>
-              <AdminMoney value={resource.data.month.recordedPlatformFees} />
-            </strong>
-          </div>
+          <AdminMetric icon="group" label="Tổng tài khoản" count={resource.data.totalUsers} />
+          <AdminMetric icon="person_check" label="Tài khoản hoạt động" count={resource.data.activeUsers} />
+          <AdminMetric icon="pending_actions" label="Sự kiện chờ duyệt" count={resource.data.pendingEvents} />
+          <AdminMetric
+            icon="event_available"
+            label="Sự kiện đã xuất bản"
+            count={resource.data.publishedEvents}
+          />
+          <AdminMetric
+            icon="payments"
+            label="Thanh toán thành công tháng này"
+            amount={resource.data.month.grossAmount}
+          />
+          <AdminMetric
+            icon="receipt_long"
+            label="Phí ghi nhận trên đối soát tháng này"
+            amount={resource.data.month.recordedPlatformFees}
+          />
         </div>
       )}
-      <AdminPanel>
-        <button type="button" className="secondary" onClick={resource.reload}>
-          Làm mới tổng quan
-        </button>
-      </AdminPanel>
     </AdminModulePage>
   );
 }

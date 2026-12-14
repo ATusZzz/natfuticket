@@ -2,10 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { mockAdmin } from './fixtures/admin.js';
 
-test('Admin navigation opens separate pages and overview metrics form two rows of three', async ({ page }) => {
-  await mockAdmin(page);
-  await page.goto('/tong-quan-admin');
-  const menu = page.getByRole('navigation', { name: 'Điều hướng quản trị viên', exact: true });
+async function expectTwoRowsOfThree(page) {
   const cards = page.locator('.admin-dashboard-metrics .admin-metric');
   await expect(cards).toHaveCount(6);
   const boxes = await cards.evaluateAll(elements => elements.map(element => {
@@ -19,6 +16,14 @@ test('Admin navigation opens separate pages and overview metrics form two rows o
   expect(boxes[3].y).toBeGreaterThan(boxes[0].y);
   expect(boxes[3].x).toBe(boxes[0].x);
   expect(boxes[1].width).toBeCloseTo(boxes[0].width, 0);
+}
+
+test('Admin navigation opens separate pages and overview metrics form two rows of three', async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto('/tong-quan-admin');
+  const menu = page.getByRole('navigation', { name: 'Điều hướng quản trị viên', exact: true });
+  await expectTwoRowsOfThree(page);
+  const cards = page.locator('.admin-dashboard-metrics .admin-metric');
   await expect(page.locator('#pending-approvals, #live-transactions')).toHaveCount(0);
   await menu.getByRole('link', { name: 'Yêu cầu sự kiện', exact: true }).click();
   await expect(page).toHaveURL(/\/yeu-cau-su-kien$/);
@@ -390,9 +395,9 @@ test('admin screens fit mobile width and keep navigation accessible', async ({
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: title, exact: true, level: 1 })).toBeVisible();
-    await expect(
-      page.getByRole('navigation', { name: 'Điều hướng quản trị trên điện thoại' }),
-    ).toBeVisible();
+    const mobileNav = page.getByRole('navigation', { name: 'Điều hướng quản trị trên điện thoại' });
+    await expect(mobileNav).toBeVisible();
+    await expect(mobileNav.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
     await expect(page.getByText('Đang tải dữ liệu...', { exact: true })).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
