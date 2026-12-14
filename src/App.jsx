@@ -14,6 +14,8 @@ const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage/index.j
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage/index.jsx'));
 const OrganizerDashboardPage = lazy(() => import('./pages/OrganizerDashboardPage/index.jsx'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage/index.jsx'));
+const AdminEventRequestsPage = lazy(() => import('./pages/AdminDashboardPage/AdminEventRequestsPage.jsx'));
+const AdminTransactionsPage = lazy(() => import('./pages/AdminDashboardPage/AdminTransactionsPage.jsx'));
 const AdminUsersPage = lazy(() => import('./pages/AdminDashboardPage/AdminUsersPage.jsx'));
 const AdminSystemSettingsPage = lazy(() => import('./pages/AdminDashboardPage/AdminSystemSettingsPage.jsx'));
 const BannerManagementPage = lazy(() => import('./pages/BannerManagementPage/index.jsx'));
@@ -56,6 +58,8 @@ export default function App() {
         <Route path="/tong_quan_btc" element={<Navigate to="/tong-quan-btc" replace />} />
         <Route element={<RequireRole roles={['ADMIN']} />}>
           <Route path="/tong-quan-admin" element={<AdminDashboardPage />} />
+          <Route path="/yeu-cau-su-kien" element={<AdminEventRequestsPage />} />
+          <Route path="/giao-dich-he-thong" element={<AdminTransactionsPage />} />
           <Route path="/quan-ly-nguoi-dung" element={<AdminUsersPage />} />
           <Route path="/cau-hinh-he-thong" element={<AdminSystemSettingsPage />} />
           <Route path="/quan-ly-banner" element={<BannerManagementPage />} />

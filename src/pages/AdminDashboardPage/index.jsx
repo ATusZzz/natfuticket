@@ -1,11 +1,16 @@
 import AdminModulePage from './AdminModulePage.jsx';
-import PendingApprovals from './PendingApprovals.jsx';
-import LiveTransactions from './LiveTransactions.jsx';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AdminFeedback, AdminMoney, AdminPanel } from '../../components/admin/AdminControls.jsx';
 import useAdminResource from '../../hooks/useAdminResource.js';
 
 export default function AdminDashboardPage() {
-  const resource = useAdminResource('/api/admin/dashboard');
+  const { hash } = useLocation();
+  const legacyPage = {
+    '#pending-approvals': '/yeu-cau-su-kien',
+    '#live-transactions': '/giao-dich-he-thong',
+  }[hash];
+  const resource = useAdminResource(legacyPage ? null : '/api/admin/dashboard');
+  if (legacyPage) return <Navigate to={legacyPage} replace />;
   return (
     <AdminModulePage
       activeVariant="tong_quan_admin"
@@ -14,7 +19,7 @@ export default function AdminDashboardPage() {
     >
       <AdminFeedback {...resource} retry={resource.reload} />
       {resource.data && (
-        <div className="admin-grid">
+        <div className="admin-grid admin-dashboard-metrics">
           <div className="admin-metric">
             <span>Tổng tài khoản</span>
             <strong>{resource.data.totalUsers}</strong>
@@ -50,8 +55,6 @@ export default function AdminDashboardPage() {
           Làm mới tổng quan
         </button>
       </AdminPanel>
-      <PendingApprovals onChanged={resource.reload} />
-      <LiveTransactions />
     </AdminModulePage>
   );
 }

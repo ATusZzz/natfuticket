@@ -140,7 +140,7 @@ test('user menu opens only on click and closes outside or with Escape; keyboard 
   await expect(page.getByRole('menu')).toHaveCount(0);
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('h1').click();
+  await page.getByRole('searchbox', { name: 'Tìm kiếm sự kiện' }).click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.focus();
   await page.keyboard.press('ArrowDown');

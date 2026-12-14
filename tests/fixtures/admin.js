@@ -37,6 +37,10 @@ export async function mockAdmin(page, options = {}) {
       startsAt: '2027-01-01T12:00:00Z',
     },
     history: [],
+    heroEvents: [
+      {eventId:7, title:'Đêm nhạc', imageUrl:'/api/banners/images/test.png', nextShow:'2027-02-01T12:00:00Z'},
+      {eventId:8, title:'Sự kiện mới', imageUrl:null, nextShow:'2027-02-02T12:00:00Z'},
+    ],
     banners: [],
     settings: {
       version: 0,
@@ -131,6 +135,19 @@ export async function mockAdmin(page, options = {}) {
         state.settings = { ...data, version: state.settings.version + 1 };
         return json(state.settings);
       }
+      if (path === '/api/admin/banners/selection/order' && request.method() === 'PUT') {
+        state.banners = data.order.map(id => state.banners.find(item => item.id === id));
+        return route.fulfill({ status: 204 });
+      }
+      if (path === '/api/admin/banners/selection' && request.method() === 'POST') {
+        const event = state.heroEvents.find(item => item.eventId === data.eventId);
+        state.banners.push({...event, id:4, enabled:true, visible:true, targetUrl:'/chi-tiet-su-kien?heroEvent=7&slug=dem-nhac'});
+        return route.fulfill({status:204});
+      }
+      if (path === '/api/admin/banners/selection/4' && request.method() === 'DELETE') {
+        state.banners = [];
+        return route.fulfill({status:204});
+      }
       if (path === '/api/admin/banners/images')
         return json({ imageUrl: '/api/banners/images/test.png' }, 201);
       if (path === '/api/admin/banners') {
@@ -158,11 +175,18 @@ export async function mockAdmin(page, options = {}) {
     if (path === '/api/admin/events/3')
       return json({ event: state.event, shows: [], history: state.history });
     if (path === '/api/admin/settings') return json(state.settings);
+    if (path === '/api/admin/banners/events') return json(pageResult(state.heroEvents));
+    if (path === '/api/admin/banners/selection') return json(state.banners);
     if (path === '/api/admin/banners') return json(pageResult(state.banners));
     if (path === '/api/banners')
       return options.bannerError
         ? json({ message: 'Unavailable' }, 503)
-        : json(state.banners.filter((item) => item.enabled));
+        : json(state.banners.some(item => item.enabled)
+            ? state.banners.filter(item => item.enabled)
+            : state.heroEvents.filter(item => item.imageUrl).slice(0, 1).map(item => ({
+                id: item.eventId, title: item.title, imageUrl: item.imageUrl,
+                targetUrl: '/chi-tiet-su-kien?slug=dem-nhac',
+              })));
     if (path === '/api/admin/revenue') return json(state.report);
     if (path === '/api/admin/dashboard')
       return json({

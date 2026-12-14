@@ -52,6 +52,16 @@ function eventApiPage(url) {
 
 test.beforeEach(async ({ page }) => {
   await mockCustomer(page);
+  await page.route('**/api/banners?source=events', (route) =>
+    route.fulfill({
+      json: sampleEvents.filter((event) => event.headline).map((event) => ({
+        id: event.id,
+        title: event.title,
+        imageUrl: event.image,
+        targetUrl: '/chi-tiet-su-kien?slug=' + event.id,
+      })),
+    }),
+  );
   await page.route('**/api/events/*', (route) => {
     const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1));
     const item = eventApiPage(new URL('http://fixture.test/api/events?page=0&size=50')).items.find(
@@ -337,11 +347,10 @@ test('banner rotates every three seconds, loops and continues after hover or man
   await expect(page.getByRole('searchbox', { name: 'Từ khóa tìm kiếm', exact: true })).toBeVisible();
 });
 
-test('all banner slides center their title, ticket button and dots on desktop and mobile', async ({
+test('all banner slides overlay controls inside the image on desktop and mobile', async ({
   page,
-}) => {
-  // Kiểm tra: căn nội dung banner theo kích thước màn hình.
-  await fs.mkdir('docs/verification/customization', { recursive: true });
+}, testInfo) => {
+  // Kiểm tra vị trí nút xem chi tiết và chấm chuyển trang trên từng ảnh.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -354,22 +363,19 @@ test('all banner slides center their title, ticket button and dots on desktop an
     for (const index of [1, 2, 3]) {
       await banner.getByRole('button', { name: `Chuyển đến banner ${index}`, exact: true }).click();
       const heading = banner.getByRole('heading', { level: 1 });
-      await expect(heading).toHaveCSS('text-align', 'center');
-      const center = width / 2;
-      for (const target of [heading, banner.getByRole('link', { name: /Mua Vé Ngay/ })]) {
+      const imageArea = await banner.locator('.home-hero__images').boundingBox();
+      await expect(heading).toHaveText(sampleEvents.filter((event) => event.headline)[index - 1].title);
+      for (const target of [
+        banner.getByRole('link', { name: 'Xem chi tiết' }),
+        banner.locator('.home-hero__pagination'),
+      ]) {
         const box = await target.boundingBox();
-        expect(Math.abs(box.x + box.width / 2 - center)).toBeLessThan(1);
+        expect(box.y).toBeGreaterThan(imageArea.y);
+        expect(box.y + box.height).toBeLessThan(imageArea.y + imageArea.height);
       }
-      const dots = await banner.getByRole('button').evaluateAll((buttons) =>
-        buttons.map((button) => {
-          const box = button.getBoundingClientRect();
-          return { x: box.x, width: box.width };
-        }),
-      );
-      expect(Math.abs((dots[0].x + dots[2].x + dots[2].width) / 2 - center)).toBeLessThan(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await banner.screenshot({
-        path: `docs/verification/customization/banner-centered-${width}-${index}.png`,
+        path: testInfo.outputPath(`banner-${width}-${index}.png`),
         animations: 'disabled',
       });
     }

@@ -1,0 +1,109 @@
+.home-hero {
+  position: relative;
+  width: 100%;
+  background: #f0eee8;
+}
+
+.home-hero__images {
+  position: relative;
+  height: clamp(240px, 38vw, 560px);
+  max-height: 70svh;
+}
+
+.home-hero__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 700ms ease;
+}
+
+.home-hero__toolbar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-hero__controls,
+.home-hero__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-hero__controls {
+  position: absolute;
+  inset: 0;
+}
+
+.home-hero__pagination {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-wrap: wrap;
+  max-width: min(220px, calc(100% - 300px));
+  width: max-content;
+  gap: 2px;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.home-hero .home-hero__dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.home-hero__dot::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 8px;
+  background: #8a929b;
+}
+
+.home-hero__dot[aria-current='true']::after {
+  width: 16px;
+  background: #c94932;
+}
+
+.home-hero .home-hero__link {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #c94932;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-hero__link:hover { background: #a93624; }
+.home-hero__link:focus-visible,
+.home-hero__dot:focus-visible { outline: 3px solid #20252b; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .home-hero .home-hero__link { right: 12px; bottom: 12px; padding: 10px 12px; font-size: 12px; gap: 6px; }
+  .home-hero__pagination { bottom: 12px; max-width: calc(100% - 260px); gap: 2px; }
+  .home-hero .home-hero__dot { width: 18px; }
+  .home-hero__dot[aria-current='true']::after { width: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__image { transition: none; }
+}

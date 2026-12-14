@@ -11,6 +11,8 @@ const organizerItems = [
 
 const adminVariants = new Set([
   'tong_quan_admin',
+  'yeu_cau_su_kien',
+  'giao_dich_he_thong',
   'quan_ly_banner',
   'bao_cao_doanh_thu',
   'quan_ly_nguoi_dung',
