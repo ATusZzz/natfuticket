@@ -10,10 +10,10 @@ Các trang dùng khung `AdminModulePage`, component chung tại `src/components/
 | `/tong-quan-admin#pending-approvals` | `PendingApprovals.jsx`, `services/adminEvents.js` |
 | `/tong-quan-admin#live-transactions` | `LiveTransactions.jsx`, API GET giao dịch |
 | `/cau-hinh-he-thong` | `AdminSystemSettingsPage.jsx`, `services/adminSettings.js` |
-| `/quan-ly-banner` | `BannerManagementPage/index.jsx`, `services/adminBanners.js` |
+| `/quan-ly-banner` | `BannerManagementPage/index.jsx`, `SelectedBannerList.jsx`, `hooks/useBannerDrag.js`, `services/adminBanners.js` |
 | `/bao-cao-doanh-thu` | `RevenueReportPage/index.jsx`, `services/adminReports.js` |
 | `/tong-quan-admin` | Dashboard API và hai component duyệt/giao dịch |
-| Banner trang chủ | `HomePage/HeroBanner.jsx`, đọc API banner công khai, giữ fallback cũ |
+| Banner trang chủ | `HomePage/HeroBanner.jsx` hiển thị ảnh bìa nguyên bản, chấm chuyển slide đè giữa đáy ảnh và nút Xem chi tiết ở góc dưới bên phải. API `/api/banners?source=events` tự chọn một sự kiện sắp tới khi danh sách Admin chọn trống. Admin chọn, sắp xếp và gỡ sự kiện tại `/quan-ly-banner`. |
 
 `adminApi.js` dùng lại `getJson`/`ApiError`, bổ sung write request có cookie và CSRF cho PATCH/PUT/DELETE/multipart. `useAdminResource` hủy request cũ khi đổi bộ lọc/đóng trang; `useAdminAction` chống gửi lặp, giữ lỗi BE và chỉ báo lưu sau khi server thành công.
 
@@ -25,7 +25,7 @@ Các file demo cũ không còn được các trang trên sử dụng có thể �
 2. Chạy BE và FE như hướng dẫn dự án. Dùng tài khoản Admin test của nhóm; tài khoản tự đăng ký mặc định là Customer.
 3. Mở trang user: tìm/lọc, đổi vai trò/khóa một tài khoản test khác, nhập lý do. Reload để kiểm tra dữ liệu lưu thật. Các phiên cũ của tài khoản đó bị thu hồi.
 4. Mở hồ sơ sự kiện chờ duyệt: xem suất diễn/giá vé, duyệt hoặc từ chối có lý do; kiểm tra lịch sử. Thao tác trên hồ sơ đã xử lý sẽ nhận lỗi 409.
-5. Tạo banner nháp, tải PNG/JPEG hoặc nhập URL ảnh HTTPS, nhập link, thứ tự và lịch. Bật banner để kiểm tra trang chủ; thử sửa/xóa có lý do.
+5. Với dữ liệu kiểm thử, chọn ba sự kiện có ảnh bìa. Kéo sự kiện đầu xuống cuối rồi kéo ngược lại, hoặc chọn thẻ bằng phím Tab và dùng ↑/↓. Mỗi lần thả vào vị trí mới sẽ lưu thứ tự ngay. Chờ thông báo lưu thành công rồi tải lại để đối chiếu thứ tự với trang chủ. Khi kết nối DB chung, thao tác này thay đổi thứ tự hiển thị cho cả nhóm.
 6. Lưu cấu hình có lý do; reload kiểm tra version mới. Bật bảo trì chỉ khi nhóm chủ động muốn ngừng API dữ liệu cho người dùng thường; Admin và xác thực vẫn dùng được để tắt lại.
 7. Tra cứu giao dịch theo mã, trạng thái, cổng và ngày; mở chi tiết. Xem doanh thu theo kỳ và tải CSV. Nếu chưa có giao dịch thật, trạng thái rỗng là kết quả hợp lệ.
 
@@ -38,7 +38,7 @@ npm.cmd run build
 npm.cmd test -- --config playwright.admin.config.js tests/admin.spec.js
 ```
 
-Config Admin mở Vite riêng ở cổng 5183, không tái sử dụng server 5173 của người dùng. Mỗi test mock toàn bộ API trong browser context riêng nên không sửa dữ liệu nhóm hoặc gửi email. Bao gồm chống gửi lặp, lỗi BE, lưu/reload, duyệt sự kiện, CRUD/upload banner, CSV, fallback trang chủ và bố cục mobile.
+Config Admin mở Vite riêng ở cổng 5183, không tái sử dụng server 5173 của người dùng. Mỗi test mock toàn bộ API trong browser context riêng nên không sửa dữ liệu nhóm hoặc gửi email. Các bài kiểm tra banner bao gồm chọn và gỡ sự kiện, kéo thả hai chiều, tự cuộn, hủy kéo, sắp xếp bằng bàn phím, lỗi lưu và xung đột thứ tự. Các bài khác kiểm tra chống gửi lặp, lỗi BE, lưu/reload, duyệt sự kiện, CSV, fallback trang chủ và bố cục mobile.
 
 Các suite hồi quy đã dùng thêm: `login.spec.js`, `otp.spec.js`, `password-recovery.spec.js`, `home-events.spec.js`, `event-information.spec.js` và `profile.spec.js`.
 

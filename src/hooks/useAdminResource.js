@@ -21,5 +21,8 @@ export default function useAdminResource(url) {
   return {
     ...(state.url === url ? state : { data: null, error: null, loading: Boolean(url) }),
     reload,
+    setData(data) {
+      setState((current) => (current.url === url ? { ...current, data } : current));
+    },
   };
 }

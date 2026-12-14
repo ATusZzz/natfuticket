@@ -20,7 +20,7 @@ export default function useAdminAction() {
       return { ok: true, data };
     } catch (error) {
       if (mounted.current) setState({ busy: false, error, notice: '' });
-      return { ok: false };
+      return { ok: false, error };
     } finally {
       locked.current = false;
     }
