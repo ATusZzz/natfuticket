@@ -31,14 +31,6 @@ const STATUS_CONFIG = {
     iconClass: 'text-[#68727C]',
     badgeClass: 'border-[#D1C9BC] bg-[#EEEAE2] text-[#5C6470]',
   },
-  PENDING_REVIEW: {
-    label: 'Chờ kiểm duyệt (PENDING_REVIEW)',
-    description: 'Sự kiện đã được gửi. Admin sẽ xem xét và phê duyệt trong thời gian sớm nhất.',
-    icon: 'pending_actions',
-    classes: 'border-amber-200 bg-amber-50 text-amber-900',
-    iconClass: 'text-amber-600',
-    badgeClass: 'border-amber-300 bg-amber-100 text-amber-800',
-  },
 };
 
 export default function ReviewStep({ draft, goToStep, completed, eventStatus, saving, onSaveDraft, onSubmitForReview }) {
@@ -55,30 +47,31 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
   return (
     <div className="space-y-5" data-event-review>
       {/* ── Status banner ── */}
-      <div className={`flex items-start gap-3 rounded-2xl border p-4 sm:p-5 ${statusCfg.classes}`}>
-        <Icon
-          className={`material-symbols-outlined mt-0.5 shrink-0 text-[24px] ${statusCfg.iconClass}`}
-          style={eventStatus === 'PENDING_REVIEW' ? { fontVariationSettings: "'FILL' 1" } : undefined}
-          aria-hidden="true"
-        >
-          {statusCfg.icon}
-        </Icon>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-bold">{completed ? statusCfg.label : 'Kiểm tra trước khi lưu'}</p>
-            {completed && (
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusCfg.badgeClass}`}>
-                {eventStatus}
-              </span>
-            )}
+      {!readOnly && (
+        <div className={`flex items-start gap-3 rounded-2xl border p-4 sm:p-5 ${statusCfg.classes}`}>
+          <Icon
+            className={`material-symbols-outlined mt-0.5 shrink-0 text-[24px] ${statusCfg.iconClass}`}
+            aria-hidden="true"
+          >
+            {statusCfg.icon}
+          </Icon>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-bold">{completed ? statusCfg.label : 'Kiểm tra trước khi lưu'}</p>
+              {completed && (
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusCfg.badgeClass}`}>
+                  {eventStatus}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-sm leading-6">
+              {completed
+                ? statusCfg.description
+                : 'Xem lại thông tin sự kiện bên dưới trước khi lưu hoặc gửi kiểm duyệt.'}
+            </p>
           </div>
-          <p className="mt-1 text-sm leading-6">
-            {completed
-              ? statusCfg.description
-              : 'Xem lại thông tin sự kiện bên dưới trước khi lưu hoặc gửi kiểm duyệt.'}
-          </p>
         </div>
-      </div>
+      )}
 
       {/* ── Thông tin sự kiện ── */}
       <FormPanel title="Sự kiện" action={edit(0)}>

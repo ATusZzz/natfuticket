@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ticketPalette } from '../../data/eventCreation.js';
 import Icon from '../../components/common/Icon.jsx';
 
-const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-[#414A52] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A93624] disabled:cursor-not-allowed disabled:opacity-40';
+const button = 'inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-[#414A52] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A93624] disabled:cursor-not-allowed disabled:opacity-40';
 const toolIcon = 'shrink-0 text-[18px]';
 const pointsText = (points) => points.map(({ x, y }) => `${x},${y}`).join(' ');
 const rectangle = (a, b) => [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }];
@@ -13,6 +13,14 @@ const validPolygon = (points) => points.length >= 3 && Math.abs(points.reduce((s
 
 export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) {
   const svg = useRef(null);
+  const viewport = useRef(null);
+  const panStart = useRef(null);
+  const zoomRef = useRef(100);
+  const zoomAnchor = useRef(null);
+  const [zoom, setZoom] = useState(100);
+  const [panning, setPanning] = useState(false);
+  const [imageSize, setImageSize] = useState(null);
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
   const [selected, setSelected] = useState(show.tickets[0]?.id);
   const [mode, setMode] = useState('polygon');
   const [points, setPoints] = useState([]);
@@ -25,6 +33,46 @@ export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) 
 
   useEffect(() => { onPendingChange(pending); }, [onPendingChange, pending]);
   useEffect(() => () => onPendingChange(false), [onPendingChange]);
+  useEffect(() => {
+    const element = viewport.current;
+    const measure = () => setAvailable({ width: element.clientWidth, height: window.innerHeight * 0.7 });
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+  useEffect(() => {
+    const element = viewport.current;
+    function handleWheel(event) {
+      if (!event.ctrlKey || event.deltaY === 0) return;
+      event.preventDefault();
+      if (drag || !svg.current) return;
+      const next = Math.max(100, Math.min(300, zoomRef.current + (event.deltaY < 0 ? 25 : -25)));
+      if (next === zoomRef.current) return;
+      const box = svg.current.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      zoomAnchor.current = {
+        x: Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)),
+        y: Math.max(0, Math.min(1, (event.clientY - box.top) / box.height)),
+        clientX: event.clientX,
+        clientY: event.clientY,
+      };
+      zoomRef.current = next;
+      setZoom(next);
+    }
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, [drag]);
+  useLayoutEffect(() => {
+    zoomRef.current = zoom;
+    const anchor = zoomAnchor.current;
+    if (!anchor || !svg.current || !viewport.current) return;
+    const box = svg.current.getBoundingClientRect();
+    viewport.current.scrollLeft += box.left + anchor.x * box.width - anchor.clientX;
+    viewport.current.scrollTop += box.top + anchor.y * box.height - anchor.clientY;
+    zoomAnchor.current = null;
+  }, [zoom]);
 
   function position(event) {
     const box = svg.current.getBoundingClientRect();
@@ -38,6 +86,12 @@ export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) 
     onSave({ ...zones, [selected]: [...(zones[selected] || []), { points: nextPoints }] });
   }
   function pointerDown(event) {
+    if (panning) {
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      panStart.current = { x: event.clientX, y: event.clientY, left: viewport.current.scrollLeft, top: viewport.current.scrollTop };
+      return;
+    }
     if (!selected || limitReached || event.button !== 0) return;
     event.preventDefault();
     const point = position(event);
@@ -48,30 +102,42 @@ export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) 
     }
   }
   function pointerUp(event) {
+    if (panStart.current) { panStart.current = null; return; }
     if (!drag) return;
     addZone(rectangle(drag.start, position(event)));
     setDrag(null);
   }
   const activePoints = drag ? rectangle(drag.start, drag.end) : points;
+  const baseWidth = imageSize && available.width ? Math.min(imageSize.width, available.width, available.height * imageSize.width / imageSize.height) : 0;
+  const baseHeight = baseWidth && imageSize ? baseWidth * imageSize.height / imageSize.width : 0;
+  const scale = zoom / 100;
 
   return (
     <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
       <div className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#E7E2D8] bg-[#F6F4EF] p-1" role="group" aria-label="Công cụ vẽ">
-          <button type="button" aria-pressed={mode === 'polygon'} disabled={pending} className={`${button} ${mode === 'polygon' ? 'border-[#E7C2B7] bg-white text-[#A93624] shadow-sm' : ''}`} onClick={() => setMode('polygon')}><Icon aria-hidden="true" className={toolIcon}>pentagon</Icon>Đa giác</button>
-          <button type="button" aria-pressed={mode === 'rect'} disabled={pending} className={`${button} ${mode === 'rect' ? 'border-[#E7C2B7] bg-white text-[#A93624] shadow-sm' : ''}`} onClick={() => setMode('rect')}><Icon aria-hidden="true" className={toolIcon}>rectangle</Icon>Hình chữ nhật</button>
-          {mode === 'polygon' && <><button type="button" className={button} disabled={!points.length} onClick={() => setPoints((old) => old.slice(0, -1))}><Icon aria-hidden="true" className={toolIcon}>undo</Icon>Hoàn tác</button><button type="button" className={button} disabled={!validPolygon(points)} onClick={() => { addZone(points); setPoints([]); }}><Icon aria-hidden="true" className={toolIcon}>check</Icon>Đóng hình</button></>}
-          <button type="button" className={button} disabled={!pending} aria-label="Hủy hình đang vẽ" onClick={() => { setPoints([]); setDrag(null); }}><Icon aria-hidden="true" className={toolIcon}>close</Icon>Hủy</button>
+        <div className="flex items-center gap-1 rounded-xl border border-[#E7E2D8] bg-[#F6F4EF] p-1" style={{ flexWrap: 'nowrap', overflowX: 'auto', scrollbarWidth: 'thin' }} role="group" aria-label="Công cụ vẽ">
+          <button type="button" aria-label="Đa giác" title="Đa giác" aria-pressed={mode === 'polygon'} disabled={pending} className={`${button} ${mode === 'polygon' ? 'border-[#E7C2B7] bg-white text-[#A93624] shadow-sm' : ''}`} onClick={() => setMode('polygon')}><Icon aria-hidden="true" className={toolIcon}>pentagon</Icon></button>
+          <button type="button" aria-label="Hình chữ nhật" title="Hình chữ nhật" aria-pressed={mode === 'rect'} disabled={pending} className={`${button} ${mode === 'rect' ? 'border-[#E7C2B7] bg-white text-[#A93624] shadow-sm' : ''}`} onClick={() => setMode('rect')}><Icon aria-hidden="true" className={toolIcon}>rectangle</Icon></button>
+          <span aria-hidden="true" style={{ width: 1, height: 24, flexShrink: 0, backgroundColor: '#D8D2C8' }} />
+          <button type="button" aria-label="Hoàn tác" title="Hoàn tác" className={button} disabled={mode !== 'polygon' || !points.length} onClick={() => setPoints((old) => old.slice(0, -1))}><Icon aria-hidden="true" className={toolIcon}>undo</Icon></button><button type="button" aria-label="Đóng hình" title="Đóng hình" className={button} disabled={mode !== 'polygon' || !validPolygon(points)} onClick={() => { addZone(points); setPoints([]); }}><Icon aria-hidden="true" className={toolIcon} style={{ color: '#16804f' }}>check</Icon></button>
+          <button type="button" className={button} disabled={!pending} aria-label="Hủy hình đang vẽ" title="Hủy hình đang vẽ" onClick={() => { setPoints([]); setDrag(null); }}><Icon aria-hidden="true" className={toolIcon} style={{ color: '#c43b30' }}>close</Icon></button>
+          <span aria-hidden="true" style={{ width: 1, height: 24, flexShrink: 0, backgroundColor: '#D8D2C8' }} />
+          <button type="button" className={`${button} ${panning ? 'border-[#E7C2B7] bg-white text-[#A93624] shadow-sm' : ''}`} aria-label="Di chuyển sơ đồ" title={panning ? 'Chuyển sang vẽ' : 'Di chuyển sơ đồ'} aria-pressed={panning} disabled={Boolean(drag)} onClick={() => setPanning((value) => !value)}><Icon aria-hidden="true" className={toolIcon}>{panning ? 'pan_tool' : 'mouse_pointer'}</Icon></button>
+          <button type="button" className={button} aria-label="Thu nhỏ sơ đồ" title="Thu nhỏ sơ đồ" disabled={zoom <= 100 || Boolean(drag)} onClick={() => setZoom((value) => Math.max(100, value - 25))}>−</button>
+          <button type="button" className={button} aria-label="Đặt lại mức thu phóng" title="Đặt lại mức thu phóng" disabled={zoom === 100 || Boolean(drag)} onClick={() => setZoom(100)}>{zoom}%</button>
+          <button type="button" className={button} aria-label="Phóng to sơ đồ" title="Phóng to sơ đồ" disabled={zoom >= 300 || Boolean(drag)} onClick={() => setZoom((value) => Math.min(300, value + 25))}>+</button>
         </div>
         {limitReached && <p role="status" className="text-xs leading-5 text-[#68727C]">Đã đạt giới hạn 100 vùng cho loại vé này.</p>}
-        <div className="overflow-hidden rounded-xl border border-[#E7E2D8] bg-[#F6F4EF]">
-          <div className="relative mx-auto w-fit max-w-full leading-[0]">
-            <img src={image.url} alt="Sơ đồ sự kiện" draggable="false" className="block max-h-[70vh] max-w-full select-none" />
-            <svg ref={svg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Vùng vẽ sơ đồ" className="absolute inset-0 h-full w-full cursor-crosshair touch-none" onPointerDown={pointerDown} onPointerMove={(event) => { if (drag) setDrag({ ...drag, end: position(event) }); }} onPointerUp={pointerUp} onPointerCancel={() => setDrag(null)}>
+        <div ref={viewport} aria-label="Khung sơ đồ" tabIndex={0} className="rounded-xl border border-[#E7E2D8] bg-[#F6F4EF]" style={{ overflow: 'auto', maxHeight: '70vh' }}>
+          <div style={{ width: baseWidth ? baseWidth * scale : '100%', height: baseHeight ? baseHeight * scale : 'auto', margin: 'auto', lineHeight: 0 }}>
+          <div className="relative leading-[0]" style={{ width: baseWidth || '100%', height: baseHeight || 'auto', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
+            <img src={image.url} alt="Sơ đồ sự kiện" draggable="false" onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} className="block select-none" style={{ width: baseWidth || '100%', height: baseHeight || 'auto' }} />
+            <svg ref={svg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Vùng vẽ sơ đồ" className="absolute inset-0 h-full w-full touch-none" style={{ cursor: panning ? 'grab' : 'crosshair' }} onPointerDown={pointerDown} onPointerMove={(event) => { if (panStart.current) { viewport.current.scrollLeft = panStart.current.left - (event.clientX - panStart.current.x); viewport.current.scrollTop = panStart.current.top - (event.clientY - panStart.current.y); } else if (drag) setDrag({ ...drag, end: position(event) }); }} onPointerUp={pointerUp} onPointerCancel={() => { panStart.current = null; setDrag(null); }}>
               {show.tickets.flatMap((ticket) => (zones[ticket.id] || []).map((zone, index) => <polygon key={`${ticket.id}-${index}`} points={pointsText(zone.points)} fill={ticket.colorCode || ticketPalette[0]} fillOpacity="0.4" stroke={ticket.colorCode || ticketPalette[0]} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />))}
               {activePoints.length > 0 && <polyline points={pointsText(activePoints)} fill={drag ? color : 'none'} fillOpacity="0.35" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
-              {!drag && points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r="0.65" fill={color} />)}
+              {!drag && points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r={0.65 / scale} fill={color} />)}
             </svg>
+          </div>
           </div>
         </div>
       </div>

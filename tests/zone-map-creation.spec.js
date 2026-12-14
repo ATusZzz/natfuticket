@@ -47,12 +47,97 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   await expect(page).toHaveURL(/step=map$/);
   await expect(page.getByText('Thiết lập khu vực vé')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Vé thường', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const toolbar = page.getByRole('group', { name: 'Công cụ vẽ' });
+  await expect(toolbar.getByRole('button', { name: 'Đa giác' })).toHaveAttribute('title', 'Đa giác');
+  await expect(toolbar.getByRole('button', { name: 'Hình chữ nhật' })).toHaveAttribute('title', 'Hình chữ nhật');
+  await expect(toolbar).not.toContainText('Đa giác');
+  await expect(toolbar).not.toContainText('Hoàn tác');
+  async function expectSingleToolbarRow() {
+    const positions = await toolbar.locator('button').evaluateAll((buttons) => buttons.map((item) => item.getBoundingClientRect().top));
+    expect(Math.max(...positions) - Math.min(...positions)).toBeLessThan(1);
+  }
+  await expectSingleToolbarRow();
   await page.screenshot({ path: test.info().outputPath('zone-desktop.png') });
   const svg = page.locator('svg[aria-label="Vùng vẽ sơ đồ"]');
+  const initialBox = await svg.boundingBox();
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
+  const panTool = page.getByRole('button', { name: 'Di chuyển sơ đồ', exact: true });
+  const pointerPath = await panTool.locator('svg path').getAttribute('d');
+  await panTool.click();
+  await expect(panTool).toHaveAttribute('aria-pressed', 'true');
+  expect(await panTool.locator('svg path').getAttribute('d')).not.toBe(pointerPath);
+  const viewport = page.getByLabel('Khung sơ đồ');
+  const viewportBox = await viewport.boundingBox();
+  await page.mouse.move(viewportBox.x + viewportBox.width * 0.7, viewportBox.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(viewportBox.x + viewportBox.width * 0.4, viewportBox.y + 60);
+  await page.mouse.up();
+  expect(await viewport.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(svg.locator('polygon')).toHaveCount(0);
+  const wheelChecks = await viewport.evaluate((element) => {
+    const plain = new WheelEvent('wheel', { deltaY: 10, bubbles: true, cancelable: true });
+    element.dispatchEvent(plain);
+    const atLimit = new WheelEvent('wheel', { deltaY: -10, ctrlKey: true, bubbles: true, cancelable: true });
+    element.dispatchEvent(atLimit);
+    return { plainPrevented: plain.defaultPrevented, ctrlPrevented: atLimit.defaultPrevented };
+  });
+  expect(wheelChecks).toEqual({ plainPrevented: false, ctrlPrevented: true });
+  const anchorX = viewportBox.x + viewportBox.width * 0.55;
+  const anchorY = viewportBox.y + 60;
+  const beforeWheel = await svg.boundingBox();
+  const originalPosition = (anchorX - beforeWheel.x) / beforeWheel.width;
+  const scrollWithControl = (deltaY) => viewport.evaluate((element, data) => {
+    const event = new WheelEvent('wheel', { ...data, ctrlKey: true, bubbles: true, cancelable: true });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  }, { deltaY, clientX: anchorX, clientY: anchorY });
+  expect(await scrollWithControl(100)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Đặt lại mức thu phóng' })).toHaveText('275%');
+  const afterWheel = await svg.boundingBox();
+  expect((anchorX - afterWheel.x) / afterWheel.width).toBeCloseTo(originalPosition, 2);
+  expect(await scrollWithControl(-100)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Đặt lại mức thu phóng' })).toHaveText('300%');
+  await panTool.click();
+  await page.getByRole('button', { name: 'Đặt lại mức thu phóng' }).click();
+  await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
+  await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
   const box = await svg.boundingBox();
+  expect(box.width / initialBox.width).toBeCloseTo(1.5, 2);
   await page.mouse.click(box.x + 0.1 * box.width, box.y + 0.1 * box.height);
   expect((await svg.boundingBox()).y).toBeCloseTo(box.y, 0);
-  for (const [x, y] of [[0.4, 0.1], [0.4, 0.4]]) await page.mouse.click(box.x + x * box.width, box.y + y * box.height);
+  const marker = svg.locator('circle').first();
+  const markerBefore = await marker.boundingBox();
+  await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
+  const markerAfter = await marker.boundingBox();
+  expect(markerAfter.width).toBeCloseTo(markerBefore.width, 1);
+  expect(markerAfter.height).toBeCloseTo(markerBefore.height, 1);
+  await page.getByRole('button', { name: 'Thu nhỏ sơ đồ' }).click();
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
+  const markerAtMaximum = await marker.boundingBox();
+  expect(markerAtMaximum.width).toBeCloseTo(markerBefore.width, 1);
+  expect(markerAtMaximum.height).toBeCloseTo(markerBefore.height, 1);
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Thu nhỏ sơ đồ' }).click();
+  await page.mouse.click(box.x + 0.4 * box.width, box.y + 0.1 * box.height);
+  async function visibleLineThickness() {
+    const bounds = await svg.boundingBox();
+    const screenshot = PNG.sync.read(await page.screenshot());
+    const x = Math.round(bounds.x + bounds.width * 0.25);
+    const centerY = Math.round(bounds.y + bounds.height * 0.1);
+    let darkPixels = 0;
+    for (let y = centerY - 6; y <= centerY + 6; y++) {
+      const offset = (y * screenshot.width + x) * 4;
+      if (screenshot.data[offset] < 150 && screenshot.data[offset + 1] < 150 && screenshot.data[offset + 2] < 150) darkPixels++;
+    }
+    return darkPixels;
+  }
+  const lineBefore = await visibleLineThickness();
+  expect(lineBefore).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
+  const lineAfter = await visibleLineThickness();
+  expect(lineAfter).toBeGreaterThan(0);
+  expect(Math.abs(lineAfter - lineBefore)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Thu nhỏ sơ đồ' }).click();
+  await page.mouse.click(box.x + 0.4 * box.width, box.y + 0.4 * box.height);
   await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Hoàn tác', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Đóng hình' })).toBeDisabled();
@@ -64,6 +149,8 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.8);
   await page.mouse.up();
   await expect(svg.locator('polygon')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Đặt lại mức thu phóng' }).click();
+  expect((await svg.boundingBox()).width / initialBox.width).toBeCloseTo(1, 2);
   await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
   await expect.poll(() => body?.shows?.[0]?.ticketTypes?.[0]?.zones?.length).toBe(2);
   const ticket = body.shows[0].ticketTypes[0];
@@ -91,6 +178,7 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   await page.reload();
   await expect(page).toHaveURL(/step=map$/);
   await expect(svg.locator('polygon')).toHaveCount(2);
+  await expectSingleToolbarRow();
   await page.screenshot({ path: test.info().outputPath('zone-mobile.png') });
   await page.getByRole('button', { name: 'Xóa vùng 1 của Vé thường' }).click();
   await expect(svg.locator('polygon')).toHaveCount(1);
