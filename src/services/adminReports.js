@@ -1,5 +1,5 @@
 import { adminQuery } from './adminApi.js';
-import { ApiError } from './api.js';
+import { ApiError, fetchApi } from './api.js';
 
 function saveCsv(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -12,7 +12,7 @@ function saveCsv(blob, name) {
 
 export async function exportRevenueCsv({ from, to }, type, signal) {
   const params = adminQuery({ startDate: from, endDate: to, type });
-  const response = await fetch('/api/admin/revenue/export?' + params, {
+  const response = await fetchApi('/api/admin/revenue/export?' + params, {
     credentials: 'include',
     cache: 'no-store',
     signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),

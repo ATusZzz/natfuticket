@@ -5,7 +5,7 @@ import Button from '../common/Button.jsx';
 import Icon from '../common/Icon.jsx';
 import { eventSearchUrl } from '../../utils/eventSearch.js';
 
-export default function HeaderSearch({ discoveryActive }) {
+export default function HeaderSearch({ discoveryActive, formClassName = '' }) {
   const [params] = useSearchParams();
   const q = params.get('q') || '';
   const [keyword, setKeyword] = useState(q);
@@ -19,7 +19,7 @@ export default function HeaderSearch({ discoveryActive }) {
   return (
     <>
       <form
-        className="hidden h-11 max-w-xl flex-1 items-center rounded-full border border-[#E2DED5] bg-[#F6F4EF] px-4 transition-shadow focus-within:border-[#C94932]/40 focus-within:ring-2 focus-within:ring-[#C94932]/15 md:flex"
+        className={`hidden h-11 max-w-xl flex-1 items-center rounded-full border border-[#E2DED5] bg-[#F6F4EF] px-4 transition-shadow focus-within:border-[#C94932]/40 focus-within:ring-2 focus-within:ring-[#C94932]/15 md:flex ${formClassName}`}
         onSubmit={submit}
         aria-label="Tìm kiếm trên Header"
       >

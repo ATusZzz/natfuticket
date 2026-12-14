@@ -27,7 +27,10 @@ export default function RequireRole({ roles }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/dang-nhap" replace state={{ returnTo: location.pathname }} />;
+  if (!user) {
+    const { pathname, search, hash } = location;
+    return <Navigate to="/dang-nhap" replace state={{ returnTo: pathname + search + hash }} />;
+  }
   if (!roles.includes(user.role)) return <Navigate to="/home" replace />;
   return <Outlet />;
 }

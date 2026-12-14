@@ -8,8 +8,6 @@ export const fetchTransactions = (status, page, signal) =>
   });
 export const fetchTransaction = (code, signal) =>
   getJson('/api/users/transactions/' + encodeURIComponent(code), { signal });
-export const resendConfirmationEmail = (code) =>
-  postJson('/api/bookings/' + encodeURIComponent(code) + '/resend-confirmation-email', {});
 export const transactionStatuses = {
   SUCCESS: 'Thành công',
   PENDING: 'Chờ xác nhận',

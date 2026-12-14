@@ -87,29 +87,6 @@ export default function TransactionDetailsModal({ controller: c }) {
               </p>
             </div>
           ))}
-          {d?.booking.status === 'CONFIRMED' && (
-            <div className="border-t border-[#EEEAE2] pt-4">
-              <p className="text-sm text-[#68727C]">
-                {d.emailStatus === 'FAILED'
-                  ? 'Email xác nhận chưa gửi được. Vé của bạn vẫn hợp lệ.'
-                  : d.emailStatus === 'SENT'
-                    ? 'Đã gửi email xác nhận kèm PDF đến ' + d.booking.contactEmail + '.'
-                    : 'Đang gửi email xác nhận kèm PDF đến ' + d.booking.contactEmail + '.'}
-              </p>
-              <button
-                className="mt-3 min-h-11 rounded-full border border-[#D8D2C8] px-4 text-sm font-semibold disabled:opacity-50"
-                disabled={c.sending || ['PENDING', 'SENDING'].includes(d.emailStatus)}
-                onClick={c.resendEmail}
-              >
-                {c.sending ? 'Đang xử lý…' : 'Gửi lại email'}
-              </button>
-            </div>
-          )}
-          {c.message && (
-            <p role="status" className="text-sm text-[#A93624]">
-              {c.message}
-            </p>
-          )}
           <button
             className="min-h-11 w-full rounded-full border border-[#E2DED5] text-sm font-semibold"
             onClick={c.closeTransaction}

@@ -10,3 +10,221 @@
   main > :last-child { margin-bottom: 0 !important; }
 }
 ::-webkit-scrollbar { display: none; }
+
+.account-list-header { display: grid; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #E7E2D8; }
+.account-list-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem 1rem; }
+.account-list-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.account-ticket-search { display: flex; align-items: center; gap: 0.5rem; width: min(100%, 21rem); padding-inline: 0.75rem; border: 1px solid #E2DED5; border-radius: 9999px; background: white; color: #A93624; }
+.account-ticket-search:focus-within { outline: 2px solid #A93624; outline-offset: 2px; }
+.account-ticket-search > .material-symbols-outlined { font-size: 1.125rem; }
+.account-ticket-search input { min-width: 0; min-height: 2.625rem; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: #20252B; font-size: 0.875rem; }
+.account-ticket-search input:focus { outline: 0; box-shadow: none; }
+.account-list-panel { display: grid; gap: 1.25rem; }
+.account-page-reserve { min-height: max(var(--account-page-measured, 0px), var(--account-page-min, 53.75rem)); }
+.account-filter-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.account-filter-group button {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #E2DED5;
+  border-radius: 9999px;
+  background: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.account-filter-group button[aria-pressed='true'] { color: white; background: #A93624; border-color: #A93624; }
+.account-filter-group button:hover:not([aria-pressed='true']) { background: #FAE8E1; color: #A93624; }
+
+.account-empty { padding: 2.5rem 1rem; border: 1px dashed #D8D2C8; border-radius: 1rem; background: white; color: #68727C; text-align: center; }
+.account-record { padding: 1rem; border: 1px solid #E7E2D8; border-radius: 1rem; background: white; }
+.account-record-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #EEEAE2;
+}
+.account-record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0; font-size: 0.8125rem; color: #414A52; }
+.account-code {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: #F6F4EF;
+  color: #414A52;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-booking-code { position: relative; display: flex; align-items: center; gap: 0.375rem; min-width: 0; max-width: 23rem; font-size: 0.875rem; }
+.account-booking-code button { display: grid; flex: 0 0 2rem; min-height: 2rem; place-items: center; border-radius: 0.5rem; color: #A93624; }
+.account-booking-code button:hover { background: #FAE8E1; }
+.account-booking-code button span { font-size: 1rem; }
+.account-booking-code button[data-copied] { background: #E5F3E9; color: #276545; }
+.account-copy-notice { position: absolute; z-index: 1; top: 100%; inset-inline-start: 0; width: max-content; max-width: 100%; padding: 0.375rem 0.625rem; border: 1px solid #E7E2D8; border-radius: 0.5rem; background: white; color: #414A52; font-size: 0.75rem; box-shadow: 0 2px 8px #20252B16; }
+.account-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background: #F0EEE8;
+  color: #414A52;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.account-status::before { content: ''; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: currentColor; }
+.account-status[data-tone='success'] { background: #E5F3E9; color: #276545; }
+.account-status[data-tone='warning'] { background: #FFF3DA; color: #805C18; }
+.account-status[data-tone='danger'] { background: #FAE8E1; color: #A93624; }
+.account-status[data-tone='info'] { background: #EFF6FD; color: #32658A; }
+
+.account-record-body { display: grid; align-items: center; gap: 1rem; padding-top: 1rem; }
+.account-event { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); align-items: center; gap: 0.875rem; min-width: 0; }
+.account-event-thumbnail { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.75rem; background: #F0EEE8; color: #A93624; }
+.account-event-thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.account-event-title { font-size: 1.125rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.account-event-subtitle { margin-top: 0.25rem; color: #414A52; font-size: 0.875rem; overflow-wrap: anywhere; }
+.account-event-facts { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin-top: 0.625rem; color: #414A52; font-size: 0.8125rem; }
+.account-event-facts p { display: flex; align-items: flex-start; gap: 0.375rem; min-width: 0; overflow-wrap: anywhere; }
+.account-event-facts p span { flex-shrink: 0; margin-top: 0.125rem; color: #A93624; font-size: 1rem; }
+.account-transaction-event { grid-template-columns: 2.75rem minmax(0, 1fr); }
+.account-transaction-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: #FAE8E1; color: #A93624; }
+.account-transaction-panel { --account-page-min: 48rem; }
+.account-transaction-month { display: grid; gap: 0.625rem; }
+.account-transaction-month > h3 { padding-inline: 0.25rem; color: #414A52; font-size: 0.875rem; font-weight: 600; }
+.account-record-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.account-record-label { color: #68727C; font-size: 0.8125rem; }
+.account-record-amount { font-size: 1.375rem; font-weight: 800; color: #A93624; font-variant-numeric: tabular-nums; }
+.account-action { display: inline-flex; justify-content: center; align-items: center; gap: 0.5rem; min-height: 2.625rem; padding: 0.375rem 1rem; border: 1px solid #E2DED5; border-radius: 9999px; color: #20252B; font-size: 0.875rem; font-weight: 700; }
+.account-action:hover { background: #FFF3EC; border-color: #C94932; }
+.account-action-primary { background: #A93624; border-color: #A93624; color: white; }
+.account-action-primary:hover { background: #C94932; }
+
+.account-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+}
+.account-pagination-item { display: inline-flex; align-items: center; gap: 0.375rem; }
+.account-pagination button { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 2.375rem; min-height: 2.625rem; border: 1px solid transparent; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 600; }
+.account-pagination button[aria-current='page'] { background: white; border-color: #D8D2C8; color: #A93624; }
+.account-pagination button:hover:not(:disabled) { background: #FAE8E1; color: #A93624; }
+.account-pagination button:disabled { opacity: 0.45; }
+.account-pagination-step .material-symbols-outlined { font-size: 1.125rem; }
+.account-filter-group button:focus-visible, .account-pagination button:focus-visible, .account-action:focus-visible, .account-booking-code button:focus-visible { outline: 2px solid #A93624; outline-offset: 2px; }
+
+.account-booking-dialog { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(46rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); }
+.account-booking-dialog-content { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem - 2px); }
+.account-booking-dialog-body { overflow-y: auto; overscroll-behavior: contain; }
+.account-booking-dialog-footer { display: flex; justify-content: flex-end; padding: 0.75rem 1.25rem; border-top: 1px solid #E7E2D8; }
+.account-detail-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.account-detail-event { margin-block: 1rem; }
+.account-detail-grid { display: grid; gap: 1rem; }
+.account-detail-block { min-width: 0; padding: 1rem; border: 1px solid #E7E2D8; border-radius: 1rem; background: #F6F4EF; }
+
+.ticket-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(58rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #E7E2D8;
+  border-radius: 1.5rem;
+  background: white;
+  color: #20252B;
+  box-shadow: 0 1.5rem 3rem #20252B35;
+}
+.ticket-dialog::backdrop { background: #18202A99; }
+.ticket-dialog-layout { display: grid; grid-template-areas: "event" "qr" "info"; }
+.ticket-dialog-event {
+  grid-area: event;
+  display: grid;
+  grid-template-columns: minmax(4rem, 5.75rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border-bottom: 1px solid #E7E2D8;
+  background: #F6F4EF;
+}
+.ticket-dialog-event h2 { margin-top: 0.5rem; font-size: clamp(1.125rem, 3vw, 1.625rem); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.ticket-dialog-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem; }
+.ticket-dialog-brand { padding: 0.25rem 0.5rem; border-radius: 0.375rem; background: #A93624; color: white; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.ticket-dialog-info { grid-area: info; min-width: 0; }
+.ticket-dialog-details { display: grid; gap: 1rem; padding: 1rem; }
+.ticket-dialog-facts { display: grid; gap: 0.75rem; }
+.ticket-dialog-facts dt { display: flex; align-items: center; gap: 0.375rem; color: #414A52; font-size: 0.875rem; font-weight: 600; }
+.ticket-dialog-facts dt .material-symbols-outlined { color: #A93624; font-size: 1.125rem; }
+.ticket-dialog-facts dd { margin-top: 0.25rem; overflow-wrap: anywhere; }
+.ticket-dialog-holder { padding: 0.875rem; border: 1px solid #E7E2D8; border-radius: 1rem; }
+.ticket-dialog-holder-heading { display: flex; align-items: center; gap: 0.625rem; }
+.ticket-dialog-holder-icon { display: grid; flex: 0 0 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; background: #FAE8E1; color: #A93624; }
+.ticket-dialog-contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.375rem 0.75rem; margin-top: 0.75rem; padding-top: 0.625rem; border-top: 1px solid #EEEAE2; color: #414A52; font-size: 0.875rem; }
+.ticket-dialog-contact p { display: flex; align-items: flex-start; gap: 0.375rem; min-width: 0; overflow-wrap: anywhere; }
+.ticket-dialog-contact .material-symbols-outlined { flex-shrink: 0; margin-top: 0.125rem; font-size: 1rem; }
+.ticket-dialog-notice { padding: 0 1rem 1rem; font-size: 0.875rem; }
+
+.ticket-dialog-qr {
+  grid-area: qr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  background: #A93624;
+  color: white;
+}
+.ticket-dialog-qr-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; font-size: 0.9375rem; font-weight: 700; }
+.ticket-dialog-icon-close { display: grid; flex: 0 0 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; background: #822818; color: white; }
+.ticket-dialog-icon-close:hover { background: #662013; }
+.ticket-dialog-qr-frame { width: min(100%, 15rem); padding: 0.25rem; border-radius: 1.125rem; background: white; }
+.ticket-dialog-qr-frame svg { display: block; width: 100%; height: auto; }
+.ticket-dialog-timer { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.625rem; border-radius: 9999px; background: #822818; color: white; font-size: 0.8125rem; font-weight: 700; }
+.ticket-dialog-timer .material-symbols-outlined { font-size: 1rem; }
+.ticket-dialog-qr-message { padding: 1rem; border: 1px solid #FFFFFF66; border-radius: 0.875rem; text-align: center; font-size: 0.875rem; }
+.ticket-dialog-qr .account-booking-code .account-code { background: #822818; color: white; }
+.ticket-dialog-qr .account-booking-code button { background: #822818; color: white; }
+.ticket-dialog-qr .account-booking-code button:hover { background: #662013; }
+.ticket-dialog-qr .account-booking-code button[data-copied] { background: #E5F3E9; color: #276545; }
+.ticket-dialog-close { width: 100%; min-height: 2.75rem; margin-top: auto; border-radius: 9999px; background: white; color: #20252B; font-size: 0.875rem; font-weight: 700; }
+.ticket-dialog-close:hover { background: #FAE8E1; }
+.ticket-dialog-qr :is(button, .account-booking-code button):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .ticket-dialog-layout { grid-template-areas: "event qr" "info qr"; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .ticket-dialog-event { grid-template-columns: minmax(7rem, 11.5rem) minmax(0, 1fr); }
+  .ticket-dialog-event, .ticket-dialog-details, .ticket-dialog-qr { padding: 1.75rem; }
+  .ticket-dialog-notice { padding-inline: 1.75rem; }
+  .ticket-dialog-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ticket-dialog-qr { border-inline-start: 1px dashed #FFFFFF80; }
+}
+
+@media (min-width: 640px) {
+  .account-list-panel { --account-page-min: 46.75rem; }
+  .account-transaction-panel { --account-page-min: 44rem; }
+  .account-record { padding: 1.25rem; }
+  .account-record-body { grid-template-columns: minmax(0, 1fr) auto; }
+  .account-event { grid-template-columns: minmax(5.5rem, 8.5rem) minmax(0, 1fr); }
+  .account-detail-event { grid-template-columns: 7rem minmax(0, 1fr); }
+  .account-transaction-event { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  .account-record-actions { flex-direction: column; align-items: flex-end; text-align: right; }
+  .account-transaction-card .account-record-actions { flex-direction: row; align-items: center; gap: 1rem; }
+  .account-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 360px) {
+  .account-pagination-step span:not(.material-symbols-outlined) { display: none; }
+}

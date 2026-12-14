@@ -283,7 +283,8 @@ test('my bookings filters real records and cancels after confirmation without a 
     return route.fulfill({ json: current });
   });
   await page.goto('/ve-cua-toi?tab=bookings');
-  await page.getByRole('combobox', { name: 'Trạng thái đơn' }).selectOption('PENDING');
+  const filtersGroup = page.getByRole('group', { name: 'Trạng thái đơn' });
+  await filtersGroup.getByRole('button', { name: 'Chờ thanh toán', exact: true }).click();
   await page.getByRole('button', { name: 'Xem chi tiết' }).click();
   await expect(page.getByRole('dialog', { name: 'Chi tiết đơn đặt vé', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Hủy đơn', exact: true }).click();
@@ -291,11 +292,11 @@ test('my bookings filters real records and cancels after confirmation without a 
   await page.getByRole('button', { name: 'Xác nhận hủy', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Bạn đã hủy đơn');
   await page.getByRole('button', { name: 'Đóng chi tiết đơn', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Trạng thái đơn' }).selectOption('CANCELLED');
+  await filtersGroup.getByRole('button', { name: 'Đã hủy', exact: true }).click();
   await expect(page.getByRole('article')).toContainText('Đã hủy');
   expect(filters).toContain('CANCELLED');
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'Trạng thái đơn' })).toHaveValue('CANCELLED');
+  await expect(filtersGroup.getByRole('button', { name: 'Đã hủy', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 for (const loggedIn of [true, false]) {
@@ -493,11 +494,19 @@ for (const width of [1440, 390]) {
     // Kiểm tra: mở chi tiết đơn trong popup theo kích thước màn hình.
     await page.setViewportSize({ width, height: 900 });
     const current = { ...order(), thumbnailUrl: detailFixture().thumbnailUrl };
-    const second = { ...current, bookingCode: 'NATFU-OLD-2', status: 'CONFIRMED' };
+    const second = { ...current, bookingCode: 'NATFU-OLD-2', status: 'CANCELLED', cancelReason: 'HOLD_EXPIRED' };
     await page.route('**/api/users/bookings?**', (route) =>
       route.fulfill({ json: { items: [current, second], total: 2, hasMore: false } }),
     );
     await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: current }));
+    await page.route('**/api/bookings/NATFU-OLD-2', (route) => route.fulfill({ json: second }));
+    const copiedCodes = [];
+    await page.exposeFunction('recordCopiedBookingCode', (code) => copiedCodes.push(code));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: (code) => window.recordCopiedBookingCode(code) },
+      });
+    });
     await page.goto('/ve-cua-toi?tab=bookings');
     const card = page.getByRole('article', { name: 'Đơn NATFU-TEST-1', exact: true });
     await expect(card).toContainText('Chờ thanh toán');
@@ -521,12 +530,23 @@ for (const width of [1440, 390]) {
     await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
     await expect(page.getByRole('button', { name: 'Đóng chi tiết đơn', exact: true })).toBeFocused();
     const box = await dialog.boundingBox();
-    expect(box.width).toBeLessThanOrEqual(Math.min(576, width - 30));
+    const eventInfo = await dialog.getByRole('region', { name: 'Sự kiện đã đặt', exact: true }).boundingBox();
+    const buyerInfo = await dialog.getByRole('region', { name: 'Thông tin người mua', exact: true }).boundingBox();
+    if (width === 1440) {
+      expect(eventInfo.y).toBe(buyerInfo.y);
+      expect(eventInfo.x + eventInfo.width).toBeLessThan(buyerInfo.x);
+    } else {
+      expect(eventInfo.y + eventInfo.height).toBeLessThan(buyerInfo.y);
+    }
+    expect(box.width).toBeLessThanOrEqual(Math.min(736, width - 30));
     expect(box.height).toBeLessThanOrEqual(870);
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
     expect(Math.abs(box.y + box.height / 2 - 450)).toBeLessThan(2);
     expect(await dialog.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(Math.ceil(box.width));
     await page.screenshot({ path: testInfo.outputPath('booking-dialog-' + width + '.png') });
+    await dialog.getByRole('button', { name: 'Sao chép mã đơn NATFU-TEST-1', exact: true }).click();
+    await expect(dialog.getByText('Đã sao chép mã đơn.')).toBeVisible();
+    expect(copiedCodes).toEqual([current.bookingCode]);
     await page.keyboard.press('Tab');
     expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
@@ -539,6 +559,12 @@ for (const width of [1440, 390]) {
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(current.contactEmail);
     await page.mouse.click(2, 2);
+    await expect(dialog).toHaveCount(0);
+    const expiredCard = page.getByRole('article', { name: 'Đơn NATFU-OLD-2', exact: true });
+    await expiredCard.getByRole('button', { name: 'Xem chi tiết' }).click();
+    await expect(dialog.getByText('Hết hạn giữ vé', { exact: true })).toHaveCount(1);
+    await expect(dialog.getByText('Hết thời gian giữ vé', { exact: true })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Đóng', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
@@ -576,28 +602,32 @@ for (const width of [1440, 390]) {
     const sidebarBox = await page
       .getByRole('navigation', { name: 'Điều hướng tài khoản', exact: true })
       .boundingBox();
-    const firstCardBox = await page.getByRole('article').first().boundingBox();
-    if (width >= 1024) expect(sidebarBox.y).toBeCloseTo(firstCardBox.y, 0);
-    else expect(sidebarBox.y + sidebarBox.height).toBeLessThan(firstCardBox.y);
+    const headerBox = await page.getByRole('heading', { name: 'Đơn đặt vé', exact: true }).boundingBox();
+    if (width >= 1024) expect(sidebarBox.y).toBeCloseTo(headerBox.y, 0);
+    else expect(sidebarBox.y + sidebarBox.height).toBeLessThan(headerBox.y);
     const navigation = page.getByRole('navigation', { name: 'Phân trang đơn đặt vé', exact: true });
     await expect(navigation.getByRole('button', { name: 'Trang trước', exact: true })).toBeDisabled();
-    await navigation.getByRole('button', { name: 'Trang sau', exact: true }).click();
+    const firstPageNav = await navigation.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    await navigation.getByRole('button', { name: 'Trang 2', exact: true }).click();
     await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-5', exact: true })).toBeVisible();
     await expect(page.getByRole('article')).toHaveCount(4);
+    await expect(navigation.getByRole('button', { name: 'Trang 2', exact: true })).toHaveAttribute('aria-current', 'page');
     await navigation.getByRole('button', { name: 'Trang sau', exact: true }).click();
     await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-9', exact: true })).toBeVisible();
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(navigation.getByRole('button', { name: 'Trang sau', exact: true })).toBeDisabled();
+    const lastPageNav = await navigation.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    expect(Math.abs(firstPageNav - lastPageNav)).toBeLessThanOrEqual(1);
+    await expect(navigation).toHaveCSS('position', 'static');
     await page.reload();
     await expect(page.getByRole('article', { name: 'Đơn NATFU-PAGE-9', exact: true })).toBeVisible();
-    const filter = page.getByRole('combobox', { name: 'Trạng thái đơn', exact: true });
-    await filter.selectOption('PENDING');
+    const filter = page.getByRole('group', { name: 'Trạng thái đơn', exact: true });
+    await filter.getByRole('button', { name: 'Chờ thanh toán', exact: true }).click();
     await expect(page.getByText('Chưa có đơn đặt vé phù hợp.', { exact: true })).toBeVisible();
     await expect(navigation).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Trang trước', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Trang sau', exact: true })).toHaveCount(0);
-    await expect(filter).toHaveCSS('background-image', 'none');
-    await expect(filter).toHaveCSS('appearance', 'none');
+    await expect(filter.getByRole('button', { name: 'Chờ thanh toán', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(
       page
         .getByRole('navigation', { name: 'Điều hướng tài khoản', exact: true })
@@ -607,7 +637,7 @@ for (const width of [1440, 390]) {
     expect(requests.every((request) => request.size === 4)).toBe(true);
     expect(requests.at(-1)).toMatchObject({ page: 0, status: 'PENDING' });
     await page.screenshot({ path: testInfo.outputPath('empty-bookings-' + width + '.png'), fullPage: true });
-    await filter.selectOption('CONFIRMED');
+    await filter.getByRole('button', { name: 'Đã xác nhận', exact: true }).click();
     await expect(page.getByRole('article')).toHaveCount(4);
     await expect(navigation).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('four-bookings-' + width + '.png'), fullPage: true });

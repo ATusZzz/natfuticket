@@ -1,12 +1,14 @@
 import { adminItems } from '../../data/adminNavigation.js';
+import { EVENT_AUTHOR_ROLES } from '../../data/eventCreation.js';
 import { useLocation } from 'react-router-dom';
 import AppLink from '../common/AppLink.jsx';
 import Icon from '../common/Icon.jsx';
+import useAuthSession from '../../hooks/useAuthSession.js';
 
 const organizerItems = [
   { label: 'Tổng quan', to: '/tong-quan-btc', icon: 'dashboard' },
   { label: 'Sự kiện của tôi', to: '/tong-quan-btc#managed-events', icon: 'event' },
-  { label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', icon: 'add_circle' },
+  { label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', icon: 'add_circle', roles: EVENT_AUTHOR_ROLES },
 ];
 
 const adminVariants = new Set([
@@ -22,10 +24,13 @@ const organizerVariants = new Set(['tong_quan_btc', 'soat_ve']);
 
 export default function Sidebar({ variant }) {
   const location = useLocation();
+  const { user } = useAuthSession();
   const isAdmin = adminVariants.has(variant);
   if (!isAdmin && !organizerVariants.has(variant)) return null;
 
-  const items = isAdmin ? adminItems : organizerItems;
+  const items = isAdmin ? adminItems : organizerItems.filter(
+    (item) => !item.roles || item.roles.includes(user?.role),
+  );
   return (
     <aside
       className={`fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r p-4 lg:block ${isAdmin ? 'admin-sidebar' : 'border-[#263248] bg-[#0c1322]'}`}

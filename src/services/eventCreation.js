@@ -1,4 +1,4 @@
-import { ApiError, getCsrfToken, getJson, postJson, putJson } from './api.js';
+import { ApiError, fetchApi, getCsrfToken, getJson, postJson, putJson } from './api.js';
 import { eventTimestamp, ticketPalette } from '../data/eventCreation.js';
 
 const toInstant = (value) => new Date(eventTimestamp(value)).toISOString();
@@ -60,7 +60,7 @@ async function uploadImage(image, csrfToken) {
   form.append('file', blob, image.name || 'image');
   let response;
   try {
-    response = await fetch('/api/images/upload', {
+    response = await fetchApi('/api/images/upload', {
       method: 'POST',
       credentials: 'include',
       headers: { 'X-XSRF-TOKEN': csrfToken },

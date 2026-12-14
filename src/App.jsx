@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import RequireRole from './components/auth/RequireRole.jsx';
+import { EVENT_AUTHOR_ROLES } from './data/eventCreation.js';
 const HomePage = lazy(() => import('./pages/HomePage/index.jsx'));
 const SearchPage = lazy(() => import('./pages/SearchPage/index.jsx'));
 const CreateEventPage = lazy(() => import('./pages/CreateEventPage/index.jsx'));
@@ -31,7 +32,7 @@ export default function App() {
         <Route path="/trang_chu" element={<Navigate to="/" replace />} />
         <Route path="/tim-kiem-su-kien" element={<SearchPage />} />
         <Route path="/tim_kiem_su_kien" element={<Navigate to="/tim-kiem-su-kien" replace />} />
-        <Route element={<RequireRole roles={['CUSTOMER', 'ORGANIZER', 'ADMIN']} />}>
+        <Route element={<RequireRole roles={EVENT_AUTHOR_ROLES} />}>
           <Route path="/tao-su-kien" element={<CreateEventPage />} />
         </Route>
         <Route path="/tao_su_kien" element={<Navigate to="/tao-su-kien?step=info" replace />} />

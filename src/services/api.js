@@ -7,6 +7,22 @@ export class ApiError extends Error {
   }
 }
 
+const unauthorizedListeners = new Set();
+
+export function onUnauthorized(listener) {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
+
+export async function fetchApi(path, options) {
+  const response = await fetch(path, options);
+  const isAuthEndpoint = path.startsWith('/api/auth/') && path !== '/api/auth/change-password';
+  if (response.status === 401 && !isAuthEndpoint && options.credentials !== 'omit' && !options.signal?.aborted) {
+    unauthorizedListeners.forEach((listener) => listener());
+  }
+  return response;
+}
+
 async function readResponse(response) {
   const data = response.status === 204 ? null : await response.json().catch(() => null);
 
@@ -44,7 +60,7 @@ export async function getCsrfToken() {
 export async function postJsonWithStatus(path, data, method = 'POST', headers = {}) {
   try {
     const csrfToken = await getCsrfToken();
-    const response = await fetch(path, {
+    const response = await fetchApi(path, {
       method,
       credentials: 'include',
       headers: {
@@ -66,7 +82,7 @@ export async function postJsonWithStatus(path, data, method = 'POST', headers = 
 export async function patchForm(path, data) {
   try {
     const csrfToken = await getCsrfToken();
-    const response = await fetch(path, {
+    const response = await fetchApi(path, {
       method: 'PATCH',
       credentials: 'include',
       headers: { 'X-XSRF-TOKEN': csrfToken },
@@ -91,7 +107,7 @@ export async function putJson(path, data) {
 export async function getJson(path, { signal, credentials = 'include' } = {}) {
   try {
     const timeout = AbortSignal.timeout(30000);
-    const response = await fetch(path, {
+    const response = await fetchApi(path, {
       credentials,
       cache: 'no-store',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
