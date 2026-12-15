@@ -94,10 +94,10 @@ export async function createEvent(draft, status, eventId = null) {
 
   // Lấy token một lần: các upload song song không được ghi đè cookie CSRF của nhau.
   const csrfToken = await getCsrfToken();
-  const [thumbnailUrl, descriptionUrl, logoUrl, seatingMapUrl] = await Promise.all([
+  const [thumbnailUrl, descriptionUrl, bannerUrl, seatingMapUrl] = await Promise.all([
     uploadImage(draft.cover, csrfToken),
     uploadImage(draft.description, csrfToken),
-    uploadImage(draft.logo, csrfToken),
+    uploadImage(draft.banner, csrfToken),
     uploadImage(draft.seatingMap, csrfToken),
   ]);
 
@@ -107,7 +107,7 @@ export async function createEvent(draft, status, eventId = null) {
     categoryId: category.categoryId,
     description: descriptionUrl,
     thumbnailUrl,
-    logoUrl,
+    bannerUrl,
     seatingMapUrl,
     status,
     venue: {

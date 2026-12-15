@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { detailFixture } from './fixtures/eventDetail.js';
 
 const customer = {
@@ -71,17 +72,21 @@ for (const width of [1440, 390]) {
     const map = page.getByRole('region', { name: 'Sơ đồ chỗ ngồi' });
     const photo = map.getByRole('img', { name: 'Sơ đồ chỗ ngồi' });
     const region = map.getByRole('button', { name: 'GA Standing' });
+    const visual = map.locator('[data-checkout-visual="1"]');
+    const unavailableVisual = map.locator('[data-checkout-visual="2"]');
     const quantity = page.getByRole('spinbutton', { name: 'Số lượng GA Standing' });
     await expect(photo).toHaveJSProperty('naturalWidth', 1200);
     await expect(photo).toHaveCSS('filter', 'none');
-    await expect(region).toHaveAttribute('fill', '#A93624');
+    await expect(region).toHaveAttribute('fill', 'transparent');
+    await expect(region).toHaveAttribute('pointer-events', 'all');
+    await expect(visual).toHaveAttribute('fill', '#A93624');
     await expect(region).toHaveCSS('stroke', 'none');
-    await expect(region).toHaveCSS('fill-opacity', '0');
+    await expect(visual).toHaveAttribute('fill-opacity', '0');
     const unavailableRegion = map.getByRole('button', { name: 'Fanzone VIP' });
     await expect(unavailableRegion).toBeDisabled();
     await expect(unavailableRegion).toHaveAttribute('tabindex', '-1');
-    await expect(unavailableRegion).toHaveAttribute('fill', '#68727C');
-    await expect(unavailableRegion).toHaveAttribute('fill-opacity', '0.42');
+    await expect(unavailableVisual).toHaveAttribute('fill', '#68727C');
+    await expect(unavailableVisual).toHaveAttribute('fill-opacity', '0.42');
     await expect(unavailableRegion).toHaveCSS('stroke', 'none');
     const photoBox = await photo.boundingBox();
     const vertex = await region.evaluate((polygon) => {
@@ -118,27 +123,59 @@ for (const width of [1440, 390]) {
     }
 
     if (width === 1440) {
-      await region.hover();
-      await expect(region).toHaveCSS('fill-opacity', '0.74');
-      await expect(region).toHaveCSS('fill', 'rgb(169, 54, 36)');
-      await expect(unavailableRegion).toHaveCSS('fill-opacity', '0.42');
+      await page.mouse.move(photoBox.x + photoBox.width * 0.1 + 2, photoBox.y + photoBox.height * 0.4);
+      const effect = map.locator('.checkout-map-hover');
+      await expect(effect).toHaveCSS('opacity', '1');
+      await expect(effect.locator('polygon')).toHaveCount(2);
+      for (const stroke of await effect.locator('polygon').all()) {
+        await expect(stroke).toHaveAttribute('filter', /^url\(#checkout-map-glow-/);
+      }
+      const screenshot = PNG.sync.read(await photo.screenshot({ animations: 'disabled' }));
+      const pixel = (x, y) => {
+        const offset = (Math.floor(y) * screenshot.width + Math.floor(x)) * 4;
+        return [...screenshot.data.subarray(offset, offset + 3)];
+      };
+      expect(pixel(screenshot.width * 0.3, screenshot.height * 0.4)).toEqual([255, 255, 255]);
+      expect(pixel(screenshot.width * 0.1 + 3, screenshot.height * 0.4)).toEqual([255, 255, 255]);
+      const outside = pixel(screenshot.width * 0.03, screenshot.height * 0.4);
+      expect(outside[0]).toBeGreaterThanOrEqual(203);
+      expect(outside[0]).toBeLessThanOrEqual(205);
+      expect(outside[1]).toBe(outside[0]);
+      expect(outside[2]).toBe(outside[0]);
+      const glow = pixel(screenshot.width * 0.1 - 2, screenshot.height * 0.4);
+      expect(glow[0]).toBeGreaterThan(glow[1]);
+      await expect(unavailableVisual).toHaveAttribute('fill-opacity', '0.42');
+      await unavailableRegion.hover({ force: true });
+      await expect(effect).toHaveCSS('opacity', '0');
+      await expect(unavailableVisual).toHaveAttribute('fill-opacity', '0.42');
+      await unavailableRegion.click({ force: true });
+      await expect(unavailableRegion).toHaveAttribute('aria-pressed', 'false');
+      await expect(quantity).toHaveValue('0');
       await page.mouse.move(0, 0);
-      await expect(region).toHaveCSS('fill-opacity', '0');
+      await expect(visual).toHaveAttribute('fill-opacity', '0');
       await page.getByRole('combobox', { name: 'Suất diễn' }).focus();
       await page.keyboard.press('Tab');
       await expect(region).toBeFocused();
-      await expect(region).toHaveCSS('fill-opacity', '0.74');
+      await expect(visual).toHaveAttribute('fill-opacity', '0.74');
       await region.press('Enter');
     } else {
       await region.click();
       await page.mouse.move(0, 0);
     }
     await expect(region).toHaveAttribute('aria-pressed', 'true');
-    await expect(region).toHaveCSS('fill-opacity', '0.74');
+    await expect(visual).toHaveAttribute('fill-opacity', '0.74');
     await expect(region).toHaveCSS('stroke', 'none');
     await expect(region).toHaveCSS('outline-style', 'none');
-    await expect(region).toHaveCSS('fill', 'rgb(169, 54, 36)');
+    await expect(visual).toHaveAttribute('fill', '#A93624');
     await expect(page.getByRole('article', { name: 'GA Standing' })).toBeFocused();
+    if (width === 1440) {
+      await region.hover();
+      await expect(map.locator('.checkout-map-hover')).toHaveCSS('opacity', '1');
+      const selectedScreenshot = PNG.sync.read(await photo.screenshot({ animations: 'disabled' }));
+      const offset = (Math.floor(selectedScreenshot.height * 0.4) * selectedScreenshot.width + Math.floor(selectedScreenshot.width * 0.3)) * 4;
+      expect([...selectedScreenshot.data.subarray(offset, offset + 3)]).toEqual([255, 255, 255]);
+      await page.mouse.move(0, 0);
+    }
     await expect(quantity).toHaveValue('0');
     await quantity.fill('1');
     await expect(page.getByTestId('checkout-total')).toHaveText(/840[.,]000/);
@@ -149,10 +186,33 @@ for (const width of [1440, 390]) {
     await expect(map.getByRole('button')).toHaveCount(0);
     await page.getByRole('combobox', { name: 'Suất diễn' }).selectOption('30');
     await expect(region).toHaveAttribute('aria-pressed', 'false');
-    await expect(region).toHaveCSS('fill-opacity', '0');
+    await expect(visual).toHaveAttribute('fill-opacity', '0');
     await expect(quantity).toHaveValue('0');
   });
 }
+
+test('hover moves between adjacent available zones without clearing the spotlight', async ({ page }) => {
+  const event = detailFixture();
+  const image = event.images.find((item) => item.type === 'SEAT_MAP');
+  image.url = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"><rect width="1200" height="600" fill="#fff"/></svg>');
+  const polygon = (id, left, right) => ({ id, mapImageId: image.id,
+    shape: { type: 'polygon', points: [{ x: left, y: 20 }, { x: right, y: 20 }, { x: right, y: 75 }, { x: left, y: 75 }] } });
+  event.shows[0].ticketTypes[0].zones = [polygon(1, 10, 50), polygon(2, 50, 90)];
+  await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  const map = page.getByRole('region', { name: 'Sơ đồ chỗ ngồi' });
+  const first = map.getByRole('button', { name: 'GA Standing – Khu 1' });
+  const second = map.getByRole('button', { name: 'GA Standing – Khu 2' });
+  await first.hover();
+  const effect = map.locator('.checkout-map-hover');
+  await expect(effect).toHaveCSS('opacity', '1');
+  await second.hover();
+  await expect(effect).toHaveCSS('opacity', '1');
+  await expect(map.locator('mask polygon')).toHaveAttribute('points', '50,20 90,20 90,75 50,75');
+  await second.click();
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('article', { name: 'GA Standing' })).toBeFocused();
+});
 
 test('ticket selection stays in one column without a seating map', async ({ page }) => {
   // Kiểm tra: chọn vé bình thường với sự kiện chưa có ảnh sơ đồ.

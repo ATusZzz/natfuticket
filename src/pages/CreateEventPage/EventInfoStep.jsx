@@ -43,6 +43,7 @@ export default function EventInfoStep({ draft, errors, updateInfo, updateVenue, 
             label="Ảnh giới thiệu sự kiện"
             caption="Ảnh mô tả chi tiết nội dung chương trình và lưu ý khi tham dự"
             required
+            naturalPreview
             value={draft.description}
             error={errors.description}
             onBusyChange={setImageUploading}
@@ -100,25 +101,27 @@ export default function EventInfoStep({ draft, errors, updateInfo, updateVenue, 
           title="Ảnh sự kiện"
           description="Hình ảnh được lưu trong bản nháp trên trình duyệt này."
         >
-          <ImageUpload
-            id="cover"
-            label="Ảnh bìa"
-            caption="Ảnh ngang 16:9 · dùng làm thumbnail sự kiện"
-            required
-            value={draft.cover}
-            error={errors.cover}
-            onBusyChange={setImageUploading}
-            onChange={(value) => updateInfo('cover', value)}
-          />
-          <div className="border-t border-[#EEEAE2] pt-4">
+          <div className="grid gap-5">
             <ImageUpload
-              id="logo"
-              label="Logo sự kiện"
-              caption="Ảnh vuông 1:1 · không bắt buộc"
-              square
-              value={draft.logo}
+              id="cover"
+              label="Ảnh bìa"
+              caption="Ảnh ngang 16:9 · dùng làm thumbnail sự kiện"
+              required
+              value={draft.cover}
+              error={errors.cover}
               onBusyChange={setImageUploading}
-              onChange={(value) => updateInfo('logo', value)}
+              onChange={(value) => updateInfo('cover', value)}
+            />
+            <ImageUpload
+              id="banner"
+              label="Banner sự kiện"
+              caption="Ảnh ngang 33:10 · Không bắt buộc"
+              aspectRatio="33 / 10"
+              compact
+              contain
+              value={draft.banner}
+              onBusyChange={setImageUploading}
+              onChange={(value) => updateInfo('banner', value)}
             />
           </div>
         </FormPanel>

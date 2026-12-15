@@ -51,7 +51,8 @@ function isCurrentDraft(draft) {
     !['name', 'city', 'address', 'capacity'].every((key) => typeof draft.venue[key] === 'string')
   )
     return false;
-  if (!['cover', 'logo', 'seatingMap'].every((key) => validImage(draft[key]))) return false;
+  if (!['cover', 'seatingMap'].every((key) => validImage(draft[key]))) return false;
+  if (!validImage(draft.banner ?? null)) return false;
   if (!Array.isArray(draft.shows) || draft.shows.length < 1) return false;
   return draft.shows.every(
     (show) =>
@@ -79,7 +80,8 @@ function isLegacyDraft(draft) {
     draft.shows.length < 1
   )
     return false;
-  if (!['cover', 'logo', 'seatingMap'].every((key) => validImage(draft[key]))) return false;
+  if (!['cover', 'seatingMap'].every((key) => validImage(draft[key]))) return false;
+  if (!validImage(draft.banner ?? null)) return false;
   return draft.shows.every(
     (show) =>
       typeof show.id === 'string' &&
@@ -106,13 +108,13 @@ export function isEventDraftRecord(record) {
 export function normalizeEventDraftRecord(record) {
   if (!isEventDraftRecord(record)) return null;
   if (record.version === 2) {
-    if (typeof record.draft.description === 'string') {
-      return {
-        ...record,
-        draft: { ...record.draft, description: null },
-      };
-    }
-    return record;
+    const draft = {
+      ...record.draft,
+      description: typeof record.draft.description === 'string' ? null : record.draft.description,
+      banner: record.draft.banner ?? null,
+    };
+    delete draft.logo;
+    return { ...record, draft };
   }
 
   const source = record.draft;
@@ -123,7 +125,7 @@ export function normalizeEventDraftRecord(record) {
     category: source.category,
     description: null,
     cover: source.cover,
-    logo: source.logo,
+    banner: source.banner ?? null,
     seatingMap: source.seatingMap,
     venue: {
       name: onlineLegacy ? '' : source.venue,
