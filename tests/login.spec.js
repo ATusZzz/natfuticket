@@ -140,6 +140,9 @@ test('leaving an authentication page restores session once and reuses it during 
 }) => {
   // Kiểm tra: chỉ phục hồi phiên một lần khi rời trang xác thực.
   const calls = await mockAuth(page, { signedIn: true });
+  await page.route('**/api/users/tickets?**', (route) =>
+    route.fulfill({ json: { items: [], total: 0, page: 0, size: 4, hasMore: false } }),
+  );
   await page.goto('/dang-nhap');
   await expect(page.locator('#login-email')).toBeVisible();
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(0);
@@ -152,6 +155,7 @@ test('leaving an authentication page restores session once and reuses it during 
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(1);
   await page.locator('header a[data-path="ve-cua-toi"]').click();
   await expect(page).toHaveURL(/\/ve-cua-toi$/);
+  await expect(page.getByText('Chưa có vé phù hợp.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ', exact: true }).first().click();
   await expect(page).toHaveURL(/\/$/);
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(1);
