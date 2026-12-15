@@ -39,7 +39,7 @@ const validImage = (image) =>
   image === null ||
   (typeof image?.name === 'string' &&
     typeof image?.url === 'string' &&
-    (/^data:image\/(png|jpeg|webp);base64,/.test(image.url) || /^(\/uploads\/|https?:\/\/)/.test(image.url)));
+    (/^data:image\/(png|jpeg|webp);base64,/.test(image.url) || /^https:\/\//.test(image.url)));
 
 function isCurrentDraft(draft) {
   if (!draft || !['name', 'category'].every((key) => typeof draft[key] === 'string'))
