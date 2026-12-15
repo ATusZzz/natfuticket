@@ -24,17 +24,16 @@ async function mockRecovery(page, options = {}) {
       if (options.wait) await options.wait;
       if (options.networkFailure) return route.abort('failed');
       const status = options.status || 200;
+      if (options.body !== undefined) return route.fulfill({ status, json: options.body });
+      const deadline = await page.evaluate(() => new Date(Date.now() + 300000).toISOString());
       return route.fulfill({
         status,
-        json:
-          options.body === undefined
-            ? {
-                message: otpMessage,
-                email: data.email,
-                expiresAt: new Date(Date.now() + 300000).toISOString(),
-                resendAt: new Date(Date.now() + 300000).toISOString(),
-              }
-            : options.body,
+        json: {
+          message: otpMessage,
+          email: data.email,
+          expiresAt: deadline,
+          resendAt: deadline,
+        },
       });
     }
     if (path === '/api/auth/reset-password') {
