@@ -67,7 +67,7 @@ async function mockEventCreationApis(page) {
     calls.push({ method: 'POST', path: '/api/images/upload' });
     return route.fulfill({
       status: 201,
-      json: { imageUrl: `/uploads/mock-${id}.png`, imagePublicId: `mock-${id}` },
+      json: { imageUrl: `https://res.cloudinary.com/demo/image/upload/mock-${id}.png`, imagePublicId: `mock-${id}` },
     });
   });
   await page.route('**/api/events**', (route) => {
@@ -466,7 +466,7 @@ for (const width of [1440, 390]) {
     await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
     expect(apiCalls.filter((call) => call.path === '/api/events')).toHaveLength(1);
     expect(apiCalls.find((call) => call.path === '/api/events').body.status).toBe('DRAFT');
-    expect(apiCalls.find((call) => call.path === '/api/events').body.bannerUrl).toMatch(/^\/uploads\/mock-\d+\.png$/);
+    expect(apiCalls.find((call) => call.path === '/api/events').body.bannerUrl).toMatch(/^https:\/\/res\.cloudinary\.com\/demo\/image\/upload\/mock-\d+\.png$/);
     expect(apiCalls.find((call) => call.path === '/api/events').body).not.toHaveProperty('logoUrl');
     await page.reload();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');
