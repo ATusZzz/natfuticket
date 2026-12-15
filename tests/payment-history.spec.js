@@ -67,27 +67,67 @@ test('expired order refreshes state and removes payment controls', async ({ page
   await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toHaveCount(0);
 });
 
-test('transaction history paginates four rows and resets page after filtering', async ({ page }) => {
-  // Kiểm tra: lịch sử phân trang bốn giao dịch và đổi lọc trở về trang đầu.
-  await mockPayments(page);
-  await page.goto('/ve-cua-toi?tab=transactions');
-  const panel = page.getByRole('region', { name: 'Lịch sử giao dịch' });
-  await expect(panel.locator('article')).toHaveCount(4);
-  await panel.getByRole('button', { name: 'Trang sau', exact: true }).click();
-  await expect(panel.locator('article')).toHaveCount(1);
-  await expect(panel.getByText('Trang 2 · 5 giao dịch')).toBeVisible();
-  await panel.getByRole('combobox').selectOption('SUCCESS');
-  await expect(panel.getByText('Trang 1 · 4 giao dịch')).toBeVisible();
-  await expect(panel.locator('article')).toHaveCount(4);
-});
+for (const width of [1440, 390]) {
+  test(`transaction history paginates four rows and resets page after filtering at ${width}px`, async ({ page }) => {
+    // Kiểm tra: thanh phân trang giữ vị trí và trở về trang đầu khi đổi bộ lọc.
+    await page.setViewportSize({ width, height: 900 });
+    const state = await mockPayments(page);
+    state.transactions[1].paidAt = '2026-11-30T17:15:00Z';
+    state.transactions[2].paidAt = '2026-11-30T16:15:00Z';
+    state.transactions[3].paidAt = '2026-10-20T10:00:00Z';
+    state.transactions[4].paidAt = null;
+    await page.goto('/ve-cua-toi?tab=transactions');
+    const panel = page.getByRole('region', { name: 'Lịch sử giao dịch' });
+    const pagination = panel.getByRole('navigation', { name: 'Phân trang giao dịch' });
+    await expect(panel.locator('article')).toHaveCount(4);
+    await expect(panel.getByRole('region', { name: 'Tháng 12/2026' }).getByRole('article')).toHaveCount(2);
+    await expect(panel.getByRole('region', { name: 'Tháng 11/2026' }).getByRole('article')).toHaveCount(1);
+    await expect(panel.getByRole('region', { name: 'Tháng 10/2026' }).getByRole('article')).toHaveCount(1);
+    const firstPageNav = await pagination.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    await pagination.getByRole('button', { name: 'Trang sau', exact: true }).click();
+    await expect(panel.locator('article')).toHaveCount(1);
+    await expect(pagination.getByRole('button', { name: 'Trang 2', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(panel.getByText('Hiển thị 1 trên 5 giao dịch')).toBeVisible();
+    await expect(panel.getByRole('region', { name: 'Chưa có thời gian giao dịch' }).getByRole('article')).toHaveCount(1);
+    const lastPageNav = await pagination.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    expect(Math.abs(firstPageNav - lastPageNav)).toBeLessThanOrEqual(1);
+    await panel.getByRole('button', { name: 'Thành công', exact: true }).click();
+    await expect(pagination.getByRole('button', { name: 'Trang 1', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(panel.getByText('Hiển thị 4 trên 4 giao dịch')).toBeVisible();
+    await expect(panel.locator('article')).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
 
 test('empty transaction filter hides pagination', async ({ page }) => {
   // Kiểm tra: không có giao dịch phù hợp thì ẩn hàng phân trang.
   await mockPayments(page);
   await page.goto('/ve-cua-toi?tab=transactions');
-  await page.getByRole('region', { name: 'Lịch sử giao dịch' }).getByRole('combobox').selectOption('FAILED');
+  await page.getByRole('group', { name: 'Trạng thái giao dịch' }).getByRole('button', { name: 'Không được xác nhận' }).click();
   await expect(page.getByText('Chưa có giao dịch phù hợp.')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Phân trang giao dịch' })).toHaveCount(0);
+});
+
+test('copying a transaction code briefly shows a green check', async ({ page }) => {
+  // Kiểm tra: sao chép đúng mã và tự tắt thông báo sau một giây.
+  await mockPayments(page);
+  const copied = [];
+  await page.exposeFunction('recordCopiedTransaction', (code) => copied.push(code));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: (code) => window.recordCopiedTransaction(code) },
+    });
+  });
+  await page.goto('/ve-cua-toi?tab=transactions');
+  const copy = page.getByRole('button', { name: 'Sao chép mã giao dịch PAY-TEST-0', exact: true });
+  await copy.click();
+  await expect(copy).toHaveAttribute('data-copied', 'true');
+  await expect(copy).toHaveCSS('color', 'rgb(39, 101, 69)');
+  await expect(page.getByRole('status')).toHaveText('Đã sao chép mã giao dịch.');
+  expect(copied).toEqual(['PAY-TEST-0']);
+  await page.clock.runFor(1100);
+  await expect(copy).not.toHaveAttribute('data-copied');
+  await expect(page.getByText('Đã sao chép mã giao dịch.', { exact: true })).toHaveCount(0);
 });
 
 test('failed history request can be retried', async ({ page }) => {
@@ -125,29 +165,17 @@ test('transaction detail failure does not invent refund success', async ({ page 
   await expect(page.getByText('Đã hoàn tiền', { exact: true })).toHaveCount(0);
 });
 
-test('resend email polls until sent without another resend request', async ({ page }) => {
-  // Kiểm tra: gửi lại một lần và cập nhật SENT qua polling trạng thái.
+test('transaction detail omits email controls and does not poll for email status', async ({ page }) => {
+  // Kiểm tra: popup chỉ tải chi tiết giao dịch một lần dù email đang gửi.
   const state = await mockPayments(page);
+  state.emailStatus = 'SENDING';
   await page.goto('/ve-cua-toi?tab=transactions');
   await page.getByRole('button', { name: 'Xem chi tiết', exact: true }).first().click();
   const modal = page.getByRole('dialog');
-  await modal.getByRole('button', { name: 'Gửi lại email', exact: true }).click();
-  await expect(modal.getByRole('button', { name: 'Gửi lại email', exact: true })).toBeDisabled();
-  state.emailStatus = 'SENT';
+  await expect(modal.getByText('Đang tải chi tiết…')).toHaveCount(0);
+  await expect(modal.getByRole('button', { name: 'Gửi lại email', exact: true })).toHaveCount(0);
+  await expect(modal.getByText(/email xác nhận/i)).toHaveCount(0);
   await page.clock.runFor(2500);
-  await expect(modal.getByRole('status')).toHaveText('Đã gửi email xác nhận.');
-  await expect(modal.getByRole('button', { name: 'Gửi lại email', exact: true })).toBeEnabled();
-  expect(state.calls.filter((c) => c.path.endsWith('/resend-confirmation-email'))).toHaveLength(1);
-});
-
-test('resend email rate limit keeps ticket confirmation intact', async ({ page }) => {
-  // Kiểm tra: gửi lại bị giới hạn vẫn giữ đơn đã xác nhận và thông báo rõ lỗi.
-  const state = await mockPayments(page);
-  state.resendError = true;
-  await page.goto('/ve-cua-toi?tab=transactions');
-  await page.getByRole('button', { name: 'Xem chi tiết', exact: true }).first().click();
-  const modal = page.getByRole('dialog');
-  await modal.getByRole('button', { name: 'Gửi lại email', exact: true }).click();
-  await expect(modal.getByRole('status')).toHaveText('Vui lòng chờ trước khi gửi lại.');
-  await expect(modal.getByRole('button', { name: 'Gửi lại email', exact: true })).toBeEnabled();
+  expect(state.calls.filter((c) => c.path === '/api/users/transactions/PAY-TEST-0')).toHaveLength(1);
+  expect(state.calls.some((c) => c.path.endsWith('/resend-confirmation-email'))).toBe(false);
 });

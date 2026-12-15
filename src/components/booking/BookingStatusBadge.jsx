@@ -7,7 +7,14 @@ const statusStyles = {
   REFUNDED: 'border-[#C6DBEF] bg-[#EFF6FD] text-[#32658A]',
 };
 
-export default function BookingStatusBadge({ status, cancelReason }) {
+const accountTones = { PENDING: 'warning', CONFIRMED: 'success', CANCELLED: 'danger', REFUNDED: 'info' };
+
+export default function BookingStatusBadge({ status, cancelReason, accountView = false }) {
+  const expired = cancelReason === 'HOLD_EXPIRED';
+  const label = expired ? 'Hết hạn giữ vé' : bookingStatuses[status];
+  if (accountView) {
+    return <span className="account-status" data-tone={expired ? 'neutral' : accountTones[status]}>{label}</span>;
+  }
   return (
     <span
       className={
@@ -15,7 +22,7 @@ export default function BookingStatusBadge({ status, cancelReason }) {
         (statusStyles[status] || statusStyles.CANCELLED)
       }
     >
-      {cancelReason === 'HOLD_EXPIRED' ? 'Hết hạn giữ vé' : bookingStatuses[status]}
+      {label}
     </span>
   );
 }

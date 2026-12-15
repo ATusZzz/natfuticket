@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import useAuthSession from '../../hooks/useAuthSession.js';
+import { EVENT_AUTHOR_ROLES } from '../../data/eventCreation.js';
 import HeaderSearch from './HeaderSearch.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import BrandLogo from '../common/BrandLogo.jsx';
@@ -14,16 +15,16 @@ const discoveryLink = {
   paths: ['/tim-kiem-su-kien', '/chi-tiet-su-kien'],
 };
 
-const links = [
-  discoveryLink,
-  { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] },
-];
+const createLink = { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] };
 const ticketsLink = { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] };
 
 export default function CustomerHeader() {
   const { pathname } = useLocation();
-  const { user } = useAuthSession();
-  const visibleLinks = user?.role === 'CUSTOMER' ? [...links, ticketsLink] : links;
+  const { user, authLoading } = useAuthSession();
+  const isAdmin = user?.role === 'ADMIN';
+  const visibleLinks = [discoveryLink];
+  if (!authLoading && (!user || EVENT_AUTHOR_ROLES.includes(user.role))) visibleLinks.push(createLink);
+  if (user?.role === 'CUSTOMER') visibleLinks.push(ticketsLink);
   return (
     <header
       data-customer-header
@@ -36,9 +37,11 @@ export default function CustomerHeader() {
             linkClassName="flex items-center gap-1"
           />
         </div>
-        <HeaderSearch discoveryActive={discoveryLink.paths.includes(pathname)} />
-        <div className="flex shrink-0 items-center gap-3 lg:gap-8">
-          <nav aria-label="Điều hướng chính" className="hidden items-center gap-2 lg:flex">
+        <HeaderSearch discoveryActive={discoveryLink.paths.includes(pathname)}
+          formClassName={isAdmin ? 'lg:flex-[0_1_36rem]' : ''} />
+        <div className={`flex shrink-0 items-center gap-3 ${isAdmin ? 'lg:contents' : 'lg:gap-8'}`}>
+          <nav aria-label="Điều hướng chính"
+            className={`hidden items-center gap-2 lg:flex ${isAdmin ? 'lg:flex-1 lg:justify-center' : ''}`}>
             {visibleLinks.map((link) => {
               const active = link.paths.includes(pathname);
               return (
@@ -54,7 +57,7 @@ export default function CustomerHeader() {
               );
             })}
           </nav>
-          <div className="flex items-center gap-2 pl-1">
+          <div className={`flex shrink-0 items-center gap-2 pl-1 ${isAdmin ? 'lg:pl-0' : ''}`}>
             <Button
               aria-label="Thông báo"
               type="button"

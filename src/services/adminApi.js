@@ -1,4 +1,4 @@
-import { ApiError, getJson } from './api.js';
+import { ApiError, fetchApi, getJson } from './api.js';
 
 export { getJson };
 export function adminQuery(values) {
@@ -23,7 +23,7 @@ export async function adminWrite(path, method, data, multipart = false) {
     if (!cookie) throw new ApiError('Thiếu CSRF token. Vui lòng tải lại trang.');
     const headers = { 'X-XSRF-TOKEN': decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) };
     if (!multipart) headers['Content-Type'] = 'application/json';
-    const response = await fetch(path, {
+    const response = await fetchApi(path, {
       method,
       credentials: 'include',
       headers,

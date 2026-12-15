@@ -86,11 +86,11 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
       continue;
     }
     await expect(
-      page.locator('header').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }),
+      page.getByRole('banner').getByRole('link', { name: 'NATFU Ticket — Trang chủ' }),
       'Header at ' + screen.route,
     ).toBeVisible();
-    await expect(page.locator('header img')).toHaveCount(0);
-    await expect(page.locator('header')).not.toContainText('VéViệt');
+    await expect(page.getByRole('banner').locator('img')).toHaveCount(0);
+    await expect(page.getByRole('banner')).not.toContainText('VéViệt');
     if (screen.page !== 'giao_dien_mobile') {
       await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
       await expect(page.getByRole('menuitem')).toHaveCount(

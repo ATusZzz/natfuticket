@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockCustomer, buyer } from './fixtures/customer.js';
+import { mockCustomer, buyer, ticket } from './fixtures/customer.js';
 test('login and registration keep password visibility independent', async ({ page }) => {
   // Kiểm tra: bật tắt mật khẩu độc lập giữa đăng nhập và đăng ký.
   await mockCustomer(page, { guest: true });
@@ -32,27 +32,135 @@ test('ticket search and status call the API and show empty results', async ({ pa
   await expect(page.getByText('Chưa có vé phù hợp.')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Phân trang vé' })).toHaveCount(0);
   await page.getByRole('searchbox', { name: 'Tìm vé', exact: true }).fill('');
-  await page.getByLabel('Trạng thái vé').selectOption('USED');
+  await page.getByRole('group', { name: 'Trạng thái vé' }).getByRole('button', { name: 'Đã sử dụng' }).click();
   await expect
     .poll(() => calls.some((c) => c.path === '/api/users/tickets' && c.query.includes('status=USED')))
     .toBe(true);
 });
-test('owned ticket shows detail and short-lived QR then closes on Escape', async ({ page }) => {
-  // Kiểm tra: mở chi tiết vé, hiển thị QR có hạn và đóng bằng Escape.
+test('an expired session clears the account menu and redirects to login', async ({ page }) => {
+  // Kiểm tra: phiên hết hạn khi đang xem vé sẽ xóa thông tin tài khoản và đưa về đăng nhập.
   await mockCustomer(page);
-  await page.goto('/ve-cua-toi');
-  await page
-    .getByRole('button', { name: /Xem.*vé/ })
-    .first()
-    .click();
-  const modal = page.getByRole('dialog');
-  await expect(modal).toContainText('NFT-TEST');
-  await expect(modal).toContainText(buyer.email);
-  await expect(modal.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
-  await expect(modal.getByRole('timer')).toContainText(/Mã thay đổi sau \d+ giây/);
-  await page.keyboard.press('Escape');
-  await expect(modal).toHaveCount(0);
+  let expired = false;
+  await page.route('**/api/auth/me', (route) =>
+    expired ? route.fulfill({ status: 401, json: {} }) : route.fulfill({ json: buyer }),
+  );
+  await page.route('**/api/auth/login', (route) => {
+    expired = false;
+    return route.fulfill({ json: { message: 'Đăng nhập thành công' } });
+  });
+  await page.route('**/api/users/tickets?**', (route) =>
+    expired
+      ? route.fulfill({ status: 401, json: { message: 'Bạn cần đăng nhập hoặc phiên đăng nhập đã hết hiệu lực' } })
+      : route.fallback(),
+  );
+  await page.goto('/ve-cua-toi?tab=tickets');
+  await expect(page.getByRole('article')).toBeVisible();
+  await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await expect(page.getByRole('menu', { name: 'Menu tài khoản' })).toContainText(buyer.fullName);
+  expired = true;
+  await page.getByRole('group', { name: 'Trạng thái vé' }).getByRole('button', { name: 'Đã sử dụng' }).click();
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await expect(page.getByText(buyer.fullName, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ' }).click();
+  await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await expect(page.getByRole('menuitem')).toHaveCount(1);
+  await expect(page.getByRole('menuitem', { name: 'Đăng nhập', exact: true })).toBeVisible();
+  await page.goBack();
+  await page.locator('#login-email').fill(buyer.email);
+  await page.locator('#login-password').fill('Demo@123');
+  await page.locator('#view-login button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/ve-cua-toi\?tab=tickets$/);
+  await expect(page.getByRole('article')).toBeVisible();
 });
+
+test('a 401 for one request keeps an active account session', async ({ page }) => {
+  // Kiểm tra: lỗi 401 của một API không đăng xuất nếu phiên vẫn hợp lệ.
+  await mockCustomer(page);
+  await page.route('**/api/users/tickets?**', (route) =>
+    new URL(route.request().url()).searchParams.get('status') === 'USED'
+      ? route.fulfill({ status: 401, json: { message: 'Chưa thể xem vé đã sử dụng.' } })
+      : route.fallback(),
+  );
+  await page.goto('/ve-cua-toi?tab=tickets');
+  await expect(page.getByRole('article')).toBeVisible();
+  const checkedSession = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/auth/me');
+  await page.getByRole('group', { name: 'Trạng thái vé' }).getByRole('button', { name: 'Đã sử dụng' }).click();
+  expect((await checkedSession).status()).toBe(200);
+  await expect(page.getByRole('alert')).toContainText('Chưa thể xem vé đã sử dụng.');
+  await expect(page).toHaveURL(/\/ve-cua-toi\?tab=tickets$/);
+  await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+  await expect(page.getByRole('menu', { name: 'Menu tài khoản' })).toContainText(buyer.fullName);
+});
+for (const width of [1440, 390]) {
+  test(`ticket pagination stays in place when the last page has one card at ${width}px`, async ({ page }) => {
+    // Kiểm tra: bộ đếm trạng thái và vị trí phân trang khi số thẻ thay đổi.
+    await page.setViewportSize({ width, height: 900 });
+    await mockCustomer(page);
+    const records = Array.from({ length: 5 }, (_, index) => ({
+      ...ticket, ticketCode: `NFT-PAGE-${index + 1}`,
+    }));
+    await page.route('**/api/users/tickets?**', (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const pageIndex = Number(params.get('page'));
+      const size = Number(params.get('size'));
+      return route.fulfill({ json: {
+        items: records.slice(pageIndex * size, (pageIndex + 1) * size),
+        total: records.length, page: pageIndex, size, hasMore: pageIndex === 0,
+        statusCounts: { VALID: 5, USED: 2, CANCELLED: 1, EXPIRED: 2 },
+      } });
+    });
+    await page.goto('/ve-cua-toi');
+    const filters = page.getByRole('group', { name: 'Trạng thái vé' });
+    await expect(filters.getByRole('button', { name: 'Còn hiệu lực (5)' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(filters.getByRole('button', { name: 'Đã hủy / Hết hạn (3)' })).toBeVisible();
+    await expect(filters.getByRole('button', { name: 'Tất cả (10)' })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(4);
+    const nav = page.getByRole('navigation', { name: 'Phân trang vé' });
+    const first = await nav.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    await nav.getByRole('button', { name: 'Trang 2', exact: true }).click();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(nav.getByRole('button', { name: 'Trang 2', exact: true })).toHaveAttribute('aria-current', 'page');
+    const last = await nav.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    expect(Math.abs(first - last)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+for (const width of [1440, 390]) {
+  test(`owned ticket shows detail and short-lived QR then closes on Escape at ${width}px`, async ({ page }) => {
+    // Kiểm tra: bố cục chi tiết vé, mã QR có hạn và trả focus sau khi đóng.
+    await page.setViewportSize({ width, height: 900 });
+    await mockCustomer(page);
+    await page.goto('/ve-cua-toi');
+    const opener = page.getByRole('button', { name: 'Xem vé', exact: true }).first();
+    await opener.click();
+    const modal = page.getByRole('dialog');
+    const qrPanel = modal.getByRole('region', { name: 'Quét mã check-in' });
+    await expect(modal).toContainText('NFT-TEST');
+    await expect(modal).toContainText(buyer.email);
+    await expect(modal).toContainText(buyer.phone);
+    await expect(qrPanel.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
+    await expect(qrPanel.getByRole('timer')).toContainText(/Mã thay đổi sau \d+ giây/);
+    const box = await modal.boundingBox();
+    expect(Math.abs(box.y + box.height / 2 - 450)).toBeLessThan(2);
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
+    const [qrBox, titleBox, holderBox] = await Promise.all([
+      qrPanel.boundingBox(),
+      modal.getByRole('heading', { name: ticket.eventTitle }).boundingBox(),
+      modal.getByRole('region', { name: 'Người giữ vé' }).boundingBox(),
+    ]);
+    if (width === 1440) {
+      expect(titleBox.x + titleBox.width).toBeLessThan(qrBox.x);
+    } else {
+      expect(titleBox.y + titleBox.height).toBeLessThan(qrBox.y);
+      expect(qrBox.y + qrBox.height).toBeLessThan(holderBox.y);
+    }
+    expect(await modal.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+}
 test('QR failure displays error without fabricating a QR', async ({ page }) => {
   // Kiểm tra: hiển thị lỗi QR mà không tự tạo mã thay thế.
   await mockCustomer(page, { qrError: true });
