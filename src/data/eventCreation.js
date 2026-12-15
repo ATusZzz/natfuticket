@@ -39,7 +39,7 @@ export const makeEventDraft = () => ({
   category: '',
   description: null,
   cover: null,
-  logo: null,
+  banner: null,
   seatingMap: null,
   venue: { name: '', city: '', address: '', capacity: '' },
   shows: [makeShow()],

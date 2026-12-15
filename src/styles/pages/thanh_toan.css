@@ -28,16 +28,10 @@
 .checkout-seat-zone {
   outline: none;
   stroke: none;
-  transition: fill-opacity 150ms ease;
 }
 
-.checkout-seat-zone[aria-pressed='true'],
-.checkout-seat-zone:focus-visible {
-  fill-opacity: 0.74;
-}
-
-@media (hover: hover) {
-  .checkout-seat-zone:hover { fill-opacity: 0.74; }
+.checkout-map-hover {
+  transition: opacity 150ms ease;
 }
 
 .checkout-show-information {

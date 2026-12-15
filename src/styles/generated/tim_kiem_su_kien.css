@@ -871,9 +871,6 @@ input:where([type='file']):focus {
 .mt-4 {
   margin-top: 1rem;
 }
-.mt-6 {
-  margin-top: 1.5rem;
-}
 .mt-auto {
   margin-top: auto;
 }
@@ -1470,10 +1467,6 @@ input:where([type='file']):focus {
 .bg-\[\#101726\] {
   --tw-bg-opacity: 1;
   background-color: rgb(16 23 38 / var(--tw-bg-opacity, 1));
-}
-.bg-\[\#101827\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(16 24 39 / var(--tw-bg-opacity, 1));
 }
 .bg-\[\#141b2b\] {
   --tw-bg-opacity: 1;
@@ -2105,10 +2098,6 @@ input:where([type='file']):focus {
 .text-\[\#715016\] {
   --tw-text-opacity: 1;
   color: rgb(113 80 22 / var(--tw-text-opacity, 1));
-}
-.text-\[\#718096\] {
-  --tw-text-opacity: 1;
-  color: rgb(113 128 150 / var(--tw-text-opacity, 1));
 }
 .text-\[\#783A28\] {
   --tw-text-opacity: 1;

@@ -12,6 +12,9 @@ for (let offset = 0; offset < cover.data.length; offset += 4) {
   cover.data[offset + 3] = 255;
 }
 const image = { name: 'event-cover.png', mimeType: 'image/png', buffer: PNG.sync.write(cover) };
+const banner = new PNG({ width: 180, height: 360 });
+banner.data.fill(255);
+const bannerImage = { name: 'event-banner.png', mimeType: 'image/png', buffer: PNG.sync.write(banner) };
 const continueStep = (page) => page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
 const showPanel = (page, number) =>
   page
@@ -98,7 +101,8 @@ async function enterInformation(page, { optionalImages = false } = {}) {
   await page.locator('#description').setInputFiles({ ...image, name: 'event-description.png' });
   await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện', { exact: true })).toBeVisible();
   if (optionalImages) {
-    await page.locator('#logo').setInputFiles({ ...image, name: 'event-logo.png' });
+    await page.locator('#banner').setInputFiles(bannerImage);
+    await expect(page.getByAltText('Xem trước banner sự kiện')).toBeVisible();
     await page.locator('#seatingMap').setInputFiles({ ...image, name: 'event-map.png' });
     await expect(page.getByAltText('Xem trước ảnh sơ đồ')).toBeVisible();
   }
@@ -124,6 +128,45 @@ async function enterShow(panel, day = '20') {
 
 async function assertNoOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
+for (const width of [1440, 390]) {
+  test(`image upload frames use the requested ratios at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(route);
+    const coverFrame = page.locator('label[for="cover"]');
+    const bannerFrame = page.locator('label[for="banner"]');
+    const coverBox = await coverFrame.boundingBox();
+    const bannerBox = await bannerFrame.boundingBox();
+    expect(coverBox.width / coverBox.height).toBeCloseTo(16 / 9, 2);
+    expect(bannerBox.width / bannerBox.height).toBeCloseTo(33 / 10, 2);
+    expect(bannerBox.x).toBeCloseTo(coverBox.x, 1);
+    expect(bannerBox.width).toBeCloseTo(coverBox.width, 1);
+    expect(bannerBox.y).toBeGreaterThan(coverBox.y + coverBox.height);
+    await page.locator('#banner').setInputFiles(bannerImage);
+    await expect(page.getByAltText('Xem trước banner sự kiện')).toBeVisible();
+    await assertNoOverflow(page);
+  });
+
+  test(`introduction preview follows the uploaded image at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(route);
+    const frame = page.locator('label[for="description"]');
+    let box = await frame.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
+    await page.locator('#description').setInputFiles(bannerImage);
+    await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện')).toBeVisible();
+    box = await frame.boundingBox();
+    expect((box.width - 2) / (box.height - 2)).toBeCloseTo(0.5, 2);
+    await page.locator('#description').setInputFiles(image);
+    await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện')).toHaveJSProperty('naturalWidth', 640);
+    box = await frame.boundingBox();
+    expect((box.width - 2) / (box.height - 2)).toBeCloseTo(16 / 9, 2);
+    await page.getByRole('button', { name: 'Xóa ảnh giới thiệu sự kiện' }).click();
+    box = await frame.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
+    await assertNoOverflow(page);
+  });
 }
 
 test('sự kiện không có sơ đồ chỉ được xem sau khi gửi kiểm duyệt', async ({ page }) => {
@@ -359,6 +402,7 @@ for (const width of [1440, 390]) {
     await expect(review).not.toContainText('VNPay');
     await expect(review).not.toContainText('Riêng tư');
     await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
+    await expect(review.getByAltText('Banner sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await expect(review.locator('[data-review-map-overlay]')).toHaveCount(0);
     await assertNoOverflow(page);
@@ -384,10 +428,13 @@ for (const width of [1440, 390]) {
     await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
     expect(apiCalls.filter((call) => call.path === '/api/events')).toHaveLength(1);
     expect(apiCalls.find((call) => call.path === '/api/events').body.status).toBe('DRAFT');
+    expect(apiCalls.find((call) => call.path === '/api/events').body.bannerUrl).toMatch(/^\/uploads\/mock-\d+\.png$/);
+    expect(apiCalls.find((call) => call.path === '/api/events').body).not.toHaveProperty('logoUrl');
     await page.reload();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');
     await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
     await expect(review.getByAltText('Ảnh giới thiệu sự kiện')).toBeVisible();
+    await expect(review.getByAltText('Banner sự kiện')).toBeVisible();
     await expect(review.getByAltText('Ảnh sơ đồ')).toBeVisible();
     await assertNoOverflow(page);
     expect(errors).toEqual([]);
@@ -408,6 +455,39 @@ test('partial drafts save and restore without passing validation', async ({ page
   await expect(page.getByAltText('Xem trước ảnh bìa', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bước 3: Kiểm tra bản nháp', exact: true })).toBeDisabled();
   await expect(page.getByAltText('Xem trước ảnh giới thiệu sự kiện', { exact: true })).toHaveCount(0);
+});
+
+test('old drafts restore other information while leaving the new banner empty', async ({ page }) => {
+  await page.goto(route);
+  await page.locator('#name').fill('Sự kiện đã lưu');
+  await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
+  await expect(page.getByText('Đã lưu bản nháp trên trình duyệt này.', { exact: true })).toBeVisible();
+  await page.evaluate(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('natfu-ticket-event-drafts', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction('drafts', 'readwrite');
+      const store = transaction.objectStore('drafts');
+      const request = store.get('current');
+      request.onsuccess = () => {
+        const record = request.result;
+        record.draft.logo = { name: 'old-logo.png', url: 'https://example.test/old-logo.png' };
+        delete record.draft.banner;
+        store.put(record, 'current');
+      };
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+    database.close();
+  });
+  await page.reload();
+  await expect(page.locator('#name')).toHaveValue('Sự kiện đã lưu');
+  await expect(page.locator('#banner')).toHaveCount(1);
+  await expect(page.getByAltText('Xem trước banner sự kiện')).toHaveCount(0);
+  await expect(page.locator('#logo')).toHaveCount(0);
 });
 
 test('unauthenticated users are redirected to login when opening event creation', async ({ page }) => {

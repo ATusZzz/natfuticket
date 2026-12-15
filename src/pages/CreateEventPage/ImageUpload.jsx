@@ -11,7 +11,10 @@ export default function ImageUpload({
   onBusyChange,
   error,
   required,
-  square = false,
+  contain = false,
+  aspectRatio = '16 / 9',
+  compact = false,
+  naturalPreview = false,
 }) {
   const [uploadError, setUploadError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -66,7 +69,7 @@ export default function ImageUpload({
   }
 
   return (
-    <div className={`min-w-0 space-y-2 ${square ? 'w-full max-w-[220px] mx-auto md:max-w-none' : ''}`}>
+    <div className="min-w-0 space-y-2">
       <div>
         <p className="text-[13px] font-semibold text-slate-200">
           {label}
@@ -82,20 +85,22 @@ export default function ImageUpload({
         htmlFor={id}
         tabIndex={message ? -1 : undefined}
         data-validation-focus={message ? '' : undefined}
-        className={`relative flex items-center justify-center overflow-hidden rounded-xl border border-dashed bg-white transition-colors hover:border-[#C94932] focus-within:ring-2 focus-within:ring-[#C94932] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C94932] ${square ? 'aspect-square' : 'aspect-video'} ${message ? 'border-[#A93624]' : 'border-[#E2DED5]'}`}
+        className={`relative flex items-center justify-center overflow-hidden rounded-xl border border-dashed bg-white transition-colors hover:border-[#C94932] focus-within:ring-2 focus-within:ring-[#C94932] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C94932] ${message ? 'border-[#A93624]' : 'border-[#E2DED5]'}`}
+        style={naturalPreview && value ? undefined : { aspectRatio }}
       >
         {value ? (
           <img
             src={value.url}
             alt={`Xem trước ${label.toLocaleLowerCase('vi-VN')}`}
-            className={`absolute inset-0 h-full w-full ${square ? 'object-contain p-3' : 'object-cover'}`}
+            className={naturalPreview ? 'block w-full' : `absolute inset-0 h-full w-full ${contain ? 'object-contain' : 'object-cover'}`}
+            style={naturalPreview ? { height: 'auto' } : undefined}
           />
         ) : (
-          <span className="flex flex-col items-center gap-2 p-4 text-center text-slate-400">
-            <Icon className="material-symbols-outlined text-[30px]" aria-hidden="true">
+          <span className={`flex flex-col items-center text-center text-slate-400 ${compact ? 'gap-1 p-2' : 'gap-2 p-4'}`}>
+            <Icon className={`material-symbols-outlined ${compact ? 'text-xl' : 'text-[30px]'}`} aria-hidden="true">
               add_photo_alternate
             </Icon>
-            <span className="text-sm">{busy ? 'Đang đọc ảnh…' : 'Chọn ảnh từ thiết bị'}</span>
+            <span className={compact ? 'text-xs' : 'text-sm'}>{busy ? 'Đang đọc ảnh…' : 'Chọn ảnh từ thiết bị'}</span>
           </span>
         )}
         <input

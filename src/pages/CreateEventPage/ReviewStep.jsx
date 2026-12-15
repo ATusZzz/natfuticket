@@ -98,11 +98,11 @@ export default function ReviewStep({ draft, goToStep, completed, eventStatus, sa
               alt="Ảnh bìa sự kiện"
               className="aspect-video w-full rounded-2xl object-cover"
             />
-            {draft.logo && (
+            {draft.banner && (
               <img
-                src={draft.logo.url}
-                alt="Logo sự kiện"
-                className="mt-3 h-16 w-16 rounded-xl border border-[#E7E2D8] bg-white object-contain p-1"
+                src={draft.banner.url}
+                alt="Banner sự kiện"
+                className="mt-3 max-h-64 w-full rounded-xl border border-[#E7E2D8] bg-[#FCFBF9] object-contain"
               />
             )}
           </div>
