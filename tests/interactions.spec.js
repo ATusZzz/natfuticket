@@ -251,7 +251,7 @@ test('expired QR disappears when replacement request fails', async ({ page }) =>
   await page.getByRole('button', { name: 'Xem vé', exact: true }).click();
   await expect(page.getByLabel('Mã QR vé có thời hạn')).toBeVisible();
   await page.clock.runFor(61000);
-  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Chưa tải được QR mới.');
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await expect(page.getByLabel('Mã QR vé có thời hạn')).toHaveCount(0);
 });
 

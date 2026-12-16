@@ -167,7 +167,7 @@ test('csrf failure prevents submission and network failure keeps the form availa
   const calls = await mockApi(page, { csrfFailure: true });
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
-  await expect(page.getByText('Không thể chuẩn bị yêu cầu.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Đã xảy ra lỗi', { exact: true })).toBeVisible();
   expect(changes(calls)).toHaveLength(0);
 });
 
@@ -177,7 +177,7 @@ test('network failure never reports successful password change', async ({ page }
   await fill(page);
   await page.getByRole('button', { name: 'Đổi mật khẩu', exact: true }).click();
   await expect(
-    page.getByText('Không thể kết nối máy chủ. Vui lòng thử lại sau.', { exact: true }),
+    page.getByText('Đã xảy ra lỗi', { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đổi mật khẩu', exact: true })).toBeEnabled();
 });

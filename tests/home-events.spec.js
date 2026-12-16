@@ -200,8 +200,7 @@ for (const failure of ['server', 'network']) {
       await expect(page.getByRole('button', { name: 'Thử lại', exact: true })).toHaveCount(0);
       await expect(page.getByText('Không tìm thấy sự kiện phù hợp', { exact: true })).toHaveCount(0);
       await expect(page.getByText(/^Chưa có sự kiện/)).toHaveCount(0);
-      await expect(page.getByText('Máy chủ chưa sẵn sàng. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
-      await expect(page.getByText('Không thể kết nối máy chủ. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
+      await expect(page.getByText('Đã xảy ra lỗi', { exact: true })).toHaveCount(0);
 
       unavailable = false;
       await page.reload();

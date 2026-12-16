@@ -276,7 +276,7 @@ test('banner order stays visible during save and recovers from failures and conc
   await expect(titles).toHaveText(['Banner 2', 'Banner 1', 'Banner 3']);
   await expect(handle).toHaveAttribute('aria-disabled', 'true');
   save.resolve();
-  await expect(page.getByRole('alert')).toContainText('Không thể lưu thứ tự.');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await expect(titles).toHaveText(['Banner 1', 'Banner 2', 'Banner 3']);
 
   await page.route('**/api/admin/banners/selection/order', async (route) => {
@@ -552,7 +552,7 @@ test('revenue loading blocks exports and failed report can be retried', async ({
   await expect(page.getByText('Đang tải dữ liệu...')).toBeVisible();
   await expect(button).toBeDisabled();
   release();
-  await expect(page.getByRole('alert')).toContainText('Không thể tải báo cáo.');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   retry = true;
   await page.getByRole('button', { name: 'Tải lại' }).click();
   await expect(button).toBeEnabled();

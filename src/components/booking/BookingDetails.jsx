@@ -6,6 +6,7 @@ import BookingStatusBadge from './BookingStatusBadge.jsx';
 import EventThumbnail from './EventThumbnail.jsx';
 import { formatVND } from '../../utils/classes.js';
 import { formatShowTime } from '../../utils/eventDetails.js';
+import { TECHNICAL_ERROR_MESSAGE } from '../../services/api.js';
 import { cancelBooking, fetchBooking } from '../../services/bookings.js';
 import { fetchPaymentInfo, payBooking, transactionReasons, refundStatuses } from '../../services/payments.js';
 
@@ -210,7 +211,8 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
       setPaymentMessage(result.message);
       onChange(await fetchBooking(booking.bookingCode));
     } catch (e) {
-      setError(e.message);
+      const uncertain = !e.status || e.status >= 500;
+      setError(uncertain ? TECHNICAL_ERROR_MESSAGE + '. Vui lòng kiểm tra trạng thái đơn trước khi thanh toán lại.' : e.message);
     } finally {
       setBusy(false);
     }

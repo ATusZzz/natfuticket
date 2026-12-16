@@ -142,13 +142,13 @@ for (const [status, message] of [
   [429, 'Bạn vừa yêu cầu mã OTP. Vui lòng chờ trước khi gửi lại.'],
   [503, 'Chưa thể gửi email OTP. Vui lòng thử lại sau.'],
 ]) {
-  test(`recovery ${status} displays exact backend message: ${message}`, async ({ page }) => {
-    // Kiểm tra: hiển thị đúng thông báo khôi phục mật khẩu từ BE.
+  test(`recovery ${status} shows a user-facing message for: ${message}`, async ({ page }) => {
+    // Kiểm tra: giữ lỗi nghiệp vụ và ẩn lỗi máy chủ khi khôi phục mật khẩu.
     const calls = await mockRecovery(page, { status, body: { status, message, validationErrors: null } });
     await page.goto('/quen-mat-khau');
     await page.locator('#recovery-email').fill(address);
     await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText(message);
+    await expect(page.getByRole('alert')).toHaveText(status >= 500 ? 'Đã xảy ra lỗi' : message);
     await expect(page).toHaveURL(/\/quen-mat-khau$/);
     await expect(page.locator('#recovery-email')).toBeEnabled();
     await expect(page.locator('#recovery-email')).toHaveValue(address);
@@ -206,7 +206,7 @@ test('recovery CSRF setup failure prevents changing password', async ({ page }) 
   await page.goto('/quen-mat-khau');
   await page.locator('#recovery-email').fill(address);
   await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('CSRF token thiếu hoặc không hợp lệ');
+  await expect(page.getByRole('alert')).toHaveText('Đã xảy ra lỗi');
   expect(resetCalls(calls)).toHaveLength(0);
 });
 
@@ -216,7 +216,7 @@ test('recovery network failure stays on form without claiming success', async ({
   await page.goto('/quen-mat-khau');
   await page.locator('#recovery-email').fill(address);
   await page.getByRole('button', { name: 'Gửi mã OTP', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('Không thể kết nối máy chủ. Vui lòng thử lại sau.');
+  await expect(page.getByRole('alert')).toHaveText('Đã xảy ra lỗi');
   await expect(page).toHaveURL(/\/quen-mat-khau$/);
   await expect(page.getByRole('status')).toHaveCount(0);
 });

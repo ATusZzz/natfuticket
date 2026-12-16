@@ -23,7 +23,7 @@ test('payment error keeps pending order without fabricating tickets', async ({ p
   state.payError = 'Chưa xác định được kết quả chuyển tiền.';
   await page.goto('/thanh-toan?booking=NATFU-PAY-TEST');
   await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText(state.payError);
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi. Vui lòng kiểm tra trạng thái đơn trước khi thanh toán lại.');
   await expect(page.getByText('Đặt vé thành công.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toBeEnabled();
 });
@@ -135,7 +135,7 @@ test('failed history request can be retried', async ({ page }) => {
   const state = await mockPayments(page);
   state.historyError = true;
   await page.goto('/ve-cua-toi?tab=transactions');
-  await expect(page.getByRole('alert')).toContainText('Chưa tải được giao dịch.');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   state.historyError = false;
   await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Lịch sử giao dịch' }).locator('article')).toHaveCount(4);

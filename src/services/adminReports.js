@@ -1,5 +1,5 @@
 import { adminQuery } from './adminApi.js';
-import { ApiError, fetchApi } from './api.js';
+import { ApiError, TECHNICAL_ERROR_MESSAGE, fetchApi, readResponse } from './api.js';
 
 function saveCsv(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -17,9 +17,9 @@ export async function exportRevenueCsv({ from, to }, type, signal) {
     cache: 'no-store',
     signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
   });
-  if (!response.ok || !response.headers.get('content-type')?.includes('text/csv')) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(error?.message || 'Không thể tải báo cáo. Vui lòng thử lại.', response.status);
+  if (!response.ok) await readResponse(response);
+  if (!response.headers.get('content-type')?.includes('text/csv')) {
+    throw new ApiError(TECHNICAL_ERROR_MESSAGE, response.status);
   }
   const blob = await response.blob();
   if (!signal.aborted) saveCsv(blob, `doanh-thu-${type}-${from}-${to}.csv`);
