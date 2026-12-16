@@ -58,22 +58,6 @@ const variants = {
             {'\n'}
           </AppLink>
           {'\n'}
-          <Button
-            aria-label={'Thông báo hệ thống'}
-            className={
-              'relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-white transition-colors'
-            }
-            type={'button'}
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[22px]'}>{'notifications'}</Icon>
-            {'\n'}
-            <span
-              className={'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-[#070e1d]'}
-            ></span>
-            {'\n'}
-          </Button>
-          {'\n'}
           <AccountMenu className={'flex items-center gap-space-sm pl-space-xs border-l border-[#232f45]'} />
           {'\n'}
         </div>
@@ -125,22 +109,6 @@ const variants = {
             {'\n'}
           </AppLink>
           {'\n'}
-          <Button
-            aria-label={'Thông báo hệ thống'}
-            className={
-              'relative p-2 rounded-xl text-slate-400 hover:bg-[#141b2b] hover:text-white transition-colors border border-transparent hover:border-[#222f43]'
-            }
-            type={'button'}
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[22px]'}>{'notifications'}</Icon>
-            {'\n'}
-            <span
-              className={'absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#ffb4a3]'}
-            ></span>
-            {'\n'}
-          </Button>
-          {'\n'}
           <AccountMenu className={'flex items-center gap-space-sm pl-space-xs border-l border-[#222f43]'} />
           {'\n'}
         </div>
@@ -191,20 +159,6 @@ const variants = {
             <span>{'Về trang chủ NATFU Ticket'}</span>
             {'\n'}
           </AppLink>
-          {'\n'}
-          <Button
-            aria-label={'Thông báo hệ thống'}
-            className={
-              'relative p-2 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors'
-            }
-            type={'button'}
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[22px]'}>{'notifications'}</Icon>
-            {'\n'}
-            <span className={'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary'}></span>
-            {'\n'}
-          </Button>
           {'\n'}
           <AccountMenu className={'flex items-center gap-space-sm pl-space-xs border-l border-[#222F43]'} />
           {'\n'}
@@ -259,24 +213,6 @@ const variants = {
             {'\n'}
           </AppLink>
           {'\n'}
-          <Button
-            aria-label={'Thông báo hệ thống'}
-            className={
-              'relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors'
-            }
-            type={'button'}
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[22px]'}>{'notifications'}</Icon>
-            {'\n'}
-            <span
-              className={
-                'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(255,180,163,0.8)]'
-              }
-            ></span>
-            {'\n'}
-          </Button>
-          {'\n'}
           <AccountMenu className={'flex items-center gap-space-sm pl-space-xs border-l border-[#222f43]'} />
           {'\n'}
         </div>
@@ -329,22 +265,6 @@ const variants = {
             <span>{'Về trang chủ NATFU Ticket'}</span>
             {'\n'}
           </AppLink>
-          {'\n'}
-          <Button
-            aria-label={'Thông báo hệ thống'}
-            className={
-              'relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors'
-            }
-            type={'button'}
-          >
-            {'\n'}
-            <Icon className={'material-symbols-outlined text-[22px]'}>{'notifications'}</Icon>
-            {'\n'}
-            <span
-              className={'absolute top-2 right-2 w-2 h-2 rounded-full bg-[#fe5d39] ring-2 ring-[#0c1322]'}
-            ></span>
-            {'\n'}
-          </Button>
           {'\n'}
           <AccountMenu className={'flex items-center gap-space-sm pl-space-xs border-l border-[#232f45]'} />
           {'\n'}

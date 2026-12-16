@@ -4,8 +4,6 @@ import { EVENT_AUTHOR_ROLES } from '../../data/eventCreation.js';
 import HeaderSearch from './HeaderSearch.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import BrandLogo from '../common/BrandLogo.jsx';
-import Button from '../common/Button.jsx';
-import Icon from '../common/Icon.jsx';
 import AppLink from '../common/AppLink.jsx';
 
 const discoveryLink = {
@@ -57,17 +55,7 @@ export default function CustomerHeader() {
               );
             })}
           </nav>
-          <div className={`flex shrink-0 items-center gap-2 pl-1 ${isAdmin ? 'lg:pl-0' : ''}`}>
-            <Button
-              aria-label="Thông báo"
-              type="button"
-              className="relative rounded-full border border-transparent p-2 text-[#68727C] transition-colors hover:border-[#E2DED5] hover:bg-[#F6F4EF] hover:text-[#20252B]"
-            >
-              <Icon className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                notifications
-              </Icon>
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#C94932] ring-2 ring-white" />
-            </Button>
+          <div className={`flex shrink-0 items-center pl-1 ${isAdmin ? 'lg:pl-0' : ''}`}>
             <AccountMenu buttonClassName="!border-[#E2DED5] !text-[#414A52] hover:!bg-[#F0EEE8] hover:!text-[#20252B]" />
           </div>
         </div>

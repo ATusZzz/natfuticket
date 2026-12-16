@@ -283,12 +283,12 @@ for (const role of ['ADMIN', 'STAFF']) {
     await expect(page.getByRole('link', { name: 'Tạo sự kiện', exact: true })).toHaveCount(0);
     if (role === 'ADMIN') {
       const header = page.locator('[data-customer-header]');
-      const [search, discovery, notifications] = await Promise.all([
+      const [search, discovery, account] = await Promise.all([
         header.getByRole('form', { name: 'Tìm kiếm trên Header' }).boundingBox(),
         header.getByRole('link', { name: 'Khám phá', exact: true }).boundingBox(),
-        header.getByRole('button', { name: 'Thông báo', exact: true }).boundingBox(),
+        header.getByRole('button', { name: 'Tài khoản', exact: true }).boundingBox(),
       ]);
-      const gapCenter = (search.x + search.width + notifications.x) / 2;
+      const gapCenter = (search.x + search.width + account.x) / 2;
       expect(Math.abs(discovery.x + discovery.width / 2 - gapCenter)).toBeLessThanOrEqual(2);
     }
     for (const url of [route, '/tao-su-kien?step=review', '/tao_su_kien']) {
