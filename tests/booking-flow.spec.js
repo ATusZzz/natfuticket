@@ -260,6 +260,21 @@ test('confirmation sends the real selection once, then F5 restores the same book
   expect(requests).toHaveLength(1);
 });
 
+test('booking hides the backend CSRF message and keeps the buyer form available', async ({ page }) => {
+  // Kiểm tra: ẩn lỗi CSRF và cho phép khách gửi lại yêu cầu đặt vé.
+  const message = 'CSRF token thiếu hoặc không hợp lệ';
+  await page.route('**/api/bookings/by-request/*', (route) =>
+    route.fulfill({ status: 404, json: { message: 'Chưa có đơn' } }),
+  );
+  await page.route('**/api/bookings', (route) => route.fulfill({ status: 403, json: { message } }));
+  await selectTicket(page);
+  const submit = page.getByRole('button', { name: 'Thanh toán', exact: true });
+  await submit.click();
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
+  await expect(page.getByRole('alert')).not.toContainText(message);
+  await expect(submit).toBeEnabled();
+});
+
 test('lost response recovers the original request without another POST', async ({ page }) => {
   // Kiểm tra: khôi phục đơn khi mất phản hồi mà không POST lại.
   let saved = false;

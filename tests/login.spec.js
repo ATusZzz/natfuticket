@@ -189,12 +189,12 @@ for (const [status, message] of [
   [429, 'Vui lòng chờ đủ 60 giây kể từ lần gửi trước.'],
   [503, 'Chưa thể gửi email OTP.'],
 ]) {
-  test(`login ${status} displays BE message and leaves form available`, async ({ page }) => {
-    // Kiểm tra: hiển thị đúng lỗi đăng nhập từ BE.
+  test(`login ${status} displays a user-facing message and leaves form available`, async ({ page }) => {
+    // Kiểm tra: giữ lỗi nghiệp vụ và ẩn lỗi máy chủ khi đăng nhập.
     const calls = await mockAuth(page, { loginStatus: status, loginBody: { message } });
     await fillLogin(page);
     await submit(page);
-    await expect(page.getByRole('alert')).toHaveText(message);
+    await expect(page.getByRole('alert')).toHaveText(status >= 500 ? 'Đã xảy ra lỗi' : message);
     await expect(page).toHaveURL(/\/dang-nhap$/);
     await expect(page.locator('#login-password')).toBeEnabled();
     expect(calls.filter((call) => call.path === '/api/auth/resend-otp')).toHaveLength(0);
@@ -312,7 +312,7 @@ test('logout failure keeps authenticated menu and reports error', async ({ page 
   await page.goto('/home');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('Chưa thể đăng xuất.');
+  await expect(page.getByRole('alert')).toHaveText('Đã xảy ra lỗi');
   await expect(page.getByRole('menuitem', { name: 'Quản trị', exact: true })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Đăng xuất', exact: true })).toBeEnabled();
 });
