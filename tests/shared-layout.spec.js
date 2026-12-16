@@ -187,6 +187,7 @@ test('customer headers match Home across page themes at desktop and mobile width
       const header = page.locator('header[data-customer-header]');
       await expect(header).toBeVisible();
       await expect(header.locator('nav a')).toHaveText(['Khám phá', 'Tạo sự kiện', 'Vé của tôi']);
+      await expect(header.getByRole('button', { name: 'Thông báo', exact: true })).toHaveCount(0);
       const capture = await header.evaluate((root) => {
         const pick = (element, properties) => {
           const style = getComputedStyle(element);
@@ -208,7 +209,6 @@ test('customer headers match Home across page themes at desktop and mobile width
           ]),
           search: pick(root.querySelector('form'), ['backgroundColor', 'borderRadius']),
           input: pick(root.querySelector('input'), ['fontFamily', 'fontSize', 'lineHeight', 'color']),
-          notification: pick(root.querySelector('button[aria-label="Thông báo"]'), ['color', 'borderRadius']),
           account: pick(root.querySelector('button[aria-label="Tài khoản"]'), ['color', 'borderRadius']),
           nav: [...root.querySelectorAll('nav a')].map((link) => ({
             fontFamily: getComputedStyle(link).fontFamily,
@@ -220,7 +220,7 @@ test('customer headers match Home across page themes at desktop and mobile width
       if (label === 'home') homeHeader = capture;
       else {
         expect(capture.nav).toEqual(homeHeader.nav);
-        for (const key of ['header', 'brand', 'search', 'input', 'notification', 'account']) {
+        for (const key of ['header', 'brand', 'search', 'input', 'account']) {
           const { rect, ...appearance } = capture[key];
           const { rect: homeRect, ...homeAppearance } = homeHeader[key];
           expect(appearance, `${label} ${key} styling must match Home at ${width}px`).toEqual(homeAppearance);

@@ -69,6 +69,35 @@ async function mockAuth(page, options = {}) {
   return calls;
 }
 
+for (const refreshStatus of [204, 401]) {
+  test('session restore handles refresh status ' + refreshStatus, async ({ page }) => {
+    // Kiểm tra: dùng refresh token khi access token hết hạn và quay lại đăng nhập nếu phiên bị thu hồi.
+    const calls = await mockAuth(page);
+    let authenticated = false;
+    await page.route('**/api/auth/me', (route) => authenticated
+      ? route.fulfill({ json: profile() })
+      : route.fulfill({ status: 401, headers: { 'X-Auth-Session-Required': 'true' }, json: {} }));
+    let refreshCount = 0;
+    await page.route('**/api/auth/refresh', (route) => {
+      refreshCount += 1;
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().headers()['x-xsrf-token']).toBe('login-csrf');
+      authenticated = refreshStatus === 204;
+      return route.fulfill({ status: refreshStatus });
+    });
+    await page.goto('/ve-cua-toi');
+    if (refreshStatus === 204) {
+      await expect(page).toHaveURL(/ve-cua-toi/);
+      await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+      await expect(page.getByRole('menu', { name: 'Menu tài khoản' })).toContainText(profile().fullName);
+    } else {
+      await expect(page).toHaveURL(/dang-nhap/);
+    }
+    expect(refreshCount).toBe(1);
+    expect(calls.filter((call) => call.path === '/api/auth/csrf')).toHaveLength(1);
+  });
+}
+
 async function fillLogin(page, address = email) {
   await page.goto('/dang-nhap', { waitUntil: 'domcontentloaded' });
   await page.locator('#login-email').fill(address);

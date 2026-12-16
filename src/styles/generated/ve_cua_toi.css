@@ -2475,7 +2475,14 @@ input:where([type='file']):focus {
 .ticket-dialog-timer { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.625rem; border-radius: 9999px; background: #822818; color: white; font-size: 0.8125rem; font-weight: 700; }
 .ticket-dialog-timer .material-symbols-outlined { font-size: 1rem; }
 .ticket-dialog-qr-message { padding: 1rem; border: 1px solid #FFFFFF66; border-radius: 0.875rem; text-align: center; font-size: 0.875rem; }
-.ticket-dialog-qr .account-booking-code .account-code { background: #822818; color: white; }
+.ticket-dialog-qr .account-booking-code { max-width: 100%; }
+.ticket-dialog-qr .account-booking-code .account-code {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: #822818;
+  color: white;
+}
 .ticket-dialog-qr .account-booking-code button { background: #822818; color: white; }
 .ticket-dialog-qr .account-booking-code button:hover { background: #662013; }
 .ticket-dialog-qr .account-booking-code button[data-copied] { background: #E5F3E9; color: #276545; }
