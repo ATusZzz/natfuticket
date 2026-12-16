@@ -210,39 +210,40 @@ test('a late response for a previous slug cannot replace the newly opened event'
 });
 
 const unavailableCases = [
-  ['all ticket sales have closed', (event) => {
+  ['all ticket sales have closed', 'Đã đóng bán', (event) => {
     event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
+      ticket.saleStartAt = '2026-11-01T00:00:00Z';
       ticket.saleEndAt = '2026-11-10T00:00:00Z';
     }));
   }],
-  ['no ticket quantity is available', (event) => {
+  ['no ticket quantity is available', 'Hết vé', (event) => {
     event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
       ticket.remainingQuantity = 0;
     }));
   }],
-  ['ticket sales have not opened', (event) => {
+  ['ticket sales have not opened', 'Chưa mở bán', (event) => {
     event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => {
       ticket.saleStartAt = '2026-11-19T00:00:00Z';
     }));
   }],
-  ['shows have no ticket types', (event) => {
+  ['shows have no ticket types', 'Hiện chưa có vé để mua', (event) => {
     event.shows.forEach((show) => { show.ticketTypes = []; });
   }],
-  ['all shows are cancelled', (event) => {
+  ['all shows are cancelled', 'Hiện chưa có vé để mua', (event) => {
     event.shows.forEach((show) => { show.status = 'CANCELLED'; });
   }],
-  ['all shows are completed', (event) => {
+  ['all shows are completed', 'Hiện chưa có vé để mua', (event) => {
     event.shows.forEach((show) => { show.status = 'COMPLETED'; });
   }],
-  ['all shows have ended', (event) => {
+  ['all shows have ended', 'Hiện chưa có vé để mua', (event) => {
     event.shows.forEach((show) => { show.endTime = '2026-11-10T00:00:00Z'; });
   }],
-  ['the published event has ended', (event) => {
+  ['the published event has ended', 'Sự kiện đã kết thúc', (event) => {
     event.endDate = '2026-11-10T00:00:00Z';
   }],
 ];
 
-for (const [reason, configure] of unavailableCases) {
+for (const [reason, expectedStatus, configure] of unavailableCases) {
   test(`buy button is disabled when ${reason}`, async ({ page }) => {
     // Kiểm tra: khóa nút mua khi loại vé không còn đủ điều kiện.
     const event = detailFixture();
@@ -251,7 +252,7 @@ for (const [reason, configure] of unavailableCases) {
     await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
     const button = page.getByRole('button', { name: 'Mua vé ngay', exact: true });
     await expect(button).toBeDisabled();
-    await expect(page.locator('#event-booking-status')).toHaveText('Đã đóng bán');
+    await expect(page.locator('#event-booking-status')).toHaveText(expectedStatus);
     await button.evaluate((element) => element.click());
     await expect(page).toHaveURL(/\/chi-tiet-su-kien\?slug=natfu-live-concert$/);
   });
