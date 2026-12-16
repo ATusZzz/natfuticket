@@ -131,12 +131,23 @@ for (const width of [1440, 390]) {
     // Kiểm tra: bố cục chi tiết vé, mã QR có hạn và trả focus sau khi đóng.
     await page.setViewportSize({ width, height: 900 });
     await mockCustomer(page);
+    const longCode = 'NFT' + 'ABC123'.repeat(10);
+    await page.route('**/api/users/tickets/NFT-TEST', (route) => route.fulfill({ json: {
+      ticket: { ...ticket, ticketCode: longCode }, holderEmail: buyer.email, holderPhone: buyer.phone,
+    } }));
+    await page.route('**/api/users/tickets/' + longCode + '/qr', (route) => route.fulfill({ json: {
+      token: 'signed-test-ticket-token',
+      expiresAt: new Date(Date.now() + 60000).toISOString(),
+      serverTime: new Date().toISOString(),
+    } }));
     await page.goto('/ve-cua-toi');
     const opener = page.getByRole('button', { name: 'Xem vé', exact: true }).first();
     await opener.click();
     const modal = page.getByRole('dialog');
     const qrPanel = modal.getByRole('region', { name: 'Quét mã check-in' });
-    await expect(modal).toContainText('NFT-TEST');
+    await expect(modal).toContainText(longCode);
+    await expect(qrPanel.getByRole('button', { name: 'Sao chép mã vé ' + longCode })).toBeVisible();
+    expect(await qrPanel.evaluate((panel) => panel.scrollWidth)).toBeLessThanOrEqual(await qrPanel.evaluate((panel) => panel.clientWidth));
     await expect(modal).toContainText(buyer.email);
     await expect(modal).toContainText(buyer.phone);
     await expect(qrPanel.getByLabel('Mã QR vé có thời hạn')).toBeVisible();

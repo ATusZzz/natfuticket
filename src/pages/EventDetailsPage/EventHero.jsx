@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
 import { formatVND } from '../../utils/classes.js';
-import { findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
+import { eventBookingUnavailableReason, findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
 
 export default function EventHero({ event }) {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ export default function EventHero({ event }) {
   const requiresCustomerAccount = Boolean(user && user.role !== 'CUSTOMER');
   const bookingStatus = requiresCustomerAccount
     ? 'Vui lòng đăng nhập bằng tài khoản Người dùng để mua vé.'
-    : !bookableShow ? 'Đã đóng bán' : null;
+    : !bookableShow ? eventBookingUnavailableReason(event, now) : null;
   const show =
     bookableShow ??
     event.shows.find(

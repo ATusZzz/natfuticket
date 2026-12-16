@@ -10,6 +10,7 @@ const vietnamTime = new Intl.DateTimeFormat('vi-VN', {
 
 export async function fetchEventResults(query, page, signal, size = 8) {
   const params = new URLSearchParams(query);
+  params.set('bookable', 'true');
   params.set('page', String(page));
   params.set('size', String(size));
 

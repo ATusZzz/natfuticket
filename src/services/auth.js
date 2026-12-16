@@ -29,8 +29,8 @@ export async function loginAccount(request) {
   return { status };
 }
 
-export async function fetchCurrentUser() {
-  const data = await getJson('/api/auth/me');
+export async function fetchCurrentUser(options) {
+  const data = await getJson('/api/auth/me', options);
   if (
     !Number.isSafeInteger(data?.accountId) ||
     data.accountId <= 0 ||

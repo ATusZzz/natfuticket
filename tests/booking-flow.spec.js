@@ -317,6 +317,22 @@ test('details and checkout choose the first show with bookable tickets instead o
   await expect(page.getByRole('combobox', { name: 'Suất diễn', exact: true })).toHaveValue('10');
 });
 
+for (const scenario of [
+  { status: 'Hết vé', changes: { remainingQuantity: 0, saleStartAt: '2026-11-01T00:00:00Z' } },
+  { status: 'Chưa mở bán', changes: { saleStartAt: '2026-11-19T00:00:00Z' } },
+  { status: 'Đã đóng bán', changes: { saleStartAt: '2026-11-01T00:00:00Z', saleEndAt: '2026-11-17T00:00:00Z' } },
+]) {
+  test('event detail explains why buying is disabled: ' + scenario.status, async ({ page }) => {
+    // Kiểm tra: trang chi tiết giải thích vì sao nút Mua vé ngay bị khóa.
+    const event = detailFixture();
+    event.shows.forEach((show) => show.ticketTypes.forEach((ticket) => Object.assign(ticket, scenario.changes)));
+    await page.route('**/api/events/natfu-live-concert', (route) => route.fulfill({ json: event }));
+    await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+    await expect(page.getByRole('button', { name: 'Mua vé ngay', exact: true })).toBeDisabled();
+    await expect(page.locator('#event-booking-status')).toHaveText(scenario.status);
+  });
+}
+
 test('opening checkout directly cannot select tickets after all sales have closed', async ({ page }) => {
   // Kiểm tra: không chọn vé khi tất cả loại vé đã đóng bán.
   const event = detailFixture();

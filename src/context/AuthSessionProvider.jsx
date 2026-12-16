@@ -87,7 +87,7 @@ export default function AuthSessionProvider({ children }) {
       const id = requestId.current;
       try {
         // Xác nhận lại phiên vì một API có thể trả 401 cho lỗi riêng của thao tác.
-        await fetchCurrentUser();
+        await fetchCurrentUser({ allowRefresh: false });
       } catch (error) {
         if (!active || id !== requestId.current || error.status !== 401) return;
         clearSession();
