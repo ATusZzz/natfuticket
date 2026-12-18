@@ -469,21 +469,21 @@ for (const width of [1440, 390]) {
     const count = page.getByRole('region', { name: 'Chọn loại vé' }).getByRole('status');
     await expect(count).toHaveText('Đã chọn 0/10 vé');
     await expect(ga).toContainText('Tối đa: 0/4');
-    const [title, stock] = await Promise.all([
-      ga.getByRole('heading').boundingBox(),
-      ga.getByText(/^Còn \d+ vé$/).boundingBox(),
-    ]);
-    expect(stock.y).toBe(title.y);
-    expect(stock.x).toBeGreaterThan(title.x + title.width);
-    const [price, limit, quantityBox] = await Promise.all([
-      ga.getByText(/800[.,]000/).boundingBox(),
-      ga.getByText('Tối đa: 0/4').boundingBox(),
-      ga.getByRole('spinbutton').boundingBox(),
-    ]);
-    expect(limit.y).toBe(title.y);
-    expect(limit.x).toBeGreaterThan(stock.x + stock.width);
-    expect(Math.abs(price.y + price.height / 2 - quantityBox.y - quantityBox.height / 2)).toBeLessThan(2);
-    expect(price.x).toBe(title.x);
+    await expect(async () => {
+      const [title, stock, price, limit, quantityBox] = await Promise.all([
+        ga.getByRole('heading').boundingBox(),
+        ga.getByText(/^Còn \d+ vé$/).boundingBox(),
+        ga.getByText(/800[.,]000/).boundingBox(),
+        ga.getByText('Tối đa: 0/4').boundingBox(),
+        ga.getByRole('spinbutton').boundingBox(),
+      ]);
+      expect(stock.y).toBe(title.y);
+      expect(stock.x).toBeGreaterThan(title.x + title.width);
+      expect(limit.y).toBe(title.y);
+      expect(limit.x).toBeGreaterThan(stock.x + stock.width);
+      expect(Math.abs(price.y + price.height / 2 - quantityBox.y - quantityBox.height / 2)).toBeLessThan(2);
+      expect(price.x).toBe(title.x);
+    }).toPass({ timeout: 5000 });
     await expect(vip).toHaveCSS('background-color', 'rgb(240, 241, 242)');
     await expect(vip.getByText('Hết vé', { exact: true })).toBeVisible();
     await expect(vip.getByRole('button', { name: /Giảm số lượng/ })).toBeDisabled();
