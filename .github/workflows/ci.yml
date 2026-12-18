@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Frontend CI/CD
 'on':
   pull_request:
     branches:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 concurrency:
   group: frontend-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   secret-scan:
     name: FE secret scan
@@ -162,6 +162,14 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: .ci-backend/pom.xml
+      - name: Cache Maven Wrapper distribution
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: ~/.m2/wrapper/dists
+          key: maven-wrapper-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.ci-backend/.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Prepare Maven Wrapper
+        working-directory: .ci-backend
+        run: bash ../.github/scripts/prepare_maven_wrapper.sh
       - name: Install browser dependencies
         run: |
           npm ci
@@ -219,3 +227,56 @@ jobs:
             test-results/
             backend.log
           retention-days: 14
+  deploy:
+    name: Deploy FE to Vercel
+    needs: [secret-scan, lint-build, playwright]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check that the commit is still the head of develop
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq '.object.sha')
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "An updated develop commit is available. Skipping this deployment."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: steps.candidate.outputs.current == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.candidate.outputs.current == 'true'
+        with:
+          node-version: '22'
+      - name: Deploy the tested commit to Vercel Production
+        if: steps.candidate.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: '1'
+        run: |
+          for key in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing Vercel configuration: $key"
+              exit 1
+            fi
+          done
+          deployment_url=$(npx --yes vercel@69.5.0 deploy --prod --yes --token "$VERCEL_TOKEN")
+          echo "Vercel Production deployment for $GITHUB_SHA: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify the public website
+        if: steps.candidate.outputs.current == 'true'
+        run: |
+          curl --fail --silent --show-error --location --retry 6 --retry-all-errors \
+            --retry-delay 5 --max-time 10 --output "$RUNNER_TEMP/frontend-smoke.html" \
+            'https://natfuticket.phucng.dev/'
+          if ! grep -Fq '<title>NATFU Ticket</title>' "$RUNNER_TEMP/frontend-smoke.html"; then
+            echo '::error::The public website returned an unexpected page.'
+            exit 1
+          fi
