@@ -1,10 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AppLink from '../../components/common/AppLink.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Header from '../../components/layout/Header.jsx';
 import Footer from '../../components/layout/Footer.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
 import BookingDetails from '../../components/booking/BookingDetails.jsx';
+import BookingCaptchaDialog from '../../components/booking/BookingCaptchaDialog.jsx';
 import BookingTicketCard from './BookingTicketCard.jsx';
 import CheckoutSeatMap from './CheckoutSeatMap.jsx';
 import useCheckout from '../../hooks/useCheckout.js';
@@ -223,6 +225,7 @@ function TicketSelection({ checkout: c, mapImage }) {
 
 export default function CheckoutPage() {
   const c = useCheckout();
+  const navigate = useNavigate();
   const mapImage = c.step === 1 && !c.booking && c.event?.images.find((image) => image.type === 'SEAT_MAP' && image.url);
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -264,7 +267,17 @@ export default function CheckoutPage() {
           ) : (
             c.event && (
               <>
-                <form
+                {(c.needsCaptcha || c.captchaOpen) && c.showId && (
+                  <BookingCaptchaDialog
+                    showId={c.showId}
+                    onVerified={c.verifyCaptcha}
+                    onClose={() => {
+                      if (c.needsCaptcha) navigate('/chi-tiet-su-kien?slug=' + encodeURIComponent(c.event.slug));
+                      else c.closeCaptcha();
+                    }}
+                  />
+                )}
+                {(!c.needsCaptcha || !c.showId) && <form
                   onSubmit={c.step === 1 ? continueToInformation : c.submit}
                   className="overflow-hidden rounded-2xl border border-[#E2DED5] bg-white"
                   aria-label={c.step === 1 ? 'Chọn vé' : 'Thông tin người mua'}
@@ -290,7 +303,7 @@ export default function CheckoutPage() {
                       </>
                     )}
                   </fieldset>
-                </form>
+                </form>}
                 {c.uncertain && (
                   <button type="button" className={buttonClass} disabled={c.busy} onClick={() => c.submit()}>
                     Kiểm tra lại đơn

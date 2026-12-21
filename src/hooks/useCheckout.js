@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import useAuthSession from './useAuthSession.js';
 import { fetchEventDetail } from '../services/eventDetails.js';
 import { getJson } from '../services/api.js';
@@ -9,6 +9,7 @@ import { createBooking, fetchBooking, findBookingRequest } from '../services/boo
 export default function useCheckout() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { user, authLoading } = useAuthSession();
   const slug = params.get('slug') || '';
   const code = params.get('booking') || '';
@@ -23,9 +24,19 @@ export default function useCheckout() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [uncertain, setUncertain] = useState(false);
+  const [localGrant, setLocalGrant] = useState(null);
+  const [captchaOpen, setCaptchaOpen] = useState(false);
   const sending = useRef(false);
   const storageKey = 'natfu.booking-attempt.' + user?.accountId;
   const [now, setNow] = useState(Date.now);
+  const grant = [localGrant, state?.captchaGrant].find(
+    (item) => item?.slug === slug && item.accountId === user?.accountId,
+  );
+  function verifyCaptcha(nextGrant) {
+    setLocalGrant({ ...nextGrant, slug, accountId: user.accountId });
+    setCaptchaOpen(false);
+    setError('');
+  }
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -176,12 +187,20 @@ export default function useCheckout() {
         result = await findBookingRequest(attempt.key);
       } catch (e) {
         if (e.status !== 404) throw e;
-        result = await createBooking(attempt.key, attempt.request);
+        if (!grant || grant.expiresAt <= Date.now()) {
+          setCaptchaOpen(true);
+          return;
+        }
+        result = await createBooking(attempt.key, attempt.request, grant.token);
       }
       sessionStorage.removeItem(storageKey);
       setUncertain(false);
       navigate('/thanh-toan?booking=' + encodeURIComponent(result.bookingCode), { replace: true });
     } catch (e) {
+      if (e.status === 422) {
+        setCaptchaOpen(true);
+        return;
+      }
       setError(e.message);
       setUncertain(!e.status || e.status >= 500);
     } finally {
@@ -222,5 +241,9 @@ export default function useCheckout() {
     submit,
     uncertain,
     user,
+    needsCaptcha: !grant && !uncertain,
+    captchaOpen,
+    closeCaptcha: () => setCaptchaOpen(false),
+    verifyCaptcha,
   };
 }

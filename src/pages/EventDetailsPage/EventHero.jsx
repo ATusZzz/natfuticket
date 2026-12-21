@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
+import BookingCaptchaDialog from '../../components/booking/BookingCaptchaDialog.jsx';
 import { formatVND } from '../../utils/classes.js';
 import { eventBookingUnavailableReason, findBookableShow, formatShowTime } from '../../utils/eventDetails.js';
 
@@ -9,6 +10,7 @@ export default function EventHero({ event }) {
   const navigate = useNavigate();
   const { user, authLoading } = useAuthSession();
   const [now, setNow] = useState(Date.now);
+  const [captchaShowId, setCaptchaShowId] = useState(null);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -88,7 +90,10 @@ export default function EventHero({ event }) {
                 type="button"
                 disabled={authLoading || Boolean(bookingStatus)}
                 aria-describedby={bookingStatus ? 'event-booking-status' : undefined}
-                onClick={() => navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug))}
+                onClick={() => {
+                  if (!user) navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug));
+                  else setCaptchaShowId(bookableShow.id);
+                }}
                 className="disabled:cursor-not-allowed disabled:bg-[#899199] disabled:hover:bg-[#899199] vv-cta-text inline-flex items-center gap-2 rounded-full bg-[#C94932] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932] focus-visible:ring-offset-2"
               >
                 <Icon className="material-symbols-outlined text-lg" aria-hidden="true">
@@ -108,6 +113,18 @@ export default function EventHero({ event }) {
           )}
         </div>
       </div>
+      {captchaShowId && (
+        <BookingCaptchaDialog
+          showId={captchaShowId}
+          onClose={() => setCaptchaShowId(null)}
+          onVerified={(grant) => {
+            setCaptchaShowId(null);
+            navigate('/thanh-toan?slug=' + encodeURIComponent(event.slug), {
+              state: { captchaGrant: { ...grant, slug: event.slug, accountId: user.accountId } },
+            });
+          }}
+        />
+      )}
     </section>
   );
 }
