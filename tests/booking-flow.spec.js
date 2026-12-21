@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { detailFixture } from './fixtures/eventDetail.js';
+import { mockBookingCaptcha } from './fixtures/turnstile.js';
 
 const customer = {
   accountId: 4,
@@ -35,6 +36,7 @@ function order() {
   };
 }
 test.beforeEach(async ({ page }) => {
+  await mockBookingCaptcha(page);
   await page.clock.install({ time: new Date('2026-11-18T05:00:00Z') });
   await page.route('**/api/auth/me', (route) => route.fulfill({ json: customer }));
   await page.route('**/api/auth/csrf', (route) =>
@@ -44,6 +46,53 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/platform-config', (route) =>
     route.fulfill({ json: { platformFeePercent: 5, maxTicketsPerOrder: 10, ticketHoldMinutes: 15 } }),
   );
+});
+
+test('booking waits for CAPTCHA and preserves buyer details when verification expires', async ({ page }) => {
+  await mockBookingCaptcha(page, { manual: true, expiresInSeconds: 10 });
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  await page.getByRole('button', { name: 'Mua vé ngay', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Xác minh trước khi đặt vé' });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/chi-tiet-su-kien/);
+  await dialog.getByRole('button', { name: 'Xác minh CAPTCHA' }).click();
+  await expect(page).toHaveURL(/thanh-toan\?slug=/);
+  const quantity = page.getByRole('spinbutton', { name: 'Số lượng GA Standing', exact: true });
+  await quantity.fill('1');
+  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click();
+  const email = page.getByRole('textbox', { name: 'Email liên hệ' });
+  await email.fill('another@example.invalid');
+  await page.route('**/api/bookings/by-request/*', (route) => route.fulfill({ status: 404, json: {} }));
+  let posts = 0;
+  await page.route('**/api/bookings', (route) => {
+    expect(route.request().headers()['x-booking-captcha']).toBe('test-booking-grant');
+    expect(route.request().postDataJSON().contactEmail).toBe('another@example.invalid');
+    posts++;
+    return route.fulfill({ json: order() });
+  });
+  await page.route('**/api/bookings/NATFU-TEST-1', (route) => route.fulfill({ json: order() }));
+  await page.clock.fastForward(11000);
+  const submit = page.getByRole('button', { name: 'Thanh toán', exact: true });
+  await submit.click();
+  await expect(dialog).toBeVisible();
+  expect(posts).toBe(0);
+  await dialog.getByRole('button', { name: 'Xác minh CAPTCHA' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(email).toHaveValue('another@example.invalid');
+  await submit.click();
+  await expect(page).toHaveURL(/booking=NATFU-TEST-1/);
+  expect(posts).toBe(1);
+});
+
+test('direct checkout URL requires CAPTCHA before allowing ticket selection', async ({ page }) => {
+  await mockBookingCaptcha(page, { manual: true });
+  await page.goto('/thanh-toan?slug=natfu-live-concert');
+  const dialog = page.getByRole('dialog', { name: 'Xác minh trước khi đặt vé' });
+  const form = page.getByRole('form', { name: 'Chọn vé' });
+  await expect(dialog).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Xác minh CAPTCHA' }).click();
+  await expect(form).toBeVisible();
 });
 async function selectTicket(page) {
   await page.goto('/thanh-toan?slug=natfu-live-concert');
