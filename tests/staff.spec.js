@@ -64,6 +64,16 @@ async function mockGate(page, { role = 'STAFF', slots = shows, denied = false } 
   return { submissions, calls };
 }
 
+test('Staff header links directly to check-in without customer or event creation links', async ({ page }) => {
+  await mockGate(page);
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  await expect(nav.getByRole('link')).toHaveText(['Khám phá', 'Soát vé']);
+  await nav.getByRole('link', { name: 'Soát vé' }).click();
+  await expect(page).toHaveURL(/\/soat-ve$/);
+  await expect(page.getByRole('heading', { name: 'Đêm nhạc Sài Gòn' })).toBeVisible();
+});
+
 test('Staff login opens assigned event only and requires a show before scanning', async ({ page }) => {
   const { submissions, calls } = await mockGate(page);
   await page.goto('/dang-nhap');
