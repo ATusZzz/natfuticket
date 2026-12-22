@@ -433,12 +433,6 @@ export default function EventPaymentInfoModal({ event, onClose, onSync }) {
                     noValidate
                     className="mt-4 space-y-4"
                   >
-                    {!paymentInfo && (
-                      <p className="rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2.5 text-xs leading-5 text-[#414A52]">
-                        Vui lòng nhập chính xác thông tin tài khoản ngân hàng để NATFU Ticket thực hiện đối soát và thanh toán doanh thu cho sự kiện này.
-                      </p>
-                    )}
-
                     {payout?.status === 'REJECTED' && (
                       <p className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-900">
                         Phiếu đối soát hiện cần kiểm tra lại. Sau khi bạn cập nhật thông tin tài khoản, bộ phận quản trị sẽ xem xét và mở lại phiếu.
@@ -490,9 +484,6 @@ export default function EventPaymentInfoModal({ event, onClose, onSync }) {
                         aria-invalid={Boolean(fieldErrors.accountHolderName)}
                         className="mt-1.5 w-full rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2.5 text-sm text-[#20252B] placeholder:text-[#68727C] focus:border-[#C94932] focus:outline-none focus:ring-1 focus:ring-[#C94932]"
                       />
-                      <p className="mt-1 text-xs text-[#68727C]">
-                        Nhập đúng tên chủ tài khoản ngân hàng (hỗ trợ tiếng Việt có dấu).
-                      </p>
                       {fieldErrors.accountHolderName && (
                         <p role="alert" className="mt-1 text-xs font-medium text-red-700">
                           {fieldErrors.accountHolderName}
@@ -521,9 +512,6 @@ export default function EventPaymentInfoModal({ event, onClose, onSync }) {
                         aria-invalid={Boolean(fieldErrors.accountNumber)}
                         className="mt-1.5 w-full rounded-xl border border-[#E2DED5] bg-white px-3.5 py-2.5 font-mono text-sm text-[#20252B] placeholder:font-sans placeholder:text-[#68727C] focus:border-[#C94932] focus:outline-none focus:ring-1 focus:ring-[#C94932]"
                       />
-                      <p className="mt-1 text-xs text-[#68727C]">
-                        Chỉ nhập chữ số 0-9, không khoảng trắng hoặc ký tự đặc biệt (giữ nguyên số 0 ở đầu nếu có).
-                      </p>
                       {fieldErrors.accountNumber && (
                         <p role="alert" className="mt-1 text-xs font-medium text-red-700">
                           {fieldErrors.accountNumber}
