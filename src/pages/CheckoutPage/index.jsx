@@ -314,7 +314,7 @@ export default function CheckoutPage() {
           )}
         </div>
       </main>
-      <Footer variant="thanh_toan" />
+      <Footer variant="thanh_toan" config={c.config} loading={c.loading} />
     </PageShell>
   );
 }
