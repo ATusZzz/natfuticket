@@ -5,5 +5,6 @@ export const adminItems = [
   { label: 'Người dùng & vai trò', to: '/quan-ly-nguoi-dung', icon: 'group' },
   { label: 'Quản lý banner', to: '/quan-ly-banner', icon: 'ad_units' },
   { label: 'Doanh thu nền tảng', to: '/bao-cao-doanh-thu', icon: 'query_stats' },
+  { label: 'Đối soát & thanh toán', to: '/doi-soat-thanh-toan', icon: 'account_balance' },
   { label: 'Cấu hình hệ thống', to: '/cau-hinh-he-thong', icon: 'tune' },
 ];

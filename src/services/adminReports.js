@@ -1,7 +1,7 @@
 import { adminQuery } from './adminApi.js';
 import { ApiError, TECHNICAL_ERROR_MESSAGE, fetchApi, readResponse } from './api.js';
 
-function saveCsv(blob, name) {
+export function saveCsv(blob, name) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
