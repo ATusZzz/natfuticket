@@ -51,7 +51,7 @@ function UserActionDialog({ target, onClose, onSaved }) {
           {target.kind === 'role' && (
             <AdminField label="Vai trò mới">
               <select value={role} onChange={(event) => setRole(event.target.value)}>
-                {ROLES.map((value) => (
+                {ROLES.filter((value) => value !== 'STAFF').map((value) => (
                   <option key={value}>{value}</option>
                 ))}
               </select>
@@ -177,7 +177,8 @@ export default function AdminUsersPage() {
                           <button
                             type="button"
                             className="secondary"
-                            disabled={user.id === currentUser.accountId}
+                            disabled={user.id === currentUser.accountId || user.role === 'STAFF'}
+                            title={user.role === 'STAFF' ? 'Tài khoản nhân viên gắn với một sự kiện' : undefined}
                             onClick={() => setTarget({ user, kind: 'role' })}
                           >
                             Đổi vai trò

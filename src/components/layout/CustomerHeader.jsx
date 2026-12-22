@@ -15,6 +15,7 @@ const discoveryLink = {
 
 const createLink = { id: 'tao-su-kien', label: 'Tạo sự kiện', to: '/tao-su-kien?step=info', paths: ['/tao-su-kien'] };
 const ticketsLink = { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-toi', paths: ['/ve-cua-toi', '/ticket-qr'] };
+const checkInLink = { id: 'soat-ve', label: 'Soát vé', to: '/soat-ve', paths: ['/soat-ve'] };
 
 export default function CustomerHeader() {
   const { pathname } = useLocation();
@@ -23,6 +24,7 @@ export default function CustomerHeader() {
   const visibleLinks = [discoveryLink];
   if (!authLoading && (!user || EVENT_AUTHOR_ROLES.includes(user.role))) visibleLinks.push(createLink);
   if (user?.role === 'CUSTOMER') visibleLinks.push(ticketsLink);
+  if (user?.role === 'STAFF') visibleLinks.push(checkInLink);
   return (
     <header
       data-customer-header
