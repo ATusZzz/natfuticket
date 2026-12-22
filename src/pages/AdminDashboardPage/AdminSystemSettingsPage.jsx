@@ -9,7 +9,6 @@ const FIELDS = [
   ['ticketHoldMinutes', 'Thời gian giữ vé (phút)', 'number', 5, 60],
   ['maxTicketsPerOrder', 'Số vé tối đa mỗi đơn', 'number', 1, 20],
   ['platformFeePercent', 'Phí nền tảng (%)', 'number', 0, 30],
-  ['refundDeadlineHours', 'Thời hạn yêu cầu hoàn tiền (giờ)', 'number', 0, 720],
   ['platformName', 'Tên nền tảng', 'text'],
   ['supportEmail', 'Email hỗ trợ', 'email'],
   ['supportPhone', 'Hotline hỗ trợ', 'tel'],
@@ -28,13 +27,15 @@ export default function AdminSystemSettingsPage() {
   }, [resource.data]);
   async function submit(event) {
     event.preventDefault();
-    const request = Object.fromEntries(
-      [...FIELDS.map(([key]) => key), 'version', 'enableRefunds', 'maintenanceMode'].map((key) => [
-        key,
-        form[key],
-      ]),
-    );
-    const result = await action.run(() => saveSettings({ ...request, reason }));
+    const request = {
+      ...Object.fromEntries(FIELDS.map(([key]) => [key, form[key]])),
+      maintenanceMode: form.maintenanceMode,
+      version: snapshot.version,
+      enableRefunds: snapshot.enableRefunds,
+      refundDeadlineHours: snapshot.refundDeadlineHours,
+      reason,
+    };
+    const result = await action.run(() => saveSettings(request));
     if (result.ok) {
       setForm(result.data);
       setSnapshot(result.data);
@@ -79,15 +80,23 @@ export default function AdminSystemSettingsPage() {
                   </AdminField>
                 ))}
               </div>
+              <section aria-label="Yêu cầu hoàn tiền của khách hàng">
+                <h3>Yêu cầu hoàn tiền của khách hàng (chỉ đọc)</h3>
+                <div className="admin-grid">
+                  <AdminField label="Thời hạn yêu cầu hoàn tiền (giờ)">
+                    <input type="number" readOnly value={snapshot.refundDeadlineHours} />
+                  </AdminField>
+                  <label>
+                    <input type="checkbox" checked={snapshot.enableRefunds} disabled />{' '}
+                    Cho phép khách hàng yêu cầu hoàn tiền
+                  </label>
+                </div>
+                <p className="admin-muted">
+                  Các giá trị này chưa áp dụng cho yêu cầu hoàn vé của khách hàng. Hệ thống vẫn xử lý
+                  hoàn tiền tự động khi hủy sự kiện hoặc thanh toán trùng.
+                </p>
+              </section>
               <div className="admin-actions">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={form.enableRefunds}
-                    onChange={(event) => setForm({ ...form, enableRefunds: event.target.checked })}
-                  />{' '}
-                  Cho phép hoàn tiền
-                </label>
                 <label>
                   <input
                     type="checkbox"
@@ -109,8 +118,7 @@ export default function AdminSystemSettingsPage() {
                 />
               </AdminField>
               <p className="admin-muted">
-                Lưu tham số vận hành dùng chung cho đặt vé, hoàn tiền và thông tin nền tảng. Các
-                giao dịch đã ghi nhận giữ nguyên dữ liệu lịch sử.
+                Thay đổi cấu hình không làm thay đổi dữ liệu giao dịch đã ghi nhận.
               </p>
               <div className="admin-actions">
                 <button

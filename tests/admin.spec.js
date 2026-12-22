@@ -153,6 +153,34 @@ test('settings save real response version and survive reload', async ({ page }) 
 });
 
 
+for (const [enableRefunds, refundDeadlineHours] of [[false, 0], [true, 720]]) {
+  test(`settings preserve read-only refund policy (${refundDeadlineHours} hours)`, async ({ page }) => {
+    const state = await mockAdmin(page);
+    Object.assign(state.settings, { enableRefunds, refundDeadlineHours, version: 7 });
+    await page.goto('/cau-hinh-he-thong');
+    const policy = page.getByLabel('Cho phép khách hàng yêu cầu hoàn tiền');
+    const deadline = page.getByLabel('Thời hạn yêu cầu hoàn tiền (giờ)');
+    await expect(policy).toBeDisabled();
+    await expect(policy).toBeChecked({ checked: enableRefunds });
+    await expect(deadline).not.toBeEditable();
+    await expect(deadline).toHaveValue(String(refundDeadlineHours));
+    const email = page.getByLabel('Email hỗ trợ');
+    await email.fill('other@test.invalid');
+    await page.getByRole('button', { name: 'Khôi phục giá trị đã tải' }).click();
+    await expect(email).toHaveValue('support@test.invalid');
+    await email.fill('new@test.invalid');
+    await page.getByLabel('Lý do cập nhật').fill('Đổi email hỗ trợ');
+    await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Đã lưu thay đổi.');
+    expect(state.writes[0].data).toMatchObject({
+      version: 7, enableRefunds, refundDeadlineHours, supportEmail: 'new@test.invalid',
+    });
+    await page.reload();
+    await expect(deadline).toHaveValue(String(refundDeadlineHours));
+    await expect(policy).toBeChecked({ checked: enableRefunds });
+  });
+}
+
 test('Admin chọn ảnh bìa sự kiện rồi gỡ slide cuối', async ({ page }) => {
   const state = await mockAdmin(page);
   await page.goto('/quan-ly-banner');
