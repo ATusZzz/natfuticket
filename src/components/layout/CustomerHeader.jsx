@@ -23,7 +23,9 @@ const ticketsLink = { id: 've-cua-toi', label: 'Vé của tôi', to: '/ve-cua-to
 export default function CustomerHeader() {
   const { pathname } = useLocation();
   const { user } = useAuthSession();
-  const visibleLinks = user?.role === 'CUSTOMER' ? [...links, ticketsLink] : links;
+  const visibleLinks = user?.role === 'STAFF'
+    ? [discoveryLink, { id: 'soat-ve', label: 'Soát vé', to: '/soat-ve', paths: ['/soat-ve'] }]
+    : user?.role === 'CUSTOMER' ? [...links, ticketsLink] : links;
   return (
     <header
       data-customer-header

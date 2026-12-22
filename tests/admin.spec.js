@@ -78,7 +78,8 @@ test('backend role error keeps dialog and leaves user unchanged', async ({ page 
     .getByRole('button', { name: 'Đổi vai trò' })
     .click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Vai trò mới').selectOption('STAFF');
+  await expect(dialog.getByLabel('Vai trò mới').getByRole('option', { name: 'STAFF' })).toHaveCount(0);
+  await dialog.getByLabel('Vai trò mới').selectOption('ORGANIZER');
   await dialog.getByLabel('Lý do thay đổi').fill('Test lỗi');
   await dialog.getByRole('button', { name: 'Xác nhận', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Không thể thay đổi vai trò tài khoản này.');
@@ -100,7 +101,7 @@ test('pending account mutation blocks duplicate submissions', async ({ page }) =
     .getByRole('button', { name: 'Đổi vai trò' })
     .click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Vai trò mới').selectOption('STAFF');
+  await dialog.getByLabel('Vai trò mới').selectOption('ORGANIZER');
   await dialog.getByLabel('Lý do thay đổi').fill('Test chống gửi lặp');
   await dialog.getByRole('button', { name: 'Xác nhận', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Đang lưu...' })).toBeDisabled();

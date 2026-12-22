@@ -94,7 +94,7 @@ test('NATFU branding and shared user menu on every existing header/footer', asyn
     if (screen.page !== 'giao_dien_mobile') {
       await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
       await expect(page.getByRole('menuitem')).toHaveCount(
-        role ? (role === 'STAFF' ? 3 : 4) : 1,
+        role ? 4 : 1,
       );
       await expect(
         page.getByRole('menuitem', { name: role ? 'Đăng xuất' : 'Đăng nhập', exact: true }),

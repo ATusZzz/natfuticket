@@ -132,7 +132,11 @@ export default function useAuth() {
           },
         });
       } else {
-        await refreshUser();
+        const signedIn = await refreshUser();
+        if (signedIn?.role === 'STAFF') {
+          if (mountedRef.current) navigate('/soat-ve', { replace: true });
+          return;
+        }
         const returnTo = location.state?.returnTo;
         const target = typeof returnTo === 'string' && /^\/(thanh-toan|ve-cua-toi)(?:[?#]|$)/.test(returnTo) ? returnTo : '/home';
         if (mountedRef.current) navigate(target, { replace: true });

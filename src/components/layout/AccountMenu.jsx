@@ -19,7 +19,9 @@ export default function AccountMenu({ className = '', buttonClassName = '' }) {
       ? { label: 'Quản lý sự kiện', to: '/tong-quan-btc', icon: 'event' }
       : user?.role === 'ADMIN'
         ? { label: 'Quản trị', to: '/tong-quan-admin', icon: 'admin_panel_settings' }
-        : null;
+        : user?.role === 'STAFF'
+          ? { label: 'Soát vé', to: '/soat-ve', icon: 'qr_code_scanner' }
+          : null;
   const [open, setOpen] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [logoutError, setLogoutError] = useState('');
