@@ -429,7 +429,7 @@ test('revenue presets use Vietnam dates, omit future days and handle empty repor
   await page.getByRole('button', { name: 'Tháng hiện tại' }).click();
   await expect(page.getByText('Không có thanh toán thành công trong kỳ.')).toBeVisible();
   await expect(page.getByText('Chưa có giao dịch trong kỳ.')).toBeVisible();
-  await expect(page.getByText('Không có sự kiện phát sinh giao dịch trong kỳ.')).toBeVisible();
+  await expect(page.getByText('Không có thanh toán, phí hoặc khoản chuyển tiền trong kỳ.')).toBeVisible();
   await expect(slots).toHaveCount(0);
 });
 
@@ -510,6 +510,8 @@ test('revenue displays fees, method shares and filters event reconciliation loca
   await page.goto('/bao-cao-doanh-thu');
   await expectTwoRowsOfThree(page);
   const kpis = page.locator('.revenue-kpis');
+  await expect(kpis).toContainText('Chênh lệch trong kỳ');
+  await expect(page.getByText(/Chênh lệch có thể âm/)).toBeVisible();
   for (const text of ['-100.000', '+12,25%', '-5%', 'Doanh thu thực nền tảng', 'Net GMV']) {
     await expect(kpis).toContainText(text);
   }
@@ -525,7 +527,9 @@ test('revenue displays fees, method shares and filters event reconciliation loca
   await page.setViewportSize({ width: 390, height: 844 });
   const table = page.getByRole('table', { name: 'Doanh thu & Đối soát theo sự kiện' });
   const search = page.getByRole('searchbox', { name: /Tìm theo tên sự kiện/ });
+  await expect(table).toContainText('-285.000');
   await search.fill('dong xanh');
+  await expect(page.getByText(/Bộ lọc chỉ áp dụng cho bảng/)).toBeVisible();
   await expect(table).toContainText('Workshop');
   await expect(table).not.toContainText('Đêm nhạc');
   await page.getByLabel('Trạng thái đối soát').selectOption('PENDING_PAYOUT');

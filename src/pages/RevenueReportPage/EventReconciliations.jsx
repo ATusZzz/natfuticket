@@ -5,8 +5,8 @@ import Icon from '../../components/common/Icon.jsx';
 const statuses = {
   WAITING_EVENT_END: 'Chờ kết thúc',
   PENDING_PAYOUT: 'Chờ thanh toán',
-  SETTLED: 'Đã đối soát',
-  NEGATIVE_BALANCE: 'Số dư âm',
+  SETTLED: 'Cân bằng trong kỳ',
+  NEGATIVE_BALANCE: 'Chênh lệch âm',
   CANCELLED: 'Đã hủy',
 };
 const pageSize = 10;
@@ -14,7 +14,7 @@ const moneyColumns = {
   netGmv: 'Net GMV',
   platformRevenue: 'Doanh thu nền tảng',
   paidToOrganizer: 'Đã chuyển Organizer',
-  pendingPayout: 'Còn phải trả',
+  pendingPayout: 'Chênh lệch trong kỳ',
 };
 
 function normalize(value) {
@@ -68,11 +68,14 @@ export default function EventReconciliations({ events = [] }) {
           </select>
         </div>
       </div>
+      {(term || status) && (
+        <p className="admin-muted">Bộ lọc chỉ áp dụng cho bảng. Các chỉ số phía trên vẫn tính trên toàn kỳ.</p>
+      )}
       {!results.length ? (
         <p role="status" className="admin-notice">
           {events.length
             ? 'Không tìm thấy sự kiện phù hợp với bộ lọc.'
-            : 'Không có sự kiện phát sinh giao dịch trong kỳ.'}
+            : 'Không có thanh toán, phí hoặc khoản chuyển tiền trong kỳ.'}
         </p>
       ) : (
         <div className="admin-table-scroll">

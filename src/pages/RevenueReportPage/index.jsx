@@ -76,6 +76,12 @@ export default function RevenueReportPage() {
       {report && (
         <>
           <RevenueMetrics report={report} />
+          {(report.pendingPayout < 0 || report.eventReconciliations?.some((row) => row.pendingPayout < 0)) && (
+            <p className="admin-muted">
+              Chênh lệch có thể âm khi phí hoặc tiền chuyển trong kỳ thuộc doanh thu kỳ trước.
+              Chỉ số này không thể hiện công nợ lũy kế.
+            </p>
+          )}
           <div className="report-analytics">
             <RevenueTrend report={report} period={period} onPeriod={setPeriod} buckets={buckets} />
             <PaymentMethods methods={report.paymentMethods} />
@@ -125,8 +131,8 @@ export default function RevenueReportPage() {
             <details className="admin-report-note">
               <summary>Cách tính đối soát</summary>
               <p>
-                Doanh thu thực nền tảng là phí ghi nhận khi tạo đối soát. Số còn phải trả bằng Net GMV trừ phí
-                và tiền đã chuyển. Số này có thể âm nếu có khoản chuyển cho doanh thu kỳ trước.
+                Chênh lệch trong kỳ bằng Net GMV trừ phí ghi nhận và tiền đã chuyển trong cùng kỳ.
+                Bảng theo sự kiện bao gồm cả sự kiện chỉ phát sinh phí hoặc chuyển tiền.
               </p>
               <p>
                 Bảng hiển thị tối đa 100 hồ sơ gần nhất. Tổng phí tính trên toàn bộ hồ sơ tạo trong kỳ, trừ hồ
