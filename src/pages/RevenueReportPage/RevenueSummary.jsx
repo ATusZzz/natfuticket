@@ -52,7 +52,7 @@ export function RevenueMetrics({ report }) {
       <AdminMetric icon="account_balance" label="Đã chuyển Organizer" amount={report.paidOutAmount} />
       <AdminMetric
         icon="schedule"
-        label="Chờ đối soát / Cần trả Organizer"
+        label="Chênh lệch trong kỳ"
         amount={report.pendingPayout}
         count={report.pendingPayout == null ? '—' : undefined}
       />

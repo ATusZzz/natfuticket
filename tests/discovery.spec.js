@@ -446,3 +446,36 @@ test('home and results have consistent branding, responsive grids and no page ov
     }
   }
 });
+
+test('footer displays public email and phone as plain text', async ({ page }) => {
+  await page.route('**/api/platform-config', (route) =>
+    route.fulfill({
+      json: {
+        platformName: 'NATFU Live',
+        supportEmail: 'hotro@example.invalid',
+        supportPhone: '+84 (28) 1234-5678',
+      },
+    }),
+  );
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer.getByRole('link', { name: 'NATFU Live — Trang chủ' })).toHaveAttribute('href', '/');
+  await expect(footer).toContainText('© 2026 NATFU Live');
+  await expect(footer.getByText('hotro@example.invalid')).toBeVisible();
+  await expect(footer.getByText('+84 (28) 1234-5678')).toBeVisible();
+  await expect(footer.getByRole('link')).toHaveCount(1);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await footer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+});
+
+test('footer keeps the default name when public settings are unavailable', async ({ page }) => {
+  await page.route('**/api/platform-config', (route) => route.fulfill({ status: 503, json: {} }));
+  const response = page.waitForResponse('**/api/platform-config');
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await footer.scrollIntoViewIfNeeded();
+  await response;
+  await expect(footer.getByRole('link', { name: 'NATFU Ticket — Trang chủ' })).toBeVisible();
+  await expect(footer.locator('.site-footer-contact')).toHaveCount(0);
+});

@@ -1,0 +1,92 @@
+.admin-settings fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.admin-settings .settings-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.admin-settings .settings-maintenance,
+.admin-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-settings .settings-maintenance {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--vv-border);
+  justify-content: space-between;
+}
+.admin-settings small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 4px;
+  color: #626d78;
+}
+.admin-settings input[type='checkbox'] {
+  appearance: none;
+  border: 0;
+  flex: 0 0 46px;
+  height: 26px;
+  border-radius: 16px;
+  background: #79848f;
+  cursor: pointer;
+  padding: 3px;
+}
+.admin-settings input[type='checkbox']::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 160ms ease;
+}
+.admin-settings .settings-maintenance input[type='checkbox']:checked {
+  background: var(--vv-accent);
+}
+.admin-settings input:checked::before {
+  transform: translateX(20px);
+}
+.admin-settings summary::-webkit-details-marker {
+  display: none;
+}
+.admin-settings summary span:first-child {
+  color: var(--vv-accent-strong);
+  padding: 7px;
+  background: var(--vv-accent-soft);
+  border-radius: 10px;
+  font-size: 21px;
+}
+.admin-settings summary span:last-child {
+  margin-left: auto;
+}
+.admin-settings details[open] summary span:last-child {
+  transform: rotate(180deg);
+}
+.admin-settings details .settings-fields {
+  margin-top: 16px;
+}
+.admin-settings .admin-actions {
+  justify-content: flex-end;
+  margin: 16px 0 0;
+}
+@media (max-width: 900px) {
+  .admin-settings .settings-fields {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .admin-settings .admin-actions button {
+    width: 100%;
+  }
+}
