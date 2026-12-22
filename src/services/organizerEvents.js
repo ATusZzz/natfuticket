@@ -1,4 +1,42 @@
-import { getJson, postJson } from './api.js';
+import { getJson, postJson, putJson } from './api.js';
+
+export const PAYOUT_STATUS_META = {
+  NONE: {
+    code: null,
+    label: 'Chưa lập phiếu',
+    badgeClass: 'border-[#D5CFC2] bg-[#F0EEE8] text-[#414A52]',
+    dotClass: 'bg-[#68727C]',
+  },
+  PENDING: {
+    code: 'PENDING',
+    label: 'Chờ thanh toán',
+    badgeClass: 'border-amber-300 bg-amber-50 text-amber-900',
+    dotClass: 'bg-amber-500',
+  },
+  PROCESSING: {
+    code: 'PROCESSING',
+    label: 'Đang xử lý',
+    badgeClass: 'border-sky-300 bg-sky-50 text-sky-900',
+    dotClass: 'bg-sky-600',
+  },
+  COMPLETED: {
+    code: 'COMPLETED',
+    label: 'Đã thanh toán',
+    badgeClass: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+    dotClass: 'bg-emerald-600',
+  },
+  REJECTED: {
+    code: 'REJECTED',
+    label: 'Cần kiểm tra lại',
+    badgeClass: 'border-red-300 bg-red-50 text-red-900',
+    dotClass: 'bg-red-600',
+  },
+};
+
+export function getPayoutStatusMeta(status) {
+  if (!status) return PAYOUT_STATUS_META.NONE;
+  return PAYOUT_STATUS_META[status] || PAYOUT_STATUS_META.NONE;
+}
 
 export const EVENT_STATUS_META = {
   DRAFT: {
@@ -61,6 +99,21 @@ export const EVENT_STATUS_FILTERS = [
   { value: 'COMPLETED', label: 'Đã kết thúc' },
 ];
 
+const vietnamDay = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+export function checkInClosed(event, now = Date.now()) {
+  const end = Date.parse(event?.endedAt || event?.endDate);
+  return event?.status !== 'PUBLISHED' || event.canAccessPaymentInfo === true ||
+    event.canCheckIn === false || event.showCount === 0 || (Number.isFinite(end) && now >= end);
+}
+
+export function checkInDayStarted(startDate, now = Date.now()) {
+  const start = Date.parse(startDate);
+  return Number.isFinite(start) && vietnamDay.format(now) >= vietnamDay.format(start);
+}
+
 export function canCancelEventStatus(status) {
   return Boolean(status) && status !== 'COMPLETED' && status !== 'CANCELLED';
 }
@@ -68,6 +121,9 @@ export function canCancelEventStatus(status) {
 export function normalizeOrganizerEvent(item, index = 0) {
   const status = EVENT_STATUS_META[item?.status] ? item.status : 'PUBLISHED';
   const resolvedId = item?.id ?? item?.eventId ?? item?.slug ?? `event-${index + 1}`;
+  const canCancel =
+    typeof item?.canCancel === 'boolean' ? item.canCancel : canCancelEventStatus(status);
+  const canAccessPaymentInfo = item?.canAccessPaymentInfo === true;
   return {
     id: resolvedId,
     slug: item?.slug || String(resolvedId),
@@ -75,8 +131,14 @@ export function normalizeOrganizerEvent(item, index = 0) {
     thumbnailUrl: item?.thumbnailUrl || item?.bannerUrl || '',
     startDate: item?.startDate || item?.startTime || item?.date || null,
     endDate: item?.endDate || item?.endTime || null,
+    endedAt: item?.endedAt || null,
     timeLabel: item?.time || '',
     status,
+    canCancel,
+    canCheckIn: item?.canCheckIn,
+    canAccessPaymentInfo,
+    hasPaymentInfo: Boolean(item?.hasPaymentInfo),
+    payoutStatus: item?.payoutStatus || null,
     categoryName: item?.categoryName || item?.categoryLabel || 'Sự kiện',
     venueName: item?.venueName || item?.venue || 'Chưa cập nhật địa điểm',
     city: item?.city || '',
@@ -146,4 +208,18 @@ export async function deactivateEventStaff(event, accountId) { return postJson(`
 export async function resetEventStaffPassword(event, accountId, data) { return postJson(`/api/organizer/events/${encodeURIComponent(event.id)}/staff/${encodeURIComponent(accountId)}/reset-password`, data); }
 export async function fetchCheckInProgress(event, { signal } = {}) { return getJson(`/api/organizer/events/${encodeURIComponent(event.id)}/check-in-progress`, { signal }); }
 export async function checkInTicket(data) { return postJson('/api/check-in', data); }
+
+export async function fetchEventPaymentInfo(eventOrId, { signal } = {}) {
+  const eventId = typeof eventOrId === 'object' && eventOrId !== null ? eventOrId.id : eventOrId;
+  return getJson(`/api/organizer/events/${encodeURIComponent(eventId)}/payment-info`, { signal });
+}
+
+export async function updateEventPaymentInfo(eventOrId, payload) {
+  const eventId = typeof eventOrId === 'object' && eventOrId !== null ? eventOrId.id : eventOrId;
+  return putJson(`/api/organizer/events/${encodeURIComponent(eventId)}/payment-info`, {
+    bankName: String(payload?.bankName ?? '').trim(),
+    accountHolderName: String(payload?.accountHolderName ?? '').trim(),
+    accountNumber: String(payload?.accountNumber ?? '').trim(),
+  });
+}
 

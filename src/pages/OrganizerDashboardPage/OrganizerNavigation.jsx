@@ -172,7 +172,7 @@ export default function OrganizerNavigation() {
         </p>
         {'\n'}
         <p className={'font-body-sm text-body-sm text-on-surface-variant'}>
-          {'Tự động đối soát vào 23:59 mỗi thứ Sáu hàng tuần.'}
+          {'Xem thời điểm có thể lập phiếu trong mục Thông tin nhận tiền sau khi sự kiện kết thúc.'}
         </p>
         {'\n'}
       </div>

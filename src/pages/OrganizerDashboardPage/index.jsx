@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AppLink from '../../components/common/AppLink.jsx';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
@@ -12,6 +13,8 @@ import {
   EVENT_STATUS_FILTERS,
   EVENT_STATUS_META,
   canCancelEventStatus,
+  checkInClosed,
+  checkInDayStarted,
   cancelOrganizerEvent,
   fetchOrganizerEvents,
 } from '../../services/organizerEvents.js';
@@ -25,6 +28,7 @@ import EventBookingsModal from './EventBookingsModal.jsx';
 import CreateStaffModal from './CreateStaffModal.jsx';
 import StaffAccountsModal from './StaffAccountsModal.jsx';
 import CheckInProgressModal from './CheckInProgressModal.jsx';
+import EventPaymentInfoModal from './EventPaymentInfoModal.jsx';
 import metadata from './metadata.json';
 import css from '../../styles/generated/tong_quan_btc.css?inline';
 
@@ -80,31 +84,14 @@ function formatTableEventStart(event) {
   return { primary: dayStr, secondary: timeStr };
 }
 
-function isCheckInAvailable(event) {
-  if (!event?.startDate) {
-    return false;
-  }
-
-  const start = new Date(event.startDate);
-  if (Number.isNaN(start.getTime())) {
-    return false;
-  }
-
-  const vietnamDate = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return vietnamDate.format(new Date()) >= vietnamDate.format(start);
-}
-
 export default function OrganizerDashboardPage() {
   const { user } = useAuthSession();
+  const [searchParams, setSearchParams] = useSearchParams();
   const organizerDisplayName = user?.fullName?.trim() || user?.email || demoOrganizer.name;
   const organizerOwnerId = user?.id != null ? String(user.id) : demoOrganizer.id;
 
   const [events, setEvents] = useState([]);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -119,7 +106,10 @@ export default function OrganizerDashboardPage() {
   const [staffEvent, setStaffEvent] = useState(null);
   const [staffAccountsEvent, setStaffAccountsEvent] = useState(null);
   const [checkInProgressEvent, setCheckInProgressEvent] = useState(null);
+  const [paymentInfoEvent, setPaymentInfoEvent] = useState(null);
+  const [deepLinkNotice, setDeepLinkNotice] = useState('');
   const [draftRecord, setDraftRecord] = useState(null);
+  const handledDeepLinkRef = useRef('');
 
   // State cho UC[34] Hủy sự kiện (Cancel Event)
   const [cancelTarget, setCancelTarget] = useState(null);
@@ -168,6 +158,13 @@ export default function OrganizerDashboardPage() {
     setStaffEvent(null);
     setStaffAccountsEvent(null);
     setCheckInProgressEvent(null);
+    setPaymentInfoEvent(null);
+    if (searchParams.has('eventId') || searchParams.has('action')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('eventId');
+      next.delete('action');
+      setSearchParams(next, { replace: true });
+    }
     if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
       returnFocusEl.focus();
       setTimeout(() => {
@@ -207,6 +204,129 @@ export default function OrganizerDashboardPage() {
       cancelled = true;
       controller.abort();
     };
+  }, [refreshVersion]);
+
+  // The server decides eligibility. A timer only tells us when to request fresh flags.
+  useEffect(() => {
+    if (loading || loadError || paymentInfoEvent || cancelSubmitting) return;
+    const controller = new AbortController();
+    let timer;
+    let pending = false;
+    const refresh = async () => {
+      if (pending || controller.signal.aborted || document.hidden) return;
+      pending = true;
+      try {
+        const items = await fetchOrganizerEvents({ status: 'ALL', signal: controller.signal });
+        if (!controller.signal.aborted) {
+          setEvents(items);
+          setCancelTarget((target) =>
+            target && items.some((item) => item.id === target.id && item.canCancel) ? target : null,
+          );
+        }
+      } catch {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 30000);
+      } finally {
+        pending = false;
+      }
+    };
+    const now = Date.now();
+    const ends = events
+      .filter((item) => !item.canAccessPaymentInfo && ['PUBLISHED', 'COMPLETED'].includes(item.status))
+      .map((item) => Date.parse(item.endedAt))
+      .filter(Number.isFinite);
+    if (ends.length) {
+      const wait = Math.min(...ends) - now;
+      timer = setTimeout(refresh, wait <= 0 ? 30000 : Math.min(wait + 300, 2147483647));
+    }
+    const onReturn = () => {
+      if (!document.hidden) refresh();
+    };
+    document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener('pageshow', onReturn);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener('pageshow', onReturn);
+    };
+  }, [events, loading, loadError, paymentInfoEvent, cancelSubmitting]);
+
+  // Điều hướng trực tiếp từ email nhắc bổ sung thông tin nhận tiền (?eventId={id}&action=payment-info)
+  useEffect(() => {
+    const rawEventId = searchParams.get('eventId');
+    const action = searchParams.get('action');
+    if (action !== 'payment-info' || !rawEventId) {
+      handledDeepLinkRef.current = '';
+      return;
+    }
+    if (loading) return;
+
+    const key = `${rawEventId}:${action}`;
+    if (handledDeepLinkRef.current === key) return;
+    handledDeepLinkRef.current = key;
+
+    const clearDeepLinkParams = () => {
+      const next = new URLSearchParams(searchParams);
+      next.delete('eventId');
+      next.delete('action');
+      setSearchParams(next, { replace: true });
+    };
+
+    if (loadError) {
+      clearDeepLinkParams();
+      return;
+    }
+
+    const matched = events.find((item) => String(item.id) === String(rawEventId));
+    if (!matched) {
+      setDeepLinkNotice(
+        'Không tìm thấy sự kiện yêu cầu hoặc bạn không có quyền truy cập thông tin nhận tiền của sự kiện này.',
+      );
+      clearDeepLinkParams();
+      return;
+    }
+
+    if (!matched.canAccessPaymentInfo) {
+      setSelectedEventId(matched.id);
+      setDeepLinkNotice(
+        `Sự kiện "${matched.title}" chưa kết thúc hoặc không đủ điều kiện để truy cập thông tin nhận tiền.`,
+      );
+      clearDeepLinkParams();
+      return;
+    }
+
+    setDeepLinkNotice('');
+    setSelectedEventId(matched.id);
+    setPaymentInfoEvent(matched);
+  }, [loading, loadError, events, searchParams, setSearchParams]);
+
+  function closePaymentInfoModal() {
+    setPaymentInfoEvent(null);
+    if (searchParams.has('eventId') || searchParams.has('action')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('eventId');
+      next.delete('action');
+      setSearchParams(next, { replace: true });
+    }
+  }
+
+  const syncPaymentInfo = useCallback((updated) => {
+    if (!updated?.eventId) return;
+    setEvents((prev) =>
+      prev.map((item) =>
+        String(item.id) === String(updated.eventId)
+          ? {
+              ...item,
+              status: updated.eventStatus || item.status,
+              endedAt: updated.endedAt || item.endedAt,
+              canCancel: false,
+              canAccessPaymentInfo: true,
+              hasPaymentInfo: Boolean(updated.paymentInfo),
+              payoutStatus: updated.payout?.status || null,
+            }
+          : item,
+      ),
+    );
   }, []);
 
   useEffect(() => {
@@ -260,6 +380,20 @@ export default function OrganizerDashboardPage() {
           setCancelReason('');
           setCancelError('');
         }
+        return;
+      }
+
+      if (
+        paymentInfoEvent ||
+        ticketQuantityEvent ||
+        ticketSalesStatusEvent ||
+        eventRevenueEvent ||
+        eventStatisticsEvent ||
+        eventBookingsEvent ||
+        staffEvent ||
+        staffAccountsEvent ||
+        checkInProgressEvent
+      ) {
         return;
       }
 
@@ -359,7 +493,7 @@ export default function OrganizerDashboardPage() {
       setEvents((prev) =>
         prev.map((item) =>
           String(item.id) === String(cancelTarget.id)
-            ? { ...item, status: nextStatus }
+            ? { ...item, status: nextStatus, canCancel: false, canAccessPaymentInfo: false }
             : item,
         ),
       );
@@ -371,6 +505,12 @@ export default function OrganizerDashboardPage() {
       setCancelTarget(null);
       setCancelReason('');
     } catch (error) {
+      if (error?.status === 409) {
+        setCancelTarget(null);
+        setDeepLinkNotice(error.message || 'Trạng thái sự kiện đã thay đổi.');
+        setRefreshVersion((version) => version + 1);
+        return;
+      }
       setCancelError(
         error?.message ||
           'Không thể hủy sự kiện này. Vui lòng kiểm tra trạng thái sự kiện hoặc thử lại.',
@@ -387,7 +527,8 @@ export default function OrganizerDashboardPage() {
     selectedEvent && selectedEvent.totalTickets > 0
       ? Math.min(100, Math.round((selectedEvent.soldTickets / selectedEvent.totalTickets) * 100))
       : 0;
-  const checkInAvailable = isCheckInAvailable(selectedEvent);
+  const gateClosed = checkInClosed(selectedEvent);
+  const checkInAvailable = !gateClosed && checkInDayStarted(selectedEvent.startDate);
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -440,6 +581,29 @@ export default function OrganizerDashboardPage() {
                 type="button"
                 onClick={() => setActionSuccessMessage('')}
                 className="rounded-lg px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                Đóng
+              </Button>
+            </div>
+          )}
+
+          {deepLinkNotice && (
+            <div
+              id="organizer-deeplink-notice"
+              data-testid="organizer-deeplink-notice"
+              role="alert"
+              className="flex items-start justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 shadow-sm"
+            >
+              <div className="flex items-start gap-3">
+                <Icon className="material-symbols-outlined text-xl text-amber-700" aria-hidden="true">
+                  info
+                </Icon>
+                <p className="font-medium">{deepLinkNotice}</p>
+              </div>
+              <Button
+                type="button"
+                onClick={() => setDeepLinkNotice('')}
+                className="rounded-lg px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
               >
                 Đóng
               </Button>
@@ -597,7 +761,10 @@ export default function OrganizerDashboardPage() {
                     {visibleEvents.map((event) => {
                       const statusMeta =
                         EVENT_STATUS_META[event.status] || EVENT_STATUS_META.PUBLISHED;
-                      const canCancel = canCancelEventStatus(event.status);
+                      const canCancel =
+                        typeof event.canCancel === 'boolean'
+                          ? event.canCancel
+                          : canCancelEventStatus(event.status);
                       const timeParts = formatTableEventStart(event);
 
                       return (
@@ -694,7 +861,7 @@ export default function OrganizerDashboardPage() {
                                 <Button
                                   type="button"
                                   disabled
-                                  title="Sự kiện đã kết thúc hoặc đã bị hủy"
+                                  title="Sự kiện này không thể hủy"
                                   className="cursor-not-allowed rounded-lg border border-[#E2DED5] bg-[#F0EEE8] px-2.5 py-1.5 text-xs font-semibold text-[#68727C] opacity-60"
                                 >
                                   Hủy
@@ -891,11 +1058,25 @@ export default function OrganizerDashboardPage() {
                     ) : (
                       <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-4 py-2.5 text-center text-sm font-semibold text-[#68727C]">
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">schedule</Icon>
-                        Chưa đến ngày soát vé
+                        {gateClosed ? 'Đã đóng soát vé' : 'Chưa đến ngày soát vé'}
                       </span>
                     )}
 
-                    {canCancelEventStatus(selectedEvent.status) ? (
+                    {selectedEvent.canAccessPaymentInfo ? (
+                      <Button
+                        type="button"
+                        data-testid="panel-payment-info-btn"
+                        onClick={() => setPaymentInfoEvent(selectedEvent)}
+                        className="vv-cta-text inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C94932] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#A93624] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C94932]"
+                      >
+                        <Icon className="material-symbols-outlined text-base" aria-hidden="true">
+                          account_balance_wallet
+                        </Icon>
+                        Thông tin nhận tiền
+                      </Button>
+                    ) : (typeof selectedEvent.canCancel === 'boolean'
+                        ? selectedEvent.canCancel
+                        : canCancelEventStatus(selectedEvent.status)) ? (
                       <Button
                         type="button"
                         data-testid="panel-cancel-event-btn"
@@ -912,11 +1093,40 @@ export default function OrganizerDashboardPage() {
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">
                           block
                         </Icon>
-                        Sự kiện ở trạng thái {selectedStatusMeta.label} không thể hủy
+                        Sự kiện ở trạng thái {selectedStatusMeta.label}
                       </span>
                     )}
                   </div>
                 </div>
+
+                {selectedEvent.canAccessPaymentInfo && !selectedEvent.hasPaymentInfo &&
+                  (!selectedEvent.payoutStatus || selectedEvent.payoutStatus === 'REJECTED') && (
+                  <div
+                    role="status"
+                    data-testid="payment-info-missing-banner"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon
+                        className="material-symbols-outlined mt-0.5 text-xl text-amber-700"
+                        aria-hidden="true"
+                      >
+                        account_balance_wallet
+                      </Icon>
+                      <p className="leading-5 font-medium">
+                        Vui lòng bổ sung thông tin tài khoản ngân hàng để NATFU Ticket thực hiện đối soát và thanh toán doanh thu sự kiện.
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      data-testid="banner-add-payment-info-btn"
+                      onClick={() => setPaymentInfoEvent(selectedEvent)}
+                      className="vv-cta-text inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#C94932] px-4 py-2 text-xs font-bold text-white hover:bg-[#A93624]"
+                    >
+                      Bổ sung ngay
+                    </Button>
+                  </div>
+                )}
 
                 {activeFeatureMessage && (
                   <div
@@ -1220,6 +1430,13 @@ export default function OrganizerDashboardPage() {
         {staffEvent && <CreateStaffModal event={staffEvent} onClose={() => setStaffEvent(null)} onSuccess={(message) => { setStaffEvent(null); setActionSuccessMessage(message); }} />}
         {staffAccountsEvent && <StaffAccountsModal event={staffAccountsEvent} onClose={() => setStaffAccountsEvent(null)} onSuccess={setActionSuccessMessage} />}
         {checkInProgressEvent && <CheckInProgressModal event={checkInProgressEvent} onClose={() => setCheckInProgressEvent(null)} />}
+        {paymentInfoEvent && (
+          <EventPaymentInfoModal
+            event={paymentInfoEvent}
+            onClose={closePaymentInfoModal}
+            onSync={syncPaymentInfo}
+          />
+        )}
       </main>
     </PageShell>
   );
