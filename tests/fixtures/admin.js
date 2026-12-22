@@ -172,7 +172,7 @@ export async function mockAdmin(page, options = {}) {
         ),
       );
     if (path === '/api/admin/events/3')
-      return json({ event: state.event, shows: [], history: state.history });
+      return json({ event: state.event, shows: options.shows ?? [], organizer: options.organizer, history: state.history });
     if (path === '/api/admin/settings') return json(state.settings);
     if (path === '/api/admin/banners/events') return json(pageResult(state.heroEvents));
     if (path === '/api/admin/banners/selection') return json(state.banners);

@@ -112,12 +112,48 @@ test('pending account mutation blocks duplicate submissions', async ({ page }) =
 });
 
 
+test('event profile checks capacity, shows sales and supports approval on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = await mockAdmin(page, {
+    organizer: { phone: '0900000000', completed: 3, rejected: 0, cancelled: 0 },
+    shows: [{
+      id: 1, name: 'Đêm nhạc', venue: 'Sân khấu', address: 'Quận 1', capacity: 20,
+      startsAt: '2030-05-02T12:00:00Z', endsAt: '2030-05-02T14:00:00Z',
+      ticketTypes: [{
+        id: 1, name: 'VIP', price: 100000, totalQuantity: 25,
+        saleStartsAt: '2030-05-01T10:00:00Z', saleEndsAt: '2030-05-02T10:00:00Z',
+      }],
+    }],
+  });
+  await page.goto('/yeu-cau-su-kien');
+  await page.getByRole('button', { name: 'Xem hồ sơ' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('0900000000');
+  await expect(dialog).toContainText('Số vé vượt sức chứa');
+  await dialog.getByRole('button', { name: 'Suất diễn & vé' }).click();
+  await expect(dialog.getByRole('table')).toContainText('VIP');
+  await expect(dialog.getByRole('table')).toContainText('17:00');
+  await dialog.getByRole('button', { name: 'Phê duyệt', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Xác nhận quyết định' })).toBeDisabled();
+  await dialog.getByLabel('Lý do xử lý').fill('Đã kiểm tra hồ sơ');
+  await dialog.getByRole('button', { name: 'Xác nhận quyết định' }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(state.event.status).toBe('PUBLISHED');
+  await page.getByRole('button', { name: 'Đã duyệt', exact: true }).click();
+  await page.getByRole('button', { name: 'Xem hồ sơ' }).click();
+  await dialog.getByRole('button', { name: 'Lịch sử' }).click();
+  await expect(dialog).toContainText('Đã kiểm tra hồ sơ');
+  await expect(dialog.getByRole('button', { name: 'Phê duyệt' })).toHaveCount(0);
+});
+
 test('event rejection requires a reason and persists backend decision', async ({ page }) => {
   const state = await mockAdmin(page);
   await page.goto('/tong-quan-admin#pending-approvals');
   await page.getByRole('button', { name: 'Xem hồ sơ' }).click();
   const dialog = page.getByRole('dialog', { name: 'Chi tiết và duyệt sự kiện' });
-  await dialog.getByLabel('Quyết định').selectOption('REJECTED');
+  await dialog.getByRole('button', { name: 'Từ chối', exact: true }).click();
+  await dialog.getByLabel('Lý do thường gặp').selectOption({ label: 'Thông tin sự kiện chưa đầy đủ' });
+  await expect(dialog.getByLabel('Lý do xử lý')).toHaveValue('Thông tin sự kiện chưa đầy đủ');
   await dialog.getByLabel('Lý do xử lý').fill('Cần bổ sung hồ sơ');
   await dialog.getByRole('button', { name: 'Xác nhận quyết định' }).click();
   await expect(dialog).not.toBeVisible();
@@ -132,12 +168,13 @@ test('stale event decision shows conflict and can refresh the record', async ({ 
   await page.goto('/yeu-cau-su-kien');
   await page.getByRole('button', { name: 'Xem hồ sơ' }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Phê duyệt', exact: true }).click();
   await dialog.getByLabel('Lý do xử lý').fill('Test đồng thời');
   await dialog.getByRole('button', { name: 'Xác nhận quyết định' }).click();
   await expect(dialog.getByRole('alert')).toContainText('Sự kiện đã được xử lý.');
   await dialog.getByRole('button', { name: 'Tải lại hồ sơ' }).click();
-  await expect(dialog.getByLabel('Quyết định')).toHaveCount(0);
-  await expect(dialog).toContainText('PUBLISHED');
+  await expect(dialog.getByRole('button', { name: 'Phê duyệt' })).toHaveCount(0);
+  await expect(dialog).toContainText('Đã duyệt');
 });
 
 
