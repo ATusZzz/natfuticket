@@ -9,18 +9,21 @@
   margin-inline: auto;
   padding: 32px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: clamp(24px, 5vw, 76px);
+  gap: 20px clamp(24px, 5vw, 76px);
   overflow-wrap: anywhere;
 }
 .site-footer-brand {
-  flex: 1;
+  flex-basis: 100%;
+  text-align: center;
   min-width: 0;
 }
 .site-footer-brand a {
   color: var(--vv-accent);
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 .site-footer-brand p,
@@ -62,11 +65,15 @@
 @media (max-width: 800px) {
   .site-footer-inner {
     flex-direction: column;
-    align-items: flex-start;
     padding: 24px 20px;
     gap: 18px;
   }
+  .site-footer-brand {
+    flex-basis: auto;
+    width: 100%;
+  }
   .site-footer-contact {
-    max-width: 100%;
+    width: min(100%, 280px);
+    max-width: none;
   }
 }
