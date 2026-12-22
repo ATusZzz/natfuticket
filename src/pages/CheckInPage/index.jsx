@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import BrandLogo from '../../components/common/BrandLogo.jsx';
 import AccountMenu from '../../components/layout/AccountMenu.jsx';
 import Header from '../../components/layout/Header.jsx';
 import Sidebar from '../../components/layout/Sidebar.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
-import { fetchTicketSalesStatuses } from '../../services/organizerEvents.js';
+import { checkInClosed, checkInDayStarted, fetchOrganizerEvents, fetchTicketSalesStatuses } from '../../services/organizerEvents.js';
 import { fetchStaffEvent } from '../../services/staffEvents.js';
 import TicketScanner from './TicketScanner.jsx';
 import Progress from './Progress.jsx';
@@ -23,8 +23,13 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', {
   minute: '2-digit',
 });
 const closed = { CANCELLED: 'Đã hủy', COMPLETED: 'Đã kết thúc' };
-function slotLabel(show) {
-  return [show.showName, show.startTime && dateTime.format(new Date(show.startTime)), closed[show.status]]
+function slotStatus(show, now) {
+  if (show?.status === 'CANCELLED') return 'CANCELLED';
+  return now >= Date.parse(show?.endTime) ? 'COMPLETED' : show?.status;
+}
+
+function slotLabel(show, now) {
+  return [show.showName, show.startTime && dateTime.format(new Date(show.startTime)), closed[slotStatus(show, now)]]
     .filter(Boolean)
     .join(' · ');
 }
@@ -36,6 +41,21 @@ function Gate({ staff, organizerId, organizerTitle }) {
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!event) return;
+    const deadlines = [event.endedAt, event.endDate, ...event.shows.map((show) => show.endTime)]
+      .map(Date.parse).filter((end) => end > now);
+    const tick = () => setNow(Date.now());
+    const timer = deadlines.length
+      ? setTimeout(tick, Math.min(2147483647, Math.max(1, Math.min(...deadlines) - Date.now())))
+      : null;
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [event, now]);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -46,10 +66,15 @@ function Gate({ staff, organizerId, organizerTitle }) {
           data = await fetchStaffEvent(signal);
         } else {
           if (!organizerId) throw new Error('Hãy mở chức năng Soát vé từ trang quản lý sự kiện.');
-          const { shows } = await fetchTicketSalesStatuses({ id: organizerId }, { signal });
-          data = { id: organizerId, title: organizerTitle, shows };
+          const schedule = await fetchTicketSalesStatuses({ id: organizerId }, { signal });
+          // Older API versions only provided shows. Verify the owned event before rendering a scanner.
+          const details = schedule.status
+            ? schedule
+            : (await fetchOrganizerEvents({ signal })).find((item) => String(item.id) === organizerId);
+          data = { ...details, id: organizerId, title: details?.title || organizerTitle, shows: schedule.shows };
         }
         if (signal.aborted) return;
+        setNow(Date.now());
         setEvent(data);
         setShowId(data.shows.length === 1 ? String(data.shows[0].showId) : '');
       } catch (failure) {
@@ -87,15 +112,22 @@ function Gate({ staff, organizerId, organizerTitle }) {
       </p>
     );
   const selected = event.shows.find((s) => String(s.showId) === showId);
-  const eventClosed = staff && event.status !== 'PUBLISHED';
+  const eventClosed = checkInClosed(event, now);
+  const beforeStart = event.startDate && !checkInDayStarted(event.startDate, now);
+  const allClosed = event.shows.every((show) => closed[slotStatus(show, now)]);
+  if (!staff && (eventClosed || beforeStart || allClosed)) {
+    return <Navigate to="/tong-quan-btc" replace />;
+  }
+  const selectedStatus = slotStatus(selected, now);
   const notice = eventClosed
     ? closed[event.status]
       ? 'Sự kiện ' + closed[event.status].toLowerCase() + '.'
-      : 'Sự kiện chưa được công bố.'
+      : event.status === 'PUBLISHED' ? 'Sự kiện đã kết thúc.' : 'Sự kiện chưa được công bố.'
+    : beforeStart ? 'Chưa đến ngày soát vé.'
     : !event.shows.length
       ? 'Sự kiện chưa có suất diễn.'
-      : closed[selected?.status]
-        ? 'Suất diễn ' + closed[selected.status].toLowerCase() + '.'
+      : closed[selectedStatus]
+        ? 'Suất diễn ' + closed[selectedStatus].toLowerCase() + '.'
         : staff && !selected
           ? 'Chọn suất diễn để bắt đầu soát vé.'
           : '';
@@ -110,7 +142,7 @@ function Gate({ staff, organizerId, organizerTitle }) {
         {event.shows.length > 0 && (
           <div className="mt-5 border-t border-[#E2DED5] pt-4">
             {staff && event.shows.length === 1 ? (
-              <p className="font-semibold">{slotLabel(selected)}</p>
+              <p className="font-semibold">{slotLabel(selected, now)}</p>
             ) : (
               <>
                 <label htmlFor="gate-show" className="mb-2 block text-sm font-semibold">
@@ -128,7 +160,7 @@ function Gate({ staff, organizerId, organizerTitle }) {
                   </option>
                   {event.shows.map((s) => (
                     <option key={s.showId} value={s.showId}>
-                      {slotLabel(s)}
+                      {slotLabel(s, now)}
                     </option>
                   ))}
                 </select>

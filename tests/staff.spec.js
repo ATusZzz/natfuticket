@@ -11,7 +11,7 @@ const shows = [31, 32].map((showId, i) => ({
   startTime: '2026-12-2' + i + 'T12:00:00Z',
   status: 'SCHEDULED',
 }));
-async function mockGate(page, { role = 'STAFF', slots = shows, denied = false } = {}) {
+async function mockGate(page, { role = 'STAFF', slots = shows, denied = false, status = 'PUBLISHED' } = {}) {
   const submissions = [];
   const calls = [];
   await page.route('https://fonts.googleapis.com/**', (r) => r.abort());
@@ -34,7 +34,7 @@ async function mockGate(page, { role = 'STAFF', slots = shows, denied = false } 
     if (path === '/api/staff/event') {
       if (denied)
         return route.fulfill({ status: 403, json: { message: 'Tài khoản chưa được phân công sự kiện.' } });
-      return ok({ id: 15, title: 'Đêm nhạc Sài Gòn', status: 'PUBLISHED', shows: slots });
+      return ok({ id: 15, title: 'Đêm nhạc Sài Gòn', status, shows: slots });
     }
     if (path === '/api/staff/event/check-in-progress') {
       const validTickets = url.searchParams.has('showId') ? 10 : 20;
@@ -46,7 +46,9 @@ async function mockGate(page, { role = 'STAFF', slots = shows, denied = false } 
         percentage: (100 * checkedInTickets) / validTickets,
       });
     }
-    if (path === '/api/organizer/events/15/ticket-sales-status') return ok({ shows: slots });
+    if (path === '/api/organizer/events') return ok([]);
+    if (path === '/api/organizer/events/15/ticket-sales-status')
+      return ok({ eventId: 15, status, shows: slots });
     if (path === '/api/check-in') {
       submissions.push(route.request().postDataJSON());
       if (submissions.length > 1)
@@ -158,6 +160,39 @@ test('Closed show allows progress but no check-in', async ({ page }) => {
   await expect(page.getByText('Suất diễn đã hủy.')).toBeVisible();
   await expect(page.getByText('40%')).toBeVisible();
   await expect(page.getByText('Mở camera')).toHaveCount(0);
+});
+
+test('Organizer cannot access a completed event from a saved check-in link', async ({ page }) => {
+  const { submissions } = await mockGate(page, { role: 'ORGANIZER', status: 'COMPLETED' });
+  await page.goto('/soat-ve?event=15&eventName=Live');
+  await expect(page).toHaveURL(/tong-quan-btc$/);
+  await expect(page.getByLabel('Mã vé')).toHaveCount(0);
+  expect(submissions).toHaveLength(0);
+});
+
+test('An open gate closes at show end even if a later show was cancelled', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-20T13:59:00Z') });
+  await mockGate(page, {
+    role: 'ORGANIZER',
+    slots: [
+      { ...shows[0], endTime: '2026-12-20T14:00:00Z' },
+      { ...shows[1], status: 'CANCELLED', endTime: '2026-12-21T14:00:00Z' },
+    ],
+  });
+  await page.goto('/soat-ve?event=15');
+  await expect(page.getByLabel('Mã vé')).toBeVisible();
+  await page.clock.fastForward(61000);
+  await expect(page).toHaveURL(/tong-quan-btc$/);
+  await expect(page.getByText('Mở camera')).toHaveCount(0);
+});
+
+test('Staff can view progress but cannot scan an expired scheduled show', async ({ page }) => {
+  await mockGate(page, { slots: [{ ...shows[0], endTime: '2020-01-01T00:00:00Z' }] });
+  await page.goto('/soat-ve');
+  await expect(page.getByText('40%')).toBeVisible();
+  await expect(page.getByText('Suất diễn đã kết thúc.')).toBeVisible();
+  await expect(page.getByText('Mở camera')).toHaveCount(0);
+  await expect(page.getByLabel('Mã vé')).toHaveCount(0);
 });
 
 test('Organizer keeps the event context and can check all shows', async ({ page }) => {

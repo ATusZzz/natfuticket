@@ -138,7 +138,7 @@ export default function useAuth() {
           return;
         }
         const returnTo = location.state?.returnTo;
-        const target = typeof returnTo === 'string' && /^\/(thanh-toan|ve-cua-toi)(?:[?#]|$)/.test(returnTo) ? returnTo : '/home';
+        const target = typeof returnTo === 'string' && /^\/(thanh-toan|ve-cua-toi|tong-quan-btc)(?:[?#]|$)/.test(returnTo) ? returnTo : '/home';
         if (mountedRef.current) navigate(target, { replace: true });
       }
     } catch (error) {
