@@ -192,7 +192,7 @@ test('duplicate email and field errors from ErrorResponse stay on the registrati
   await expect(page.locator('#reg-email')).toHaveAttribute('aria-invalid', 'false');
 });
 
-test('mail failure displays the backend error without navigating or creating a pending registration', async ({
+test('mail failure displays a generic message without navigating or creating a pending registration', async ({
   page,
 }) => {
   // Kiểm tra: không chuyển bước khi gửi email đăng ký lỗi.
@@ -203,7 +203,7 @@ test('mail failure displays the backend error without navigating or creating a p
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
   await page.locator('#view-register button[type="submit"]').click();
-  await expect(page.getByRole('alert')).toContainText('Chưa thể gửi email OTP');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await expect(page.locator('#view-register button[type="submit"]')).toBeEnabled();
   expect(await page.evaluate((key) => sessionStorage.getItem(key), storageKey)).toBeNull();
 });
@@ -241,7 +241,7 @@ test('CSRF setup failure prevents sending credentials to the registration endpoi
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
   await page.locator('#view-register button[type="submit"]').click();
-  await expect(page.getByRole('alert')).toContainText('Chưa thể chuẩn bị yêu cầu');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   expect(calls.map((call) => call.path)).toEqual(['/api/auth/csrf']);
 });
 
@@ -251,7 +251,7 @@ test('network failure is shown without treating registration as successful', asy
   await page.goto('/dang-nhap?tab=register');
   await fillRegistration(page);
   await page.locator('#view-register button[type="submit"]').click();
-  await expect(page.getByRole('alert')).toContainText('Không thể kết nối máy chủ');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await expect(page).toHaveURL(/\/dang-nhap\?tab=register$/);
 });
 
@@ -438,7 +438,7 @@ test('after a failed automatic attempt the user can manually retry the same code
   });
   await begin(page);
   await paste(page, '482913');
-  await expect(page.getByRole('alert')).toContainText('Vui lòng thử lại');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await page.getByRole('button', { name: 'Xác nhận mã OTP', exact: true }).click();
   await expect(page).toHaveURL(/\/dang-nhap$/);
   expect(attempts).toBe(2);
@@ -491,7 +491,7 @@ for (const scenario of [
     });
     await begin(page);
     await paste(page, '482913');
-    await expect(page.getByRole('alert')).toHaveText(scenario.message);
+    await expect(page.getByRole('alert')).toHaveText(scenario.status >= 500 ? 'Đã xảy ra lỗi' : scenario.message);
     expect(calls.filter((call) => call.path === '/api/auth/verify-otp')).toHaveLength(1);
     expect(await page.evaluate((key) => sessionStorage.getItem(key), storageKey)).not.toBeNull();
   });
@@ -601,7 +601,7 @@ for (const scenario of [
     const saved = await page.evaluate((key) => sessionStorage.getItem(key), storageKey);
     await slot(page, 1).fill('12');
     await page.getByRole('button', { name: 'Gửi lại mã', exact: true }).click();
-    await expect(page.getByRole('alert')).toHaveText(scenario.message);
+    await expect(page.getByRole('alert')).toHaveText(scenario.status >= 500 ? 'Đã xảy ra lỗi' : scenario.message);
     await expect(slot(page, 1)).toHaveValue('1');
     await expect(slot(page, 2)).toHaveValue('2');
     expect(await page.evaluate((key) => sessionStorage.getItem(key), storageKey)).toBe(saved);

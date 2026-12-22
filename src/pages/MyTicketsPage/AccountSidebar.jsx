@@ -10,7 +10,7 @@ const NAV_ITEMS = [
 
 export default function AccountSidebar({ activeTab, onTabChange }) {
   return (
-    <aside className="flex w-full flex-col gap-4 lg:col-span-4 lg:pt-16 xl:col-span-3">
+    <aside className="flex w-full flex-col gap-4 lg:col-span-3">
       <nav
         aria-label="Điều hướng tài khoản"
         className="rounded-2xl border border-[#E7E2D8] bg-white p-2 shadow-sm"
@@ -40,8 +40,9 @@ export default function AccountSidebar({ activeTab, onTabChange }) {
         </p>
         <AppLink
           to="/tao-su-kien?step=info"
-          className="mt-3 inline-block text-sm font-semibold text-[#C94932]"
+          className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#FAE8E1] px-3 text-sm font-semibold text-[#A93624] hover:bg-[#FFF3EC]"
         >
+          <Icon className="text-base" aria-hidden="true">add_circle</Icon>
           Tạo sự kiện
         </AppLink>
       </div>

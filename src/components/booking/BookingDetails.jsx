@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import AppLink from '../common/AppLink.jsx';
 import Icon from '../common/Icon.jsx';
+import CopyableCode from '../common/CopyableCode.jsx';
 import BookingStatusBadge from './BookingStatusBadge.jsx';
+import EventThumbnail from './EventThumbnail.jsx';
 import { formatVND } from '../../utils/classes.js';
 import { formatShowTime } from '../../utils/eventDetails.js';
+import { TECHNICAL_ERROR_MESSAGE } from '../../services/api.js';
 import { cancelBooking, fetchBooking } from '../../services/bookings.js';
 import { fetchPaymentInfo, payBooking, transactionReasons, refundStatuses } from '../../services/payments.js';
 
@@ -13,42 +16,44 @@ const reasons = {
   EVENT_CANCELLED: 'Sự kiện hoặc suất diễn đã hủy',
 };
 
-function EventInformation({ booking, compact }) {
+function EventFacts({ booking, compact }) {
   return (
-    <section aria-label="Sự kiện đã đặt" className={compact ? 'space-y-3' : 'space-y-4'}>
+    <dl className={compact ? 'space-y-3' : 'space-y-3 rounded-xl bg-[#F6F4EF] p-4'}>
+      {[
+        ['calendar_month', 'Thời gian', formatShowTime(booking.startsAt)],
+        ['location_on', 'Địa điểm', booking.venueName],
+      ].map(([icon, label, value]) => (
+        <div key={label} className="flex items-start gap-3">
+          <Icon className="mt-0.5 shrink-0 text-xl text-[#C94932]" aria-hidden="true">
+            {icon}
+          </Icon>
+          <div className="min-w-0 space-y-1">
+            <dt className="text-xs text-[#68727C]">{label}</dt>
+            <dd className="break-words text-sm font-semibold leading-relaxed text-[#414A52]">{value}</dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function EventInformation({ booking }) {
+  return (
+    <section aria-label="Sự kiện đã đặt" className="space-y-4">
       <div className="space-y-1">
-        <h2
-          className={
-            'break-words text-xl font-extrabold leading-snug text-[#20252B] ' + (compact ? '' : 'sm:text-2xl')
-          }
-        >
+        <h2 className="break-words text-xl font-extrabold leading-snug text-[#20252B] sm:text-2xl">
           {booking.eventTitle}
         </h2>
         <p className="text-sm font-semibold text-[#68727C]">{booking.showName}</p>
       </div>
-      <dl className={'rounded-xl bg-[#F6F4EF] ' + (compact ? 'space-y-2 p-3' : 'space-y-3 p-4')}>
-        {[
-          ['calendar_month', 'Thời gian', formatShowTime(booking.startsAt)],
-          ['location_on', 'Địa điểm', booking.venueName],
-        ].map(([icon, label, value]) => (
-          <div key={label} className="flex items-start gap-3">
-            <Icon className="mt-0.5 shrink-0 text-xl text-[#C94932]" aria-hidden="true">
-              {icon}
-            </Icon>
-            <div className="min-w-0 space-y-1">
-              <dt className="text-xs text-[#68727C]">{label}</dt>
-              <dd className="break-words text-sm font-semibold leading-relaxed text-[#414A52]">{value}</dd>
-            </div>
-          </div>
-        ))}
-      </dl>
+      <EventFacts booking={booking} />
     </section>
   );
 }
 
 function BuyerInformation({ booking, compact }) {
   return (
-    <section aria-label="Thông tin người mua" className="space-y-3">
+    <section aria-label="Thông tin người mua" className={compact ? 'account-detail-block space-y-3' : 'space-y-3'}>
       <h3 className="text-sm font-bold text-[#20252B]">Thông tin người mua</h3>
       <dl className={compact ? 'space-y-2 text-sm' : 'space-y-3 text-sm'}>
         {[
@@ -59,7 +64,7 @@ function BuyerInformation({ booking, compact }) {
         ].map(([label, value]) => (
           <div key={label} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
             <dt className="text-[#68727C]">{label}</dt>
-            <dd className="break-words font-medium text-[#414A52]">{value}</dd>
+            <dd className={`break-words font-medium text-[#414A52] ${compact ? 'text-right' : ''}`}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -75,11 +80,12 @@ function OrderSummary({ booking, compact }) {
     >
       <h3
         className={
-          'border-b border-[#E2DED5] bg-[#F6F4EF] px-4 text-sm font-bold text-[#20252B] ' +
+          'flex items-center justify-between gap-2 border-b border-[#E2DED5] bg-[#F6F4EF] px-4 text-sm font-bold text-[#20252B] ' +
           (compact ? 'py-2' : 'py-3')
         }
       >
         Vé đã chọn
+        {compact && <span className="text-xs font-medium text-[#68727C]">{booking.items.reduce((sum, item) => sum + item.quantity, 0)} vé</span>}
       </h3>
       <ul className="divide-y divide-[#EEEAE2] px-4">
         {booking.items.map((item) => (
@@ -205,7 +211,8 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
       setPaymentMessage(result.message);
       onChange(await fetchBooking(booking.bookingCode));
     } catch (e) {
-      setError(e.message);
+      const uncertain = !e.status || e.status >= 500;
+      setError(uncertain ? TECHNICAL_ERROR_MESSAGE + '. Vui lòng kiểm tra trạng thái đơn trước khi thanh toán lại.' : e.message);
     } finally {
       setBusy(false);
     }
@@ -248,11 +255,13 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
       }
       aria-label="Chi tiết đơn đặt vé"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEAE2] pb-4">
-        <BookingStatusBadge status={booking.status} cancelReason={booking.cancelReason} />
-        <p className="min-w-0 break-all text-xs text-[#68727C]">
-          Mã đơn <span className="ml-1 font-semibold text-[#414A52]">{booking.bookingCode}</span>
-        </p>
+      <div className={embedded ? 'account-detail-meta' : 'flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEAE2] pb-4'}>
+        <BookingStatusBadge status={booking.status} cancelReason={booking.cancelReason} accountView={embedded} />
+        {embedded ? <CopyableCode code={booking.bookingCode} label="mã đơn" showLabel /> : (
+          <p className="min-w-0 break-all text-xs text-[#68727C]">
+            Mã đơn <span className="ml-1 font-semibold text-[#414A52]">{booking.bookingCode}</span>
+          </p>
+        )}
       </div>
       {booking.status === 'PENDING' && <HoldNotice remaining={remaining} />}
       {booking.status === 'CONFIRMED' && (
@@ -266,16 +275,33 @@ export default function BookingDetails({ booking, onChange, embedded = false }) 
           </AppLink>
         </div>
       )}
-      <div className={embedded ? 'space-y-4' : 'space-y-6'}>
-        <div className={'min-w-0 ' + (embedded ? 'space-y-4' : 'space-y-5')}>
-          <EventInformation booking={booking} compact={embedded} />
-          <div className={'border-t border-[#EEEAE2] ' + (embedded ? 'pt-4' : 'pt-5')}>
-            <BuyerInformation booking={booking} compact={embedded} />
+      {embedded ? (
+        <>
+          <div className="account-event account-detail-event">
+            <EventThumbnail url={booking.thumbnailUrl} />
+            <div className="min-w-0">
+              <h3 className="account-event-title">{booking.eventTitle}</h3>
+              <p className="account-event-subtitle">{booking.showName}</p>
+            </div>
+          </div>
+          <div className="account-detail-grid">
+            <section className="account-detail-block space-y-3" aria-label="Sự kiện đã đặt">
+              <h3 className="text-sm font-bold">Thời gian &amp; Địa điểm</h3>
+              <EventFacts booking={booking} compact />
+            </section>
+            <BuyerInformation booking={booking} compact />
+          </div>
+        </>
+      ) : (
+        <div className="min-w-0 space-y-5">
+          <EventInformation booking={booking} />
+          <div className="border-t border-[#EEEAE2] pt-5">
+            <BuyerInformation booking={booking} />
           </div>
         </div>
-        <OrderSummary booking={booking} compact={embedded} />
-      </div>
-      {booking.cancelReason && (
+      )}
+      <OrderSummary booking={booking} compact={embedded} />
+      {booking.cancelReason && !(embedded && booking.cancelReason === 'HOLD_EXPIRED') && (
         <p className="rounded-xl border border-[#E2DED5] bg-[#F6F4EF] px-4 py-3 text-sm font-medium text-[#68727C]">
           {reasons[booking.cancelReason]}
         </p>

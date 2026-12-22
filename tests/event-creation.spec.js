@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { mockCustomer } from './fixtures/customer.js';
 
 const route = '/tao-su-kien?step=info';
 const eventYear = new Date().getUTCFullYear() + 2;
@@ -66,7 +67,7 @@ async function mockEventCreationApis(page) {
     calls.push({ method: 'POST', path: '/api/images/upload' });
     return route.fulfill({
       status: 201,
-      json: { imageUrl: `/uploads/mock-${id}.png`, imagePublicId: `mock-${id}` },
+      json: { imageUrl: `https://res.cloudinary.com/demo/image/upload/mock-${id}.png`, imagePublicId: `mock-${id}` },
     });
   });
   await page.route('**/api/events**', (route) => {
@@ -272,6 +273,43 @@ test('creation links open the dedicated page and invalid wizard steps are guarde
   await expect(page).toHaveURL(/\/tao-su-kien\?step=info$/);
 });
 
+for (const role of ['ADMIN', 'STAFF']) {
+  test(`${role} cannot open event creation or the draft editor`, async ({ page }) => {
+    // Kiểm tra: ẩn link và chặn truy cập trực tiếp vào màn tạo hoặc sửa sự kiện.
+    const calls = await mockCustomer(page, { role });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+    await expect(page.getByRole('menuitem', { name: 'Thông tin cá nhân' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Tạo sự kiện', exact: true })).toHaveCount(0);
+    if (role === 'ADMIN') {
+      const header = page.locator('[data-customer-header]');
+      const [search, discovery, account] = await Promise.all([
+        header.getByRole('form', { name: 'Tìm kiếm trên Header' }).boundingBox(),
+        header.getByRole('link', { name: 'Khám phá', exact: true }).boundingBox(),
+        header.getByRole('button', { name: 'Tài khoản', exact: true }).boundingBox(),
+      ]);
+      const gapCenter = (search.x + search.width + account.x) / 2;
+      expect(Math.abs(discovery.x + discovery.width / 2 - gapCenter)).toBeLessThanOrEqual(2);
+    }
+    for (const url of [route, '/tao-su-kien?step=review', '/tao_su_kien']) {
+      await page.goto(url);
+      await expect(page).toHaveURL(/\/home$/);
+      await expect(page.getByRole('heading', { name: 'Tạo sự kiện', exact: true })).toHaveCount(0);
+    }
+    expect(calls.some((call) => /^\/api\/events(?:\/|$)/.test(call.path) && call.method !== 'GET')).toBe(false);
+  });
+}
+
+test('CUSTOMER can open event creation from the header', async ({ page }) => {
+  // Kiểm tra: CUSTOMER vẫn được truy cập giao diện tạo sự kiện.
+  await mockCustomer(page);
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Điều hướng chính' })
+    .getByRole('link', { name: 'Tạo sự kiện', exact: true }).click();
+  await expect(page).toHaveURL(/\/tao-su-kien\?step=info$/);
+  await expect(page.locator('#name')).toBeVisible();
+});
+
 test('event and venue details require supported information and valid images', async ({ page }) => {
   await page.goto(route);
   await continueStep(page);
@@ -428,7 +466,7 @@ for (const width of [1440, 390]) {
     await expect(review.getByText('Bản nháp (DRAFT)', { exact: true })).toBeVisible();
     expect(apiCalls.filter((call) => call.path === '/api/events')).toHaveLength(1);
     expect(apiCalls.find((call) => call.path === '/api/events').body.status).toBe('DRAFT');
-    expect(apiCalls.find((call) => call.path === '/api/events').body.bannerUrl).toMatch(/^\/uploads\/mock-\d+\.png$/);
+    expect(apiCalls.find((call) => call.path === '/api/events').body.bannerUrl).toMatch(/^https:\/\/res\.cloudinary\.com\/demo\/image\/upload\/mock-\d+\.png$/);
     expect(apiCalls.find((call) => call.path === '/api/events').body).not.toHaveProperty('logoUrl');
     await page.reload();
     await expect(review).toContainText('Đêm nhạc NATFU — Bản cập nhật');

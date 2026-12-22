@@ -39,10 +39,6 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/uploads': {
-        target: loadEnv(mode, process.cwd(), 'API_').API_PROXY_TARGET || 'http://127.0.0.1:8080',
-        changeOrigin: true,
-      },
       '/api': {
         target: loadEnv(mode, process.cwd(), 'API_').API_PROXY_TARGET || 'http://127.0.0.1:8080',
         changeOrigin: true,

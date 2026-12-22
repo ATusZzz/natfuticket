@@ -11,7 +11,8 @@ const events = Array.from({ length: 14 }, (_, index) => ({
   startsAt: index === 13 ? '2020-01-02T12:00:00Z' : `2026-12-${String(index + 1).padStart(2, '0')}T12:00:00Z`,
   venueName: 'Không gian sự kiện',
   city: index % 2 === 0 ? 'Hà Nội' : 'Hồ Chí Minh',
-  priceFrom: index === 1 ? null : index % 3 === 0 ? 0 : 250000,
+  priceFrom: index % 3 === 0 ? 0 : 250000,
+  bookable: index !== 13,
   featured: index % 2 === 0 || index === 13,
 }));
 
@@ -22,6 +23,7 @@ function responseFor(url) {
   const selected = events.filter((event) => {
     const date = event.startsAt.slice(0, 10);
     return (!params.has('featured') || event.featured === (params.get('featured') === 'true')) &&
+      (params.get('bookable') !== 'true' || event.bookable) &&
       (hasDates || Date.parse(event.startsAt) + 3 * 60 * 60 * 1000 > now) &&
       (hasDates || params.get('upcoming') !== 'true' || Date.parse(event.startsAt) >= now) &&
       (!params.has('category') || event.categorySlug === params.get('category')) &&
@@ -79,7 +81,7 @@ test('Home loads four API cards per section and opens details by slug', async ({
   expect(requests.every((url) => url.searchParams.get('size') === '4')).toBe(true);
   expect(requests.every((url) => url.searchParams.get('upcoming') === 'true')).toBe(true);
   expect(requests.some((url) => url.searchParams.get('featured') === 'true')).toBe(true);
-  await expect(upcoming).toContainText('Chưa công bố');
+  expect(requests.every((url) => url.searchParams.get('bookable') === 'true')).toBe(true);
   await expect(upcoming).toContainText('Miễn phí');
   await featured.locator('article').first().getByRole('link').click();
   await expect(page).toHaveURL(/\/chi-tiet-su-kien\?slug=su-kien-1$/);
@@ -120,7 +122,7 @@ test('View all preserves upcoming through reload and pagination, then removes it
   await expect(page.getByTestId('event-result')).toHaveCount(0);
 });
 
-test('Date popup keeps upcoming until Apply and explicit dates can find past events', async ({ page }) => {
+test('Date popup applies dates and only finds bookable events', async ({ page }) => {
   // Kiểm tra: chỉ áp dụng ngày sau khi xác nhận bộ lọc.
   await page.goto('/tim-kiem-su-kien?upcoming=true');
   await page.getByRole('button', { name: /^Thời gian diễn ra/ }).click();
@@ -134,10 +136,11 @@ test('Date popup keeps upcoming until Apply and explicit dates can find past eve
   await expect(page.getByTestId('event-result')).toHaveCount(3);
 
   await page.goto('/tim-kiem-su-kien?date=custom&from=2020-01-02&to=2020-01-02');
-  await expect(page.getByTestId('event-result')).toHaveCount(1);
-  await expect(page.getByTestId('event-result')).toHaveAttribute('data-event-slug', 'su-kien-14');
-  await page.getByTestId('event-result').getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy sự kiện phù hợp' })).toBeVisible();
+  await expect(page.getByTestId('event-result')).toHaveCount(0);
+  await page.goto('/chi-tiet-su-kien?slug=su-kien-14');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sự kiện 14');
+  await expect(page.locator('#event-booking-status')).toHaveText('Sự kiện đã kết thúc');
   await expect(page.getByRole('button', { name: 'Mua vé ngay', exact: true })).toBeDisabled();
 });
 
@@ -200,8 +203,7 @@ for (const failure of ['server', 'network']) {
       await expect(page.getByRole('button', { name: 'Thử lại', exact: true })).toHaveCount(0);
       await expect(page.getByText('Không tìm thấy sự kiện phù hợp', { exact: true })).toHaveCount(0);
       await expect(page.getByText(/^Chưa có sự kiện/)).toHaveCount(0);
-      await expect(page.getByText('Máy chủ chưa sẵn sàng. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
-      await expect(page.getByText('Không thể kết nối máy chủ. Vui lòng thử lại sau.', { exact: true })).toHaveCount(0);
+      await expect(page.getByText('Đã xảy ra lỗi', { exact: true })).toHaveCount(0);
 
       unavailable = false;
       await page.reload();

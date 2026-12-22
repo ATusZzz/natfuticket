@@ -17,7 +17,7 @@ export async function mockPayments(page) {
       payments: [],
     },
     emailStatus: 'SENT', payError: null, historyError: false, detailError: false,
-    resendError: false, payWait: null,
+    payWait: null,
   };
   state.transactions = Array.from({ length: 5 }, (_, i) => ({
     transactionCode: 'PAY-TEST-' + i, gatewayTransactionId: 'SEPAY:TX-' + i,
@@ -28,11 +28,6 @@ export async function mockPayments(page) {
   await page.route('**/api/bookings/NATFU-PAY-TEST**', async (route) => {
     const request = route.request(), url = new URL(request.url());
     state.calls.push({ path: url.pathname, method: request.method(), headers: request.headers() });
-    if (url.pathname.endsWith('/resend-confirmation-email')) {
-      if (state.resendError) return route.fulfill({ status: 429, json: { message: 'Vui lòng chờ trước khi gửi lại.' } });
-      state.emailStatus = 'SENDING';
-      return route.fulfill({ json: { message: 'Đang gửi email xác nhận.' } });
-    }
     if (url.pathname.endsWith('/payment') && request.method() === 'GET')
       return route.fulfill({ json: { bankName: 'VietinBank', accountName: 'NATFU TEST',
         accountNumber: '0000000001', amount: 105000, paymentCode: 'NATFU000000000001' } });

@@ -69,6 +69,35 @@ async function mockAuth(page, options = {}) {
   return calls;
 }
 
+for (const refreshStatus of [204, 401]) {
+  test('session restore handles refresh status ' + refreshStatus, async ({ page }) => {
+    // Kiểm tra: dùng refresh token khi access token hết hạn và quay lại đăng nhập nếu phiên bị thu hồi.
+    const calls = await mockAuth(page);
+    let authenticated = false;
+    await page.route('**/api/auth/me', (route) => authenticated
+      ? route.fulfill({ json: profile() })
+      : route.fulfill({ status: 401, headers: { 'X-Auth-Session-Required': 'true' }, json: {} }));
+    let refreshCount = 0;
+    await page.route('**/api/auth/refresh', (route) => {
+      refreshCount += 1;
+      expect(route.request().method()).toBe('POST');
+      expect(route.request().headers()['x-xsrf-token']).toBe('login-csrf');
+      authenticated = refreshStatus === 204;
+      return route.fulfill({ status: refreshStatus });
+    });
+    await page.goto('/ve-cua-toi');
+    if (refreshStatus === 204) {
+      await expect(page).toHaveURL(/ve-cua-toi/);
+      await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
+      await expect(page.getByRole('menu', { name: 'Menu tài khoản' })).toContainText(profile().fullName);
+    } else {
+      await expect(page).toHaveURL(/dang-nhap/);
+    }
+    expect(refreshCount).toBe(1);
+    expect(calls.filter((call) => call.path === '/api/auth/csrf')).toHaveLength(1);
+  });
+}
+
 async function fillLogin(page, address = email) {
   await page.goto('/dang-nhap', { waitUntil: 'domcontentloaded' });
   await page.locator('#login-email').fill(address);
@@ -140,6 +169,9 @@ test('leaving an authentication page restores session once and reuses it during 
 }) => {
   // Kiểm tra: chỉ phục hồi phiên một lần khi rời trang xác thực.
   const calls = await mockAuth(page, { signedIn: true });
+  await page.route('**/api/users/tickets?**', (route) =>
+    route.fulfill({ json: { items: [], total: 0, page: 0, size: 4, hasMore: false } }),
+  );
   await page.goto('/dang-nhap');
   await expect(page.locator('#login-email')).toBeVisible();
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(0);
@@ -152,6 +184,7 @@ test('leaving an authentication page restores session once and reuses it during 
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(1);
   await page.locator('header a[data-path="ve-cua-toi"]').click();
   await expect(page).toHaveURL(/\/ve-cua-toi$/);
+  await expect(page.getByText('Chưa có vé phù hợp.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'NATFU Ticket — Trang chủ', exact: true }).first().click();
   await expect(page).toHaveURL(/\/$/);
   expect(calls.filter((call) => call.path === '/api/auth/me')).toHaveLength(1);
@@ -185,12 +218,12 @@ for (const [status, message] of [
   [429, 'Vui lòng chờ đủ 60 giây kể từ lần gửi trước.'],
   [503, 'Chưa thể gửi email OTP.'],
 ]) {
-  test(`login ${status} displays BE message and leaves form available`, async ({ page }) => {
-    // Kiểm tra: hiển thị đúng lỗi đăng nhập từ BE.
+  test(`login ${status} displays a user-facing message and leaves form available`, async ({ page }) => {
+    // Kiểm tra: giữ lỗi nghiệp vụ và ẩn lỗi máy chủ khi đăng nhập.
     const calls = await mockAuth(page, { loginStatus: status, loginBody: { message } });
     await fillLogin(page);
     await submit(page);
-    await expect(page.getByRole('alert')).toHaveText(message);
+    await expect(page.getByRole('alert')).toHaveText(status >= 500 ? 'Đã xảy ra lỗi' : message);
     await expect(page).toHaveURL(/\/dang-nhap$/);
     await expect(page.locator('#login-password')).toBeEnabled();
     expect(calls.filter((call) => call.path === '/api/auth/resend-otp')).toHaveLength(0);
@@ -308,7 +341,7 @@ test('logout failure keeps authenticated menu and reports error', async ({ page 
   await page.goto('/home');
   await page.getByRole('button', { name: 'Tài khoản', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('Chưa thể đăng xuất.');
+  await expect(page.getByRole('alert')).toHaveText('Đã xảy ra lỗi');
   await expect(page.getByRole('menuitem', { name: 'Quản trị', exact: true })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Đăng xuất', exact: true })).toBeEnabled();
 });

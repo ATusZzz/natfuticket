@@ -3,14 +3,18 @@ import { useSearchParams } from 'react-router-dom';
 import AppLink from '../../components/common/AppLink.jsx';
 import BookingDetailsModal from './BookingDetailsModal.jsx';
 import BookingOrderCard from './BookingOrderCard.jsx';
+import { AccountListHeader, AccountListResults, AccountPagination } from './AccountListControls.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
 import { bookingStatuses, fetchBooking, fetchBookings } from '../../services/bookings.js';
+
+const bookingFilters = [['', 'Tất cả'], ...Object.entries(bookingStatuses)];
 
 export default function BookingsPanel() {
   const { user, authLoading } = useAuthSession();
   const [params, setParams] = useSearchParams();
   const status = params.get('status') || '';
-  const page = Math.max(0, Number(params.get('page')) || 0);
+  const requestedPage = Number(params.get('page'));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage >= 0 ? requestedPage : 0;
   const code = params.get('booking') || '';
   const [data, setData] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -81,65 +85,32 @@ export default function BookingsPanel() {
     );
   if (user.role !== 'CUSTOMER') return <p>Chỉ khách hàng được xem đơn đặt vé cá nhân.</p>;
   return (
-    <section className="space-y-5" aria-label="Đơn đặt vé">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Đơn đặt vé</h2>
-        <label className="flex items-center gap-2">
-          Trạng thái
-          <select
-            aria-label="Trạng thái đơn"
-            className="min-h-11 appearance-none rounded-xl border border-[#E2DED5] bg-white bg-none px-3 py-2 focus:border-[#C94932] focus:outline-none focus:ring-1 focus:ring-[#C94932]"
-            value={status}
-            onChange={(e) => change({ status: e.target.value, page: '', booking: '' })}
-          >
-            <option value="">Tất cả</option>
-            {Object.entries(bookingStatuses).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
+    <section className="account-list-panel" aria-label="Đơn đặt vé">
+      <AccountListHeader title="Đơn đặt vé" filterLabel="Trạng thái đơn" filters={bookingFilters}
+        status={status} result={!loading && !error && data ? `Hiển thị ${data.items.length} trên ${data.total} đơn` : ''}
+        onFilter={(value) => change({ status: value, page: '', booking: '' })} />
+      <AccountListResults data={error ? null : data} loading={loading}>
+        {loading ? (
+          <p role="status">Đang tải đơn…</p>
+        ) : error ? (
+          <p role="alert" className="text-[#A93624]">
+            {error}
+          </p>
+        ) : (
+          <>
+            {!data?.items.length && <p className="account-empty">Chưa có đơn đặt vé phù hợp.</p>}
+            {data?.items.map((order) => (
+              <BookingOrderCard
+                key={order.bookingCode}
+                order={order}
+                onOpen={() => change({ booking: order.bookingCode })}
+              />
             ))}
-          </select>
-        </label>
-      </div>
-      {loading ? (
-        <p role="status">Đang tải đơn…</p>
-      ) : error ? (
-        <p role="alert" className="text-[#A93624]">
-          {error}
-        </p>
-      ) : (
-        <>
-          {!data?.items.length && <p>Chưa có đơn đặt vé phù hợp.</p>}
-          {data?.items.map((order) => (
-            <BookingOrderCard
-              key={order.bookingCode}
-              order={order}
-              onOpen={() => change({ booking: order.bookingCode })}
-            />
-          ))}
-          {!!data?.items.length && (
-            <nav aria-label="Phân trang đơn đặt vé" className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                disabled={!page}
-                onClick={() => change({ page: String(page - 1), booking: '' })}
-              >
-                Trang trước
-              </button>
-              <span>
-                Trang {page + 1} · {data?.total || 0} đơn
-              </span>
-              <button
-                type="button"
-                disabled={!data?.hasMore}
-                onClick={() => change({ page: String(page + 1), booking: '' })}
-              >
-                Trang sau
-              </button>
-            </nav>
-          )}
-        </>
-      )}
+          </>
+        )}
+      </AccountListResults>
+      {!error && <AccountPagination data={data} page={page} label="Phân trang đơn đặt vé" loading={loading}
+        onChange={(value) => change({ page: value ? String(value) : '', booking: '' })} />}
       {code && (
         <BookingDetailsModal
           booking={selected}

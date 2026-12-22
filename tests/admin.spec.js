@@ -181,7 +181,7 @@ test('Đưa B lên trước A cập nhật slide đầu tiên của trang chủ'
   const state = await mockAdmin(page);
   for (const [id, title] of [[1, 'A'], [2, 'B']]) {
     state.banners.push({ id, title, eventId: id, enabled: true, visible: true,
-      imageUrl: '/api/banners/images/test.png', targetUrl: '/chi-tiet-su-kien?slug=' + title });
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/test.png', targetUrl: '/chi-tiet-su-kien?slug=' + title });
   }
   await page.goto('/quan-ly-banner');
   const first = await page.getByRole('button', { name: 'Sắp xếp A', exact: true }).boundingBox();
@@ -203,7 +203,7 @@ function bannerItems(count = 3) {
     const id = index + 1;
     return {
       id, title: 'Banner ' + id, eventId: id, enabled: true, visible: true,
-      imageUrl: '/api/banners/images/test.png', targetUrl: '/chi-tiet-su-kien?slug=' + id,
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/test.png', targetUrl: '/chi-tiet-su-kien?slug=' + id,
     };
   });
 }
@@ -277,7 +277,7 @@ test('banner order stays visible during save and recovers from failures and conc
   await expect(titles).toHaveText(['Banner 2', 'Banner 1', 'Banner 3']);
   await expect(handle).toHaveAttribute('aria-disabled', 'true');
   save.resolve();
-  await expect(page.getByRole('alert')).toContainText('Không thể lưu thứ tự.');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   await expect(titles).toHaveText(['Banner 1', 'Banner 2', 'Banner 3']);
 
   await page.route('**/api/admin/banners/selection/order', async (route) => {
@@ -553,7 +553,7 @@ test('revenue loading blocks exports and failed report can be retried', async ({
   await expect(page.getByText('Đang tải dữ liệu...')).toBeVisible();
   await expect(button).toBeDisabled();
   release();
-  await expect(page.getByRole('alert')).toContainText('Không thể tải báo cáo.');
+  await expect(page.getByRole('alert')).toContainText('Đã xảy ra lỗi');
   retry = true;
   await page.getByRole('button', { name: 'Tải lại' }).click();
   await expect(button).toBeEnabled();
@@ -565,7 +565,7 @@ test('active managed banner is displayed on public homepage', async ({ page }) =
   state.banners.push({
     id: 4,
     title: 'Banner quản trị đã xuất bản',
-    imageUrl: '/api/banners/images/test.png',
+    imageUrl: 'https://res.cloudinary.com/demo/image/upload/test.png',
     targetUrl: '/tim-kiem-su-kien',
     enabled: true,
   });
@@ -587,7 +587,7 @@ test('Hero links the full banner and centers dots on desktop and mobile', async 
   const state = await mockAdmin(page);
   state.banners = [1, 2].map(id => ({
     id, title: 'Sự kiện ' + id, enabled: true,
-    imageUrl: '/api/banners/images/test.png', targetUrl: '/chi-tiet-su-kien?slug=event-' + id,
+    imageUrl: 'https://res.cloudinary.com/demo/image/upload/test.png', targetUrl: '/chi-tiet-su-kien?slug=event-' + id,
   }));
   await page.goto('/');
   const hero = page.getByRole('region', { name: 'Banner sự kiện' });

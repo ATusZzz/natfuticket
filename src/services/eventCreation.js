@@ -1,4 +1,4 @@
-import { ApiError, getCsrfToken, getJson, postJson, putJson } from './api.js';
+import { ApiError, fetchApi, getCsrfToken, getJson, postJson, putJson, readResponse } from './api.js';
 import { eventTimestamp, ticketPalette } from '../data/eventCreation.js';
 
 const toInstant = (value) => new Date(eventTimestamp(value)).toISOString();
@@ -58,20 +58,14 @@ async function uploadImage(image, csrfToken) {
   const blob = await (await fetch(image.url)).blob();
   const form = new FormData();
   form.append('file', blob, image.name || 'image');
-  let response;
-  try {
-    response = await fetch('/api/images/upload', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'X-XSRF-TOKEN': csrfToken },
-      body: form,
-      signal: AbortSignal.timeout(60000),
-    });
-  } catch {
-    throw new ApiError('Không thể tải ảnh lên. Vui lòng thử lại sau.');
-  }
-  const data = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(data?.message || 'Không thể tải ảnh lên.', response.status);
+  const response = await fetchApi('/api/images/upload', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'X-XSRF-TOKEN': csrfToken },
+    body: form,
+    signal: AbortSignal.timeout(60000),
+  });
+  const data = await readResponse(response);
   uploadedImages.set(image.url, data.imageUrl);
   return data.imageUrl;
 }

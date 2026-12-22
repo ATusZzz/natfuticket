@@ -38,7 +38,7 @@ export async function mockAdmin(page, options = {}) {
     },
     history: [],
     heroEvents: [
-      {eventId:7, title:'Đêm nhạc', imageUrl:'/api/banners/images/test.png', nextShow:'2027-02-01T12:00:00Z'},
+      {eventId:7, title:'Đêm nhạc', imageUrl:'https://res.cloudinary.com/demo/image/upload/test.png', nextShow:'2027-02-01T12:00:00Z'},
       {eventId:8, title:'Sự kiện mới', imageUrl:null, nextShow:'2027-02-02T12:00:00Z'},
     ],
     banners: [],
@@ -72,6 +72,9 @@ export async function mockAdmin(page, options = {}) {
     },
   };
   const pageResult = (items) => ({ items, page: 0, size: 10, total: items.length, hasMore: false });
+  await page.route('https://res.cloudinary.com/demo/image/upload/test.png', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: png }),
+  );
   await page.route('**/api/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -90,8 +93,6 @@ export async function mockAdmin(page, options = {}) {
         status: 204,
         headers: { 'set-cookie': 'XSRF-TOKEN=admin-csrf-test; Path=/; SameSite=Lax' },
       });
-    if (path.startsWith('/api/banners/images/'))
-      return route.fulfill({ status: 200, contentType: 'image/png', body: png });
     if (request.method() !== 'GET') {
       const data = request.headers()['content-type']?.includes('application/json')
         ? request.postDataJSON()
@@ -148,8 +149,6 @@ export async function mockAdmin(page, options = {}) {
         state.banners = [];
         return route.fulfill({status:204});
       }
-      if (path === '/api/admin/banners/images')
-        return json({ imageUrl: '/api/banners/images/test.png' }, 201);
       if (path === '/api/admin/banners') {
         state.banners.push({ ...data, id: 4, version: 0 });
         return json(state.banners[0], 201);

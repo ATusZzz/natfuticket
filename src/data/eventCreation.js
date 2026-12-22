@@ -135,3 +135,4 @@ export const firstInvalidCreationStep = (draft) => {
     if (Object.keys(validateCreationStep(draft, index)).length) return index;
   return creationStepsForDraft(draft).length - 1;
 };
+export const EVENT_AUTHOR_ROLES = ['CUSTOMER', 'ORGANIZER'];

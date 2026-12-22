@@ -15,6 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev -- --port 5180',
+    env: { VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' },
     url: 'http://127.0.0.1:5180',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
