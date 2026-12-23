@@ -1,5 +1,8 @@
-import { ApiError, fetchApi, getCsrfToken, getJson, postJson, putJson, readResponse } from './api.js';
+import { fetchCategories } from './categories.js';
+import { ApiError, fetchApi, getCsrfToken, postJson, putJson, readResponse } from './api.js';
 import { eventTimestamp, ticketPalette } from '../data/eventCreation.js';
+
+export { fetchCategories };
 
 const toInstant = (value) => new Date(eventTimestamp(value)).toISOString();
 const toNumber = (value) => (String(value ?? '').trim() === '' ? NaN : Number(value));
@@ -68,12 +71,6 @@ async function uploadImage(image, csrfToken) {
   const data = await readResponse(response);
   uploadedImages.set(image.url, data.imageUrl);
   return data.imageUrl;
-}
-
-export async function fetchCategories() {
-  const data = await getJson('/api/categories');
-  if (!Array.isArray(data)) throw new ApiError('Chưa nhận được danh mục sự kiện.');
-  return data;
 }
 
 /**

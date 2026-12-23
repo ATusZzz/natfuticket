@@ -50,6 +50,10 @@ test.beforeEach(async ({ page }) => {
     const item = events.find((event) => event.slug === slug);
     return route.fulfill(item ? { json: eventDetailFromItem(item) } : { status: 404, json: { message: 'Không tìm thấy sự kiện.' } });
   });
+  await page.route('**/api/categories', (route) => route.fulfill({ json: [
+    { categoryId: 1, slug: 'music', name: 'Âm nhạc' },
+    { categoryId: 2, slug: 'workshop', name: 'Hội thảo & Workshop' },
+  ] }));
   await page.clock.install({ time: new Date('2026-11-11T12:00:00+07:00') });
   await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, json: {} }));
   await page.route('https://provinces.open-api.vn/api/v2/**', (route) => route.fulfill({ json: [
@@ -211,3 +215,34 @@ for (const failure of ['server', 'network']) {
     }
   });
 }
+
+test('Danh mục mới từ API được giữ khi mở trang tìm kiếm', async ({ page }) => {
+  await page.route('**/api/categories', (route) => route.fulfill({
+    json: [{ categoryId: 80, slug: 'phim-doc-lap', name: 'Phim độc lập' }],
+  }));
+  await page.goto('/');
+  const nav = page.getByRole('region', { name: 'Danh mục sự kiện' });
+  await expect(nav.getByRole('link')).toHaveText(['Tất cả', 'Phim độc lập']);
+  const request = page.waitForRequest('**/api/events?*category=phim-doc-lap*');
+  await nav.getByText('Phim độc lập').click();
+  await request;
+  await page.getByRole('button', { name: 'Bộ lọc', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Danh mục', exact: true })).toHaveValue('phim-doc-lap');
+  await expect(page.locator('option:checked', { hasText: 'Phim độc lập' })).toHaveCount(1);
+});
+
+test('Danh mục lỗi có thể tải lại và danh sách rỗng vẫn có Tất cả', async ({ page }) => {
+  let failed = true;
+  await page.route('**/api/categories', (route) =>
+    route.fulfill(failed ? { status: 500, json: {} } : { json: [] }),
+  );
+  await page.goto('/');
+  const nav = page.getByRole('region', { name: 'Danh mục sự kiện' });
+  const retry = nav.getByRole('button', { name: 'Tải lại danh mục' });
+  await expect(retry).toBeVisible();
+  failed = false;
+  await retry.click();
+  await expect(nav.locator('nav')).toHaveAttribute('aria-busy', 'false');
+  await expect(retry).toHaveCount(0);
+  await expect(nav.getByRole('link')).toHaveText(['Tất cả']);
+});

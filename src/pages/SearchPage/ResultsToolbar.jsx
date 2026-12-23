@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import { categories, cities } from '../../data/categories.js';
+import useEventCategories from '../../hooks/useEventCategories.js';
+import { cities } from '../../data/categories.js';
 import { provinceCode } from '../../services/provinces.js';
 import { dateFilterLabel } from '../../utils/eventDates.js';
 import EventDatePicker from './EventDatePicker.jsx';
@@ -26,7 +27,9 @@ export default function ResultsToolbar({
 }) {
   const [expanded, setExpanded] = useState(false);
 
+  const { categories, loading, error, retry } = useEventCategories();
   const category = categories.find((item) => item.id === filters.category);
+  const categoryLabel = category?.label ?? filters.category;
   const province = provinces.find((item) => item.id === filters.city);
   const cityLabel = cities.find(({ id }) => provinceCode(id) === filters.city)?.label || province?.label;
   const price = ticketTypes.find((item) => item.id === filters.price);
@@ -38,7 +41,7 @@ export default function ResultsToolbar({
     },
     filters.q && { key: 'q', label: '"' + filters.q + '"' },
     filters.city !== 'all' && { key: 'city', label: cityLabel || 'Khu vực ' + filters.city },
-    filters.category !== 'all' && { key: 'category', label: category.label },
+    filters.category !== 'all' && { key: 'category', label: categoryLabel },
     filters.price !== 'all' && { key: 'price', label: price.label },
     filters.date !== 'all' && { key: 'date', label: dateFilterLabel(filters) },
   ].filter(Boolean);
@@ -63,7 +66,7 @@ export default function ResultsToolbar({
             {total === null ? null : total > 0 ? (
               <>
                 <span className="font-semibold text-[#20252B]">{total}</span> sự kiện phù hợp
-                {filters.category !== 'all' ? ' · ' + category.label : ''}
+                {filters.category !== 'all' ? ' · ' + categoryLabel : ''}
               </>
             ) : (
               'Không tìm thấy sự kiện phù hợp'
@@ -129,10 +132,12 @@ export default function ResultsToolbar({
           <label className="flex min-w-0 flex-col gap-2 text-sm font-medium text-[#414A52]">
             Danh mục
             <select
+              aria-busy={loading}
               value={filters.category}
               onChange={(event) => onChange({ category: event.target.value })}
               className={selectClass}
             >
+              {!category && <option value={filters.category}>{categoryLabel}</option>}
               {categories.map(({ id, label }) => (
                 <option key={id} value={id}>
                   {label}
@@ -168,6 +173,11 @@ export default function ResultsToolbar({
             Xóa bộ lọc
           </Button>
 
+          {error && (
+            <button type="button" className="col-span-full text-sm text-[#A93624] underline" onClick={retry}>
+              Tải lại danh mục
+            </button>
+          )}
           {provinces.length === 0 && (
             <p className="col-span-full text-xs text-[#68727C]" role="status">
               {provinceError ? (
