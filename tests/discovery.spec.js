@@ -1,8 +1,18 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import { mockCustomer } from './fixtures/customer.js';
-import { categories } from '../src/data/categories.js';
 import { eventDetailFromItem } from './fixtures/eventDetail.js';
+
+const categories = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'music', label: 'Âm nhạc' },
+  { id: 'sports', label: 'Thể thao' },
+  { id: 'stage', label: 'Sân khấu & Kịch' },
+  { id: 'workshop', label: 'Hội thảo & Workshop' },
+  { id: 'exhibition', label: 'Triển lãm & Nghệ thuật' },
+  { id: 'festival', label: 'Lễ hội & Ẩm thực' },
+  { id: 'acoustic', label: 'Đêm nhạc Acoustic' },
+];
 
 const errors = new WeakMap();
 const sampleEvents = JSON.parse(
@@ -52,6 +62,11 @@ function eventApiPage(url) {
 
 test.beforeEach(async ({ page }) => {
   await mockCustomer(page);
+  await page.route('**/api/categories', (route) => route.fulfill({
+    json: categories.slice(1).map(({ id, label }, index) => ({
+      categoryId: index + 1, slug: id, name: label,
+    })),
+  }));
   await page.route('**/api/banners?source=events', (route) =>
     route.fulfill({
       json: sampleEvents.filter((event) => event.headline).map((event) => ({

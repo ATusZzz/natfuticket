@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { categories } from '../data/categories.js';
 import { fetchEventResults } from '../services/eventResults.js';
 import { fetchProvinces, provinceCode } from '../services/provinces.js';
 import { dateModes, eventDateRange, validDate } from '../utils/eventDates.js';
@@ -21,10 +20,7 @@ export default function useEventResults() {
   const price = params.get('price');
   const filters = {
     q: params.get('q') || '',
-    category: known(
-      params.get('category'),
-      categories.map(({ id }) => id),
-    ),
+    category: params.get('category')?.trim() || 'all',
     city: provinceCode(params.get('city')),
     price: known(price === 'paid' ? 'fee' : price, ['all', 'free', 'fee']),
     date: known(params.get('date'), dateModes),
