@@ -7,15 +7,35 @@ const statuses = {
   PENDING_PAYOUT: 'Chờ thanh toán',
   SETTLED: 'Cân bằng trong kỳ',
   NEGATIVE_BALANCE: 'Chênh lệch âm',
+  MIXED: 'Hai nguồn',
   CANCELLED: 'Đã hủy',
 };
 const pageSize = 10;
 const moneyColumns = {
   netGmv: 'Net GMV',
+  estimatedPlatformFee: 'Phí dự kiến',
   platformRevenue: 'Doanh thu nền tảng',
   paidToOrganizer: 'Đã chuyển Organizer',
   pendingPayout: 'Chênh lệch trong kỳ',
 };
+
+function TicketCount({ row }) {
+  const { ticketsSold, totalTickets } = row;
+  const ratio = totalTickets > 0 ? ticketsSold / totalTickets : null;
+  return (
+    <div className="report-ticket-count">
+      <span>
+        {ticketsSold.toLocaleString('vi-VN')} / {totalTickets?.toLocaleString('vi-VN') ?? '—'}
+      </span>
+      {ratio != null && (
+        <div>
+          <progress aria-label={'Tỷ lệ vé bán của ' + row.eventName} max={totalTickets} value={ticketsSold} />
+          {ratio.toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function normalize(value) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
@@ -69,7 +89,9 @@ export default function EventReconciliations({ events = [] }) {
         </div>
       </div>
       {(term || status) && (
-        <p className="admin-muted">Bộ lọc chỉ áp dụng cho bảng. Các chỉ số phía trên vẫn tính trên toàn kỳ.</p>
+        <p className="admin-muted">
+          Bộ lọc chỉ áp dụng cho bảng. Các chỉ số phía trên vẫn tính trên toàn kỳ.
+        </p>
       )}
       {!results.length ? (
         <p role="status" className="admin-notice">
@@ -97,10 +119,17 @@ export default function EventReconciliations({ events = [] }) {
                     <strong>{row.eventName}</strong>
                     <small>{row.organizerName}</small>
                   </td>
-                  <td data-label="Số vé bán">{row.ticketsSold.toLocaleString('vi-VN')}</td>
+                  <td data-label="Số vé bán">
+                    <TicketCount row={row} />
+                  </td>
                   {Object.entries(moneyColumns).map(([key, label]) => (
                     <td key={key} data-label={label}>
-                      <AdminMoney value={row[key]} />
+                      {row[key] == null ||
+                      (row.mixedSources && !['netGmv', 'estimatedPlatformFee'].includes(key)) ? (
+                        '—'
+                      ) : (
+                        <AdminMoney value={row[key]} />
+                      )}
                     </td>
                   ))}
                   <td data-label="Trạng thái">
@@ -121,6 +150,24 @@ export default function EventReconciliations({ events = [] }) {
           onChange={setPage}
         />
       )}
+      <details className="admin-report-note">
+        <summary>Cách đọc bảng</summary>
+        <p>
+          Số vé bán hiển thị theo dạng đã bán trong kỳ / tổng vé mở bán của sự kiện. Tỷ lệ tính theo nguồn giao dịch đã chọn.
+        </p>
+        <p>
+          Net GMV là tiền thanh toán thành công trừ giá trị đơn đã hoàn. Phí dự kiến được cộng từ các đơn
+          đã xác nhận.
+        </p>
+        <p>
+          Doanh thu nền tảng tính theo phiếu lập trong kỳ, kể cả phiếu chờ thanh toán, trừ phiếu bị từ chối. Đã chuyển
+          Organizer là số tiền đã trả cho ban tổ chức.
+        </p>
+        <p>
+          Chênh lệch trong kỳ = Net GMV − phí ghi nhận − tiền đã chuyển Organizer. Số này không phải số tiền cần
+          chuyển.
+        </p>
+      </details>
     </AdminPanel>
   );
 }

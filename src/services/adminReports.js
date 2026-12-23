@@ -10,8 +10,8 @@ export function saveCsv(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function exportRevenueCsv({ from, to }, type, signal) {
-  const params = adminQuery({ startDate: from, endDate: to, type });
+export async function exportRevenueCsv({ from, to, source }, type, signal) {
+  const params = adminQuery({ startDate: from, endDate: to, type, source: source === 'all' ? undefined : source });
   const response = await fetchApi('/api/admin/revenue/export?' + params, {
     credentials: 'include',
     cache: 'no-store',

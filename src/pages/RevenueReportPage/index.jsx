@@ -21,8 +21,16 @@ const presets = {
 export default function RevenueReportPage() {
   const [customDates, setDates] = useState(null);
   const [query, setQuery] = useState({});
-  const resource = useAdminResource('/api/admin/revenue?' + adminQuery(query));
-  const report = resource.data;
+  const [source, setSource] = useState('all');
+  const resource = useAdminResource(
+    '/api/admin/revenue?' +
+      adminQuery({
+        ...query,
+        source: source === 'all' ? undefined : source,
+      }),
+  );
+  const unsupported = resource.data && (resource.data.source ?? 'all') !== source;
+  const report = unsupported ? null : resource.data;
   const dates = customDates ?? { from: report?.from ?? '', to: report?.to ?? '' };
   const [period, setPeriod] = useState('day');
   const [preset, setPreset] = useState('current');
@@ -54,15 +62,20 @@ export default function RevenueReportPage() {
     >
       <RevenueFilters
         key={resource.loading ? 'loading' : 'ready'}
+        source={source}
+        onSource={setSource}
         dates={dates}
         setDates={setDates}
-        resource={resource}
+        resource={unsupported ? { ...resource, data: null } : resource}
         onSubmit={() => {
           setPreset(null);
           setQuery({ ...dates });
           resource.reload();
         }}
       />
+      {unsupported && (
+        <p role="alert">Máy chủ chưa hỗ trợ lọc nguồn giao dịch. Hãy chọn Tất cả hoặc cập nhật máy chủ.</p>
+      )}
       {resource.loading && (
         <div className="report-loading" aria-hidden="true">
           <div className="admin-grid admin-dashboard-metrics">
@@ -75,11 +88,18 @@ export default function RevenueReportPage() {
       )}
       {report && (
         <>
-          <RevenueMetrics report={report} />
-          {(report.pendingPayout < 0 || report.eventReconciliations?.some((row) => row.pendingPayout < 0)) && (
+          {source !== 'all' && (
             <p className="admin-muted">
-              Chênh lệch có thể âm khi phí hoặc tiền chuyển trong kỳ thuộc doanh thu kỳ trước.
-              Chỉ số này không thể hiện công nợ lũy kế.
+              Phí ghi nhận và tiền đã trả chỉ tính cho sự kiện xác định được một nguồn. Chọn Tất cả để xem
+              phiếu có cả hai nguồn và chênh lệch trong kỳ.
+            </p>
+          )}
+          <RevenueMetrics report={report} />
+          {(report.pendingPayout < 0 ||
+            report.eventReconciliations?.some((row) => row.pendingPayout < 0)) && (
+            <p className="admin-muted">
+              Chênh lệch có thể âm nếu kỳ này trả tiền vé của kỳ trước. Đây không phải tổng số tiền còn nợ ban
+              tổ chức.
             </p>
           )}
           <div className="report-analytics">
@@ -114,7 +134,14 @@ export default function RevenueReportPage() {
                       <td>
                         <AdminMoney value={item.netAmount} />
                       </td>
-                      <td>{item.status}</td>
+                      <td>
+                        {{
+                          PENDING: 'Chờ thanh toán',
+                          PROCESSING: 'Đang xử lý',
+                          COMPLETED: 'Đã trả',
+                          REJECTED: 'Đã từ chối',
+                        }[item.status] ?? item.status}
+                      </td>
                       <td>
                         <AdminDate value={item.transferredAt} />
                       </td>
@@ -131,8 +158,8 @@ export default function RevenueReportPage() {
             <details className="admin-report-note">
               <summary>Cách tính đối soát</summary>
               <p>
-                Chênh lệch trong kỳ bằng Net GMV trừ phí ghi nhận và tiền đã chuyển trong cùng kỳ.
-                Bảng theo sự kiện bao gồm cả sự kiện chỉ phát sinh phí hoặc chuyển tiền.
+                Chênh lệch trong kỳ bằng Net GMV trừ phí ghi nhận và tiền đã chuyển trong cùng kỳ. Bảng theo sự kiện
+                bao gồm cả sự kiện chỉ phát sinh phí hoặc chuyển tiền.
               </p>
               <p>
                 Bảng hiển thị tối đa 100 hồ sơ gần nhất. Tổng phí tính trên toàn bộ hồ sơ tạo trong kỳ, trừ hồ
