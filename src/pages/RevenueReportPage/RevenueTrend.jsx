@@ -114,9 +114,7 @@ function RevenuePlot({ buckets, period, lines, series }) {
                 ' ₫, Net GMV ' +
                 amounts.format(row.netSales) +
                 ' ₫' +
-                (series.platformRevenue
-                  ? ', doanh thu thực nền tảng ' + amounts.format(row.platformRevenue) + ' ₫'
-                  : '')
+                (series.platformRevenue ? ', doanh thu thực nền tảng ' + amounts.format(row.platformRevenue) + ' ₫' : '')
               }
               data-active={index === active?.index}
               onFocus={(e) => show(e.currentTarget, index)}

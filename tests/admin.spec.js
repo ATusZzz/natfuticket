@@ -546,10 +546,38 @@ test('revenue dates stay Vietnamese and both API exports use the applied period'
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('revenue source applies to presets and CSV and rejects unfiltered responses', async ({ page }) => {
+  const state = await mockAdmin(page);
+  await page.goto('/bao-cao-doanh-thu');
+  await page.getByRole('button', { name: 'Dữ liệu demo' }).click();
+  await expect(page.getByRole('alert')).toContainText('chưa hỗ trợ lọc nguồn');
+  await expect(page.locator('.revenue-kpis')).toHaveCount(0);
+  Object.assign(state.report, {
+    source: 'live', estimatedPlatformFees: 93020000, pendingPayout: 500000,
+    eventReconciliations: [{
+      eventId: 10, eventName: 'Giao dịch hỗn hợp', organizerName: 'BTC', ticketsSold: 3,
+      totalTickets: 10, netGmv: 500000, estimatedPlatformFee: 25000,
+      platformRevenue: 0, paidToOrganizer: 0, pendingPayout: 500000, status: 'MIXED', mixedSources: true,
+    }],
+  });
+  await page.getByRole('button', { name: 'Không gắn DEMO' }).click();
+  await expect(page.locator('.revenue-kpis')).toContainText('93.020.000');
+  await expect(page.locator('.revenue-kpis .admin-metric').last()).toContainText('—');
+  await expect(page.locator('.report-events td[data-label="Doanh thu nền tảng"]')).toHaveText('—');
+  const request = page.waitForRequest('**/api/admin/revenue?from=*&source=live');
+  await page.getByRole('button', { name: '7 ngày qua' }).click();
+  await request;
+  await page.route('**/api/admin/revenue/export?*', route => route.fulfill({ contentType: 'text/csv', body: 'csv' }));
+  const csv = page.waitForRequest('**/api/admin/revenue/export?*source=live');
+  await page.getByRole('button', { name: 'Xuất báo cáo' }).click();
+  await page.getByRole('button', { name: 'Tổng hợp theo sự kiện (.csv)' }).click();
+  await csv;
+});
+
 test('revenue displays fees, method shares and filters event reconciliation locally', async ({ page }) => {
   const state = await mockAdmin(page);
   const item = {
-    eventId: 1, eventName: 'Đêm nhạc', organizerName: 'Mây Concert', ticketsSold: 2,
+    eventId: 1, eventName: 'Đêm nhạc', organizerName: 'Mây Concert', ticketsSold: 2, totalTickets: 45, estimatedPlatformFee: 12000,
     netGmv: 200000, platformRevenue: 15000, paidToOrganizer: 0, pendingPayout: 185000, status: 'PENDING_PAYOUT',
   };
   Object.assign(state.report, {
@@ -578,6 +606,11 @@ test('revenue displays fees, method shares and filters event reconciliation loca
     await expect(kpis).toContainText(text);
   }
   await expect(page.getByRole('progressbar', { name: 'Tỷ trọng VNPAY' })).toHaveAttribute('value', '75');
+  const bars = page.locator('.report-ticket-count progress');
+  await expect(bars).toHaveCount(2);
+  const [first, second] = await Promise.all([bars.first().boundingBox(), bars.last().boundingBox()]);
+  expect(first.x).toBe(second.x);
+  expect(first.width).toBe(second.width);
   await expect(page.locator('.revenue-track polyline.platformRevenue')).toHaveCount(1);
   await page.getByRole('button', { name: 'Biểu đồ đường' }).click();
   await expect(page.locator('.revenue-track polyline')).toHaveCount(3);
@@ -589,6 +622,9 @@ test('revenue displays fees, method shares and filters event reconciliation loca
   await page.setViewportSize({ width: 390, height: 844 });
   const table = page.getByRole('table', { name: 'Doanh thu & Đối soát theo sự kiện' });
   const search = page.getByRole('searchbox', { name: /Tìm theo tên sự kiện/ });
+  await expect(table).toContainText('2 / 45');
+  await expect(table).toContainText('12.000');
+  await expect(table.getByRole('progressbar', { name: /Đêm nhạc/ })).toHaveAttribute('max', '45');
   await expect(table).toContainText('-285.000');
   await search.fill('dong xanh');
   await expect(page.getByText(/Bộ lọc chỉ áp dụng cho bảng/)).toBeVisible();

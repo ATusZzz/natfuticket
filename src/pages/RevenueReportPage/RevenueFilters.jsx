@@ -139,10 +139,20 @@ function ReportExport({ report, onError }) {
   );
 }
 
-export default function RevenueFilters({ dates, setDates, resource, onSubmit }) {
+export default function RevenueFilters({ source, onSource, dates, setDates, resource, onSubmit }) {
   const [error, setError] = useState(null);
   return (
     <AdminPanel>
+      <div className="report-source" role="group" aria-label="Nguồn giao dịch">
+        {Object.entries({ all: 'Tất cả', live: 'Không gắn DEMO', demo: 'Dữ liệu demo' }).map(
+          ([value, label]) => (
+            <button type="button" key={value} aria-pressed={source === value} onClick={() => onSource(value)}>
+              {label}
+            </button>
+          ),
+        )}
+        <small>Phân loại theo chữ DEMO trong mã giao dịch.</small>
+      </div>
       <form
         className="admin-report-filter"
         aria-label="Kỳ báo cáo"
@@ -155,7 +165,7 @@ export default function RevenueFilters({ dates, setDates, resource, onSubmit }) 
         <ReportDate label="Từ ngày" value={dates.from} onChange={(from) => setDates({ ...dates, from })} />
         <ReportDate label="Đến ngày" value={dates.to} onChange={(to) => setDates({ ...dates, to })} />
         <button type="submit">Xem báo cáo</button>
-        <ReportExport report={resource.data} onError={setError} />
+        <ReportExport report={resource.data && { ...resource.data, source }} onError={setError} />
       </form>
       <AdminFeedback {...resource} retry={resource.reload} />
       {resource.data && error && <AdminFeedback error={error} />}

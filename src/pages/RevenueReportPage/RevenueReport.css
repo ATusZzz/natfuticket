@@ -235,14 +235,14 @@
   appearance: none;
   background: #f1eee9;
 }
-.report-methods progress::-webkit-progress-bar {
+:is(.report-methods, .report-ticket-count) progress::-webkit-progress-bar {
   background: #f1eee9;
 }
-.report-methods progress::-webkit-progress-value {
+:is(.report-methods, .report-ticket-count) progress::-webkit-progress-value {
   background: #c84b31;
   border-radius: 9px;
 }
-.report-methods progress::-moz-progress-bar {
+:is(.report-methods, .report-ticket-count) progress::-moz-progress-bar {
   background: #c84b31;
   border-radius: 9px;
 }
@@ -292,7 +292,7 @@
   padding-right: 34px;
 }
 .report-events .admin-table-scroll table {
-  min-width: 850px;
+  min-width: 1050px;
   table-layout: fixed;
   font-size: 12px;
 }
@@ -307,11 +307,11 @@
   overflow-wrap: anywhere;
 }
 .report-events :is(th, td):first-child {
-  width: 23%;
+  width: 19%;
   text-align: left;
 }
 .report-events :is(th, td):nth-child(2) {
-  width: 7%;
+  width: 13%;
 }
 .report-events :is(th, td):last-child {
   width: 138px;
@@ -323,7 +323,7 @@
   font-size: 13px;
   font-weight: 600;
 }
-.report-events td:nth-child(4) {
+.report-events td:nth-child(5) {
   font-weight: 600;
   color: var(--vv-accent-strong);
 }
@@ -445,4 +445,61 @@
   .report-export-trigger .material-symbols-outlined:first-child {
     display: none;
   }
+}
+
+.report-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.report-source {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.report-source small {
+  color: #616970;
+  font-size: 12px;
+}
+.admin-panel .report-source button {
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: var(--vv-canvas);
+  color: var(--vv-ink);
+}
+.admin-panel .report-source button[aria-pressed='true'] {
+  color: white;
+  background: #c84b31;
+}
+.report-ticket-count {
+  white-space: nowrap;
+}
+.report-ticket-count div {
+  display: grid;
+  grid-template-columns: 60px 44px;
+  justify-content: end;
+  align-items: center;
+  column-gap: 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: #616970;
+  margin-top: 4px;
+}
+.report-ticket-count progress {
+  width: 60px;
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #f1eee9;
+}
+.revenue-kpis .report-estimate {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  color: #616970;
+  margin-top: 6px;
 }

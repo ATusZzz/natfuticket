@@ -46,6 +46,11 @@ export function RevenueMetrics({ report }) {
           <>
             <AdminMoney value={report.recordedPlatformFees} />
             <Change value={comparison?.platformRevenueChangePercent} comparison={comparison} />
+            {report.estimatedPlatformFees != null && (
+              <small className="report-estimate">
+                Phí dự kiến · <AdminMoney value={report.estimatedPlatformFees} />
+              </small>
+            )}
           </>
         }
       />
@@ -54,7 +59,11 @@ export function RevenueMetrics({ report }) {
         icon="schedule"
         label="Chênh lệch trong kỳ"
         amount={report.pendingPayout}
-        count={report.pendingPayout == null ? '—' : undefined}
+        count={
+          report.pendingPayout == null || report.eventReconciliations?.some((row) => row.mixedSources)
+            ? '—'
+            : undefined
+        }
       />
     </div>
   );
