@@ -26,7 +26,7 @@ export default function EventHero({ event }) {
       (item) => !['CANCELLED', 'COMPLETED'].includes(item.status) && Date.parse(item.endTime) > now,
     ) ??
     event.shows.at(-1);
-  const image = event.images.find((item) => item.type === 'BANNER')?.url || event.thumbnailUrl;
+  const image = event.thumbnailUrl || event.images.find((item) => item.type === 'POSTER')?.url;
   const prices = show?.ticketTypes.map((ticket) => ticket.price) ?? [];
   const price = prices.length ? Math.min(...prices) : null;
   const facts = [
@@ -42,9 +42,9 @@ export default function EventHero({ event }) {
   return (
     <section className="border-b border-[#E2DED5] bg-white" aria-labelledby="event-title">
       <div className="mx-auto grid max-w-6xl gap-7 px-4 py-8 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-12">
-        <div className="aspect-[4/3] overflow-hidden rounded-[24px] border border-[#E2DED5] bg-[#F0EEE8]">
+        <div className="aspect-video overflow-hidden rounded-[24px] bg-[#F0EEE8] ring-1 ring-[#E2DED5]">
           {image ? (
-            <img src={image} alt={'Hình ảnh sự kiện ' + event.title} className="h-full w-full object-cover" />
+            <img src={image} alt={'Hình ảnh sự kiện ' + event.title} className="h-full w-full object-contain" />
           ) : (
             <div className="flex h-full items-center justify-center text-[#899199]">
               <Icon className="material-symbols-outlined text-5xl" aria-hidden="true">

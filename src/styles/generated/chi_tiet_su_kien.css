@@ -844,6 +844,9 @@ input:where([type='file']):focus {
 .aspect-\[4\/3\] {
   aspect-ratio: 4/3;
 }
+.aspect-video {
+  aspect-ratio: 16 / 9;
+}
 .h-10 {
   height: 2.5rem;
 }
@@ -2316,6 +2319,10 @@ input:where([type='file']):focus {
 .ring-\[\#334155\] {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(51 65 85 / var(--tw-ring-opacity, 1));
+}
+.ring-\[\#E2DED5\] {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(226 222 213 / var(--tw-ring-opacity, 1));
 }
 .ring-primary\/30 {
   --tw-ring-color: rgb(173 198 255 / 0.3);

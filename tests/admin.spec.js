@@ -215,7 +215,7 @@ for (const [enableRefunds, refundDeadlineHours] of [[false, 0], [true, 720]]) {
   });
 }
 
-test('Admin chọn ảnh bìa sự kiện rồi gỡ slide cuối', async ({ page }) => {
+test('Admin chọn sự kiện rồi gỡ slide cuối', async ({ page }) => {
   const state = await mockAdmin(page);
   await page.goto('/quan-ly-banner');
   await expect(page.getByRole('row').filter({hasText:'Thiếu ảnh bìa'}).getByRole('button')).toBeDisabled();
@@ -650,9 +650,16 @@ test('homepage hides Hero when the banner API is unavailable', async ({ page }) 
 test('Hero links the full banner and centers dots on desktop and mobile', async ({page}, testInfo) => {
   await page.clock.install();
   const state = await mockAdmin(page);
+  await page.route('https://res.cloudinary.com/demo/image/upload/hero-*.svg', (route) => {
+    const size = route.request().url().endsWith('hero-1.svg') ? [1980, 600] : [1600, 900];
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}"/>`,
+    });
+  });
   state.banners = [1, 2].map(id => ({
     id, title: 'Sự kiện ' + id, enabled: true,
-    imageUrl: 'https://res.cloudinary.com/demo/image/upload/test.png', targetUrl: '/chi-tiet-su-kien?slug=event-' + id,
+    imageUrl: `https://res.cloudinary.com/demo/image/upload/hero-${id}.svg`, targetUrl: '/chi-tiet-su-kien?slug=event-' + id,
   }));
   await page.goto('/');
   const hero = page.getByRole('region', { name: 'Banner sự kiện' });
@@ -666,6 +673,7 @@ test('Hero links the full banner and centers dots on desktop and mobile', async 
     await expect(link).toHaveAttribute('href', state.banners[0].targetUrl);
     await expect(hero.getByText('Xem chi tiết')).toHaveCount(0);
     const banner = await image.boundingBox();
+    expect(banner.width / banner.height).toBeCloseTo(33 / 10, 2);
     const target = await link.boundingBox();
     for (const key of ['x', 'y', 'width', 'height']) {
       expect(Math.abs(target[key] - banner[key])).toBeLessThan(1);
@@ -679,6 +687,8 @@ test('Hero links the full banner and centers dots on desktop and mobile', async 
     await hero.screenshot({path: testInfo.outputPath('hero-' + width + '.png')});
     await hero.getByRole('button', { name: 'Banner tiếp theo' }).click();
     await expect(link).toHaveAttribute('href', state.banners[1].targetUrl);
+    const cover = await hero.locator('.home-hero__image').nth(1).boundingBox();
+    expect(cover.width / cover.height).toBeCloseTo(16 / 9, 2);
     await hero.getByRole('button', { name: 'Banner trước' }).click();
     await expect(link).toHaveAttribute('href', state.banners[0].targetUrl);
   }
