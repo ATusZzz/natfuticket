@@ -69,7 +69,7 @@ export default function BannerManagementPage() {
         <AdminFeedback {...selection} retry={selection.reload} />
         {selection.data && !selected.length && <p>Chưa chọn sự kiện cho trang chủ.</p>}
         {selection.data && !selected.length && (
-          <p>Trang chủ tự hiển thị sự kiện sắp diễn ra gần nhất có ảnh bìa.</p>
+          <p>Trang chủ tự chọn sự kiện gần nhất có ảnh, ưu tiên banner 33:10 và dùng ảnh bìa nếu thiếu banner.</p>
         )}
         {selected.length > 0 && (
           <SelectedBannerList
@@ -100,7 +100,7 @@ export default function BannerManagementPage() {
               <table aria-label="Sự kiện sắp diễn ra">
                 <thead>
                   <tr>
-                    <th>Ảnh bìa</th>
+                    <th>Ảnh trang chủ</th>
                     <th>Sự kiện</th>
                     <th>Suất diễn kế tiếp</th>
                     <th>Trang chủ</th>
@@ -113,7 +113,7 @@ export default function BannerManagementPage() {
                         {item.imageUrl ? (
                           <img className="admin-thumbnail" src={item.imageUrl} alt="" />
                         ) : (
-                          'Thiếu ảnh bìa'
+                          'Thiếu ảnh bìa và banner'
                         )}
                       </td>
                       <td>{item.title}</td>

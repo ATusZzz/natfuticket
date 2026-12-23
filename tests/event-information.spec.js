@@ -7,6 +7,25 @@ test.beforeEach(async ({ page, context }) => {
   await context.route('**/api/events/*', (route) => route.fulfill({ json: detailFixture() }));
 });
 
+test('details keep the 16:9 cover when a wide banner exists', async ({ page }) => {
+  const event = detailFixture();
+  event.images.push({ id: 3, type: 'BANNER', url: 'https://res.cloudinary.com/demo/image/upload/banner.jpg' });
+  await page.route('**/api/events/*', (route) => route.fulfill({ json: event }));
+  await page.route('https://res.cloudinary.com/**', (route) => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"/>',
+  }));
+  await page.goto('/chi-tiet-su-kien?slug=natfu-live-concert');
+  const cover = page.getByRole('img', { name: 'Hình ảnh sự kiện NATFU Live Concert' });
+  await expect(cover).toHaveAttribute('src', event.thumbnailUrl);
+  await expect(cover).toHaveCSS('object-fit', 'contain');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await cover.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
+  }
+});
+
 for (const role of ['ADMIN', 'ORGANIZER', 'STAFF']) {
   test(`${role} cannot buy tickets and has no My Tickets links`, async ({ page }) => {
     // Kiểm tra: tài khoản ngoài CUSTOMER bị khóa mua vé và ẩn mục Vé của tôi.
