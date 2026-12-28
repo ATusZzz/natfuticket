@@ -6,6 +6,8 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   const date = (day, time) => `${year}-05-${day}T${time}`;
   const png = new PNG({ width: 400, height: 200 });
   png.data.fill(255);
+  // The rectangle is drawn on the exact ticket color, the polygon on white.
+  png.data.fill(Buffer.from([0x1a, 0x2b, 0x3c, 255]), png.width * 4 * 90);
   const image = { name: 'map.png', mimeType: 'image/png', buffer: PNG.sync.write(png) };
   let body;
   let eventWrites = 0;
@@ -107,6 +109,7 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   expect((await svg.boundingBox()).y).toBeCloseTo(box.y, 0);
   const marker = svg.locator('circle').first();
   const markerBefore = await marker.boundingBox();
+  expect(markerBefore.width).toBeCloseTo(markerBefore.height, 1);
   await page.getByRole('button', { name: 'Phóng to sơ đồ' }).click();
   const markerAfter = await marker.boundingBox();
   expect(markerAfter.width).toBeCloseTo(markerBefore.width, 1);
@@ -118,6 +121,7 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   expect(markerAtMaximum.height).toBeCloseTo(markerBefore.height, 1);
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Thu nhỏ sơ đồ' }).click();
   await page.mouse.click(box.x + 0.4 * box.width, box.y + 0.1 * box.height);
+  expect((await svg.locator('circle').nth(1).boundingBox()).width).toBeLessThan(markerBefore.width);
   async function visibleLineThickness() {
     const bounds = await svg.boundingBox();
     const screenshot = PNG.sync.read(await page.screenshot());
@@ -147,8 +151,17 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.8);
+  async function expectWhiteOutline() {
+    const shot = PNG.sync.read(await page.screenshot());
+    const x = Math.round(box.x + box.width * 0.75);
+    const y = Math.round(box.y + box.height * 0.5);
+    const brightness = Array.from({ length: 9 }, (_, i) => shot.data[((y + i - 4) * shot.width + x) * 4]);
+    expect(Math.max(...brightness)).toBeGreaterThan(150);
+  }
+  await expectWhiteOutline();
   await page.mouse.up();
   await expect(svg.locator('polygon')).toHaveCount(2);
+  await expectWhiteOutline();
   await page.getByRole('button', { name: 'Đặt lại mức thu phóng' }).click();
   expect((await svg.boundingBox()).width / initialBox.width).toBeCloseTo(1, 2);
   await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
