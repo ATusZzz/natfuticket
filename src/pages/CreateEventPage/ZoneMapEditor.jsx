@@ -11,6 +11,19 @@ const validPolygon = (points) => points.length >= 3 && Math.abs(points.reduce((s
   return sum + point.x * next.y - next.x * point.y;
 }, 0)) > 0.0001;
 
+function ZoneOutline({ points, fill, closed = true, drawing = false }) {
+  const coordinates = pointsText(points);
+  const Shape = closed ? 'polygon' : 'polyline';
+  return (
+    <g pointerEvents="none" strokeLinejoin="round" strokeLinecap="round">
+      <Shape points={coordinates} fill={fill} fillOpacity={drawing ? 0.35 : 0.4}
+        stroke="white" strokeWidth={drawing ? 5 : 3} vectorEffect="non-scaling-stroke" />
+      <path d={`M${coordinates}${closed ? 'Z' : ''}`} fill="none"
+        stroke="black" strokeWidth={drawing ? 2 : 1} vectorEffect="non-scaling-stroke" />
+    </g>
+  );
+}
+
 export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) {
   const svg = useRef(null);
   const viewport = useRef(null);
@@ -133,9 +146,17 @@ export default function ZoneMapEditor({ image, show, onSave, onPendingChange }) 
           <div className="relative leading-[0]" style={{ width: baseWidth || '100%', height: baseHeight || 'auto', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
             <img src={image.url} alt="Sơ đồ sự kiện" draggable="false" onLoad={(event) => setImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} className="block select-none" style={{ width: baseWidth || '100%', height: baseHeight || 'auto' }} />
             <svg ref={svg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Vùng vẽ sơ đồ" className="absolute inset-0 h-full w-full touch-none" style={{ cursor: panning ? 'grab' : 'crosshair' }} onPointerDown={pointerDown} onPointerMove={(event) => { if (panStart.current) { viewport.current.scrollLeft = panStart.current.left - (event.clientX - panStart.current.x); viewport.current.scrollTop = panStart.current.top - (event.clientY - panStart.current.y); } else if (drag) setDrag({ ...drag, end: position(event) }); }} onPointerUp={pointerUp} onPointerCancel={() => { panStart.current = null; setDrag(null); }}>
-              {show.tickets.flatMap((ticket) => (zones[ticket.id] || []).map((zone, index) => <polygon key={`${ticket.id}-${index}`} points={pointsText(zone.points)} fill={ticket.colorCode || ticketPalette[0]} fillOpacity="0.4" stroke={ticket.colorCode || ticketPalette[0]} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />))}
-              {activePoints.length > 0 && <polyline points={pointsText(activePoints)} fill={drag ? color : 'none'} fillOpacity="0.35" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
-              {!drag && points.map((point, index) => <circle key={index} cx={point.x} cy={point.y} r={0.65 / scale} fill={color} />)}
+              {show.tickets.flatMap((ticket) => (zones[ticket.id] || []).map((zone, index) => (
+                <ZoneOutline key={`${ticket.id}-${index}`} points={zone.points} fill={ticket.colorCode || ticketPalette[0]} />
+              )))}
+              {activePoints.length > 1 && (
+                <ZoneOutline points={activePoints} fill={drag ? color : 'none'} closed={Boolean(drag)} drawing />
+              )}
+              {/* Cancel the non-square viewBox and zoom so handles stay circular and fixed in pixels. */}
+              {!drag && baseWidth > 0 && points.map((point, index) => (
+                <circle key={index} transform={`translate(${point.x} ${point.y}) scale(${100 / (baseWidth * scale)} ${100 / (baseHeight * scale)})`}
+                  r={index === 0 ? 5 : 3.5} fill="white" stroke="black" strokeWidth="2" pointerEvents="none" />
+              ))}
             </svg>
           </div>
           </div>
