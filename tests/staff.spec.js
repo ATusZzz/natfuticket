@@ -8,7 +8,8 @@ const shows = [31, 32].map((showId, i) => ({
   showName: 'Đêm ' + (i + 1),
   venueName: 'Nhà hát Thành phố',
   city: 'TP.HCM',
-  startTime: '2026-12-2' + i + 'T12:00:00Z',
+  startTime: new Date(Date.now() + (i + 1) * 3600000).toISOString(),
+  endTime: new Date(Date.now() + (i + 2) * 3600000).toISOString(),
   status: 'SCHEDULED',
 }));
 async function mockGate(page, { role = 'STAFF', slots = shows, denied = false, status = 'PUBLISHED' } = {}) {
@@ -170,12 +171,32 @@ test('Organizer cannot access a completed event from a saved check-in link', asy
   expect(submissions).toHaveLength(0);
 });
 
+test('Staff gate opens twelve hours before midnight for the selected show only', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-31T11:59:00+07:00') });
+  await mockGate(page, { slots: [
+    { ...shows[0], startTime: '2027-01-01T00:00:00+07:00', endTime: '2027-01-01T02:00:00+07:00' },
+    { ...shows[1], startTime: '2027-01-02T00:00:00+07:00', endTime: '2027-01-02T02:00:00+07:00' },
+  ] });
+  await page.goto('/soat-ve');
+  const select = page.getByRole('combobox');
+  await select.selectOption('31');
+  await expect(page.getByText(/Mở soát vé từ/)).toContainText('12:00');
+  await expect(page.getByLabel('Mã vé')).toHaveCount(0);
+  await page.clock.fastForward(60000);
+  await expect(page.getByLabel('Mã vé')).toBeVisible();
+  await expect(page.getByText('Mở camera')).toBeVisible();
+  await select.selectOption('32');
+  await expect(page.getByText('Mở camera')).toHaveCount(0);
+  await expect(page.getByLabel('Mã vé')).toHaveCount(0);
+  await expect(page.getByText('40%')).toBeVisible();
+});
+
 test('An open gate closes at show end even if a later show was cancelled', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-20T13:59:00Z') });
   await mockGate(page, {
     role: 'ORGANIZER',
     slots: [
-      { ...shows[0], endTime: '2026-12-20T14:00:00Z' },
+      { ...shows[0], startTime: '2026-12-20T12:00:00Z', endTime: '2026-12-20T14:00:00Z' },
       { ...shows[1], status: 'CANCELLED', endTime: '2026-12-21T14:00:00Z' },
     ],
   });

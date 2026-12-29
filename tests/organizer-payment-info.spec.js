@@ -110,6 +110,26 @@ async function mockOrganizerAuth(page, role = 'ORGANIZER') {
 }
 
 test.describe('Organizer Payment Info & Payout Tracking', () => {
+  test('opens check-in from the dashboard on the previous day without reloading', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-05-09T11:59:00+07:00') });
+    await mockOrganizerAuth(page);
+    let open = false;
+    await page.route('**/api/organizer/events', (route) => {
+      const event = makeEventsFixture()[1];
+      event.startTime = '2027-05-10T00:00:00+07:00';
+      event.canCheckIn = open;
+      event.nextCheckInChangeAt = open ? event.endTime : '2027-05-09T12:00:00+07:00';
+      return route.fulfill({ json: [event] });
+    });
+    await page.goto(ROUTE);
+    await page.locator('[data-manage-event-btn="202"]').click();
+    const drawer = page.locator('#event-management-panel');
+    await expect(drawer.getByText(/Mở soát vé từ/)).toBeVisible();
+    open = true;
+    await page.clock.fastForward(61000);
+    await expect(drawer.locator('a[href^="/soat-ve"]')).toBeVisible();
+  });
+
   test('refreshes eligibility at the last show end without reloading the page', async ({ page }) => {
     await page.clock.install({ time: new Date('2027-05-10T13:59:00Z') });
     await mockOrganizerAuth(page);

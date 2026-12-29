@@ -99,19 +99,18 @@ export const EVENT_STATUS_FILTERS = [
   { value: 'COMPLETED', label: 'Đã kết thúc' },
 ];
 
-const vietnamDay = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
-});
+const CHECK_IN_LEAD_MS = 12 * 60 * 60 * 1000;
+
+export function checkInOpensAt(show) {
+  const start = Date.parse(show.startTime);
+  if (!['SCHEDULED', 'ONGOING'].includes(show.status) || !(start < Date.parse(show.endTime))) return NaN;
+  return start - CHECK_IN_LEAD_MS;
+}
 
 export function checkInClosed(event, now = Date.now()) {
   const end = Date.parse(event?.endedAt || event?.endDate);
   return event?.status !== 'PUBLISHED' || event.canAccessPaymentInfo === true ||
-    event.canCheckIn === false || event.showCount === 0 || (Number.isFinite(end) && now >= end);
-}
-
-export function checkInDayStarted(startDate, now = Date.now()) {
-  const start = Date.parse(startDate);
-  return Number.isFinite(start) && vietnamDay.format(now) >= vietnamDay.format(start);
+    event.showCount === 0 || (Number.isFinite(end) && now >= end);
 }
 
 export function canCancelEventStatus(status) {
@@ -136,6 +135,7 @@ export function normalizeOrganizerEvent(item, index = 0) {
     status,
     canCancel,
     canCheckIn: item?.canCheckIn,
+    nextCheckInChangeAt: item?.nextCheckInChangeAt,
     canAccessPaymentInfo,
     hasPaymentInfo: Boolean(item?.hasPaymentInfo),
     payoutStatus: item?.payoutStatus || null,
