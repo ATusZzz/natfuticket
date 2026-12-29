@@ -6,7 +6,7 @@ import Header from '../../components/layout/Header.jsx';
 import Sidebar from '../../components/layout/Sidebar.jsx';
 import PageShell from '../../components/layout/PageShell.jsx';
 import useAuthSession from '../../hooks/useAuthSession.js';
-import { checkInClosed, checkInDayStarted, fetchOrganizerEvents, fetchTicketSalesStatuses } from '../../services/organizerEvents.js';
+import { checkInClosed, checkInOpensAt, fetchOrganizerEvents, fetchTicketSalesStatuses } from '../../services/organizerEvents.js';
 import { fetchStaffEvent } from '../../services/staffEvents.js';
 import TicketScanner from './TicketScanner.jsx';
 import Progress from './Progress.jsx';
@@ -44,8 +44,10 @@ function Gate({ staff, organizerId, organizerTitle }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!event) return;
-    const deadlines = [event.endedAt, event.endDate, ...event.shows.map((show) => show.endTime)]
-      .map(Date.parse).filter((end) => end > now);
+    const deadlines = [
+      Date.parse(event.endedAt), Date.parse(event.endDate),
+      ...event.shows.flatMap((show) => [checkInOpensAt(show), Date.parse(show.endTime)]),
+    ].filter((time) => time > now);
     const tick = () => setNow(Date.now());
     const timer = deadlines.length
       ? setTimeout(tick, Math.min(2147483647, Math.max(1, Math.min(...deadlines) - Date.now())))
@@ -113,24 +115,31 @@ function Gate({ staff, organizerId, organizerTitle }) {
     );
   const selected = event.shows.find((s) => String(s.showId) === showId);
   const eventClosed = checkInClosed(event, now);
-  const beforeStart = event.startDate && !checkInDayStarted(event.startDate, now);
   const allClosed = event.shows.every((show) => closed[slotStatus(show, now)]);
-  if (!staff && (eventClosed || beforeStart || allClosed)) {
+  if (!staff && (eventClosed || allClosed)) {
     return <Navigate to="/tong-quan-btc" replace />;
   }
   const selectedStatus = slotStatus(selected, now);
-  const notice = eventClosed
-    ? closed[event.status]
+  const candidates = selected ? [selected] : event.shows;
+  const openings = candidates.filter((show) => now < Date.parse(show.endTime))
+    .map(checkInOpensAt).filter(Number.isFinite);
+  const opensAt = Math.min(...openings);
+  let notice = '';
+  if (eventClosed) {
+    notice = closed[event.status]
       ? 'Sự kiện ' + closed[event.status].toLowerCase() + '.'
-      : event.status === 'PUBLISHED' ? 'Sự kiện đã kết thúc.' : 'Sự kiện chưa được công bố.'
-    : beforeStart ? 'Chưa đến ngày soát vé.'
-    : !event.shows.length
-      ? 'Sự kiện chưa có suất diễn.'
-      : closed[selectedStatus]
-        ? 'Suất diễn ' + closed[selectedStatus].toLowerCase() + '.'
-        : staff && !selected
-          ? 'Chọn suất diễn để bắt đầu soát vé.'
-          : '';
+      : event.status === 'PUBLISHED' ? 'Sự kiện đã kết thúc.' : 'Sự kiện chưa được công bố.';
+  } else if (!event.shows.length) {
+    notice = 'Sự kiện chưa có suất diễn.';
+  } else if (closed[selectedStatus]) {
+    notice = 'Suất diễn ' + closed[selectedStatus].toLowerCase() + '.';
+  } else if (staff && !selected) {
+    notice = 'Chọn suất diễn để bắt đầu soát vé.';
+  } else if (!openings.length) {
+    notice = 'Đã đóng soát vé.';
+  } else if (now < opensAt) {
+    notice = 'Mở soát vé từ ' + dateTime.format(opensAt) + '.';
+  }
 
   return (
     <>

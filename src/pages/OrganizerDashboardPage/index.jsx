@@ -14,7 +14,6 @@ import {
   EVENT_STATUS_META,
   canCancelEventStatus,
   checkInClosed,
-  checkInDayStarted,
   cancelOrganizerEvent,
   fetchOrganizerEvents,
 } from '../../services/organizerEvents.js';
@@ -232,7 +231,7 @@ export default function OrganizerDashboardPage() {
     const now = Date.now();
     const ends = events
       .filter((item) => !item.canAccessPaymentInfo && ['PUBLISHED', 'COMPLETED'].includes(item.status))
-      .map((item) => Date.parse(item.endedAt))
+      .flatMap((item) => [Date.parse(item.endedAt), Date.parse(item.nextCheckInChangeAt)])
       .filter(Number.isFinite);
     if (ends.length) {
       const wait = Math.min(...ends) - now;
@@ -528,7 +527,8 @@ export default function OrganizerDashboardPage() {
       ? Math.min(100, Math.round((selectedEvent.soldTickets / selectedEvent.totalTickets) * 100))
       : 0;
   const gateClosed = checkInClosed(selectedEvent);
-  const checkInAvailable = !gateClosed && checkInDayStarted(selectedEvent.startDate);
+  const checkInAvailable = !gateClosed && selectedEvent.canCheckIn === true;
+  const nextOpening = Date.parse(selectedEvent?.nextCheckInChangeAt);
 
   return (
     <PageShell metadata={metadata} css={css}>
@@ -1058,7 +1058,11 @@ export default function OrganizerDashboardPage() {
                     ) : (
                       <span className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E2DED5] bg-[#F0EEE8] px-4 py-2.5 text-center text-sm font-semibold text-[#68727C]">
                         <Icon className="material-symbols-outlined text-base" aria-hidden="true">schedule</Icon>
-                        {gateClosed ? 'Đã đóng soát vé' : 'Chưa đến ngày soát vé'}
+                        {!gateClosed && Number.isFinite(nextOpening)
+                          ? 'Mở soát vé từ ' + new Date(nextOpening).toLocaleString('vi-VN', {
+                              timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short',
+                            })
+                          : 'Đã đóng soát vé'}
                       </span>
                     )}
 
