@@ -26,12 +26,23 @@ export const makeTicket = (limit = 8) => ({
   zones: [],
 });
 
-export const makeShow = (limit) => ({
+export const makeShow = (limit, sourceTickets = []) => ({
   id: crypto.randomUUID(),
   name: '',
   start: '',
   end: '',
-  tickets: [makeTicket(limit)],
+  // Only commercial settings are shared. Each show owns its schedule and map.
+  tickets: sourceTickets.length
+    ? sourceTickets.map(({ name, description, price, totalQuantity, maxPerOrder, colorCode }) => ({
+        ...makeTicket(limit),
+        name,
+        description,
+        price,
+        totalQuantity,
+        maxPerOrder,
+        colorCode,
+      }))
+    : [makeTicket(limit)],
 });
 
 export const makeEventDraft = (limit) => ({
@@ -46,8 +57,13 @@ export const makeEventDraft = (limit) => ({
 });
 
 // Form values without an explicit offset represent Vietnam local time (UTC+7).
-export const eventTimestamp = (value) =>
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? Date.parse(`${value}:00+07:00`) : NaN;
+export function eventTimestamp(value) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || value.startsWith('0000')) return NaN;
+  // Date.parse alone rolls dates such as 31 April over to the next month.
+  const wallTime = Date.parse(`${value}:00Z`);
+  if (!Number.isFinite(wallTime) || new Date(wallTime).toISOString().slice(0, 16) !== value) return NaN;
+  return wallTime - 7 * 60 * 60 * 1000;
+}
 
 export const formatEventDate = (value) =>
   new Intl.DateTimeFormat('vi-VN', {

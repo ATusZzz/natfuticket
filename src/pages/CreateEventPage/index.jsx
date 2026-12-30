@@ -6,7 +6,7 @@ import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import AppLink from '../../components/common/AppLink.jsx';
 import useEventCreation from '../../hooks/useEventCreation.js';
-import { eventCategories, formatEventDate } from '../../data/eventCreation.js';
+import { eventCategories, eventTimestamp, formatEventDate } from '../../data/eventCreation.js';
 import EventStepper from './EventStepper.jsx';
 import EventInfoStep from './EventInfoStep.jsx';
 import ScheduleStep from './ScheduleStep.jsx';
@@ -21,7 +21,7 @@ function DraftSummary({ draft, savedAt, dirty, completed, step, eventStatus, cre
   const category = eventCategories.find(({ id }) => id === draft.category)?.label;
   const ticketCount = draft.shows.reduce((total, show) => total + show.tickets.length, 0);
   const firstShow = [...draft.shows]
-    .filter(({ start }) => start)
+    .filter(({ start }) => Number.isFinite(eventTimestamp(start)))
     .sort((a, b) => a.start.localeCompare(b.start))[0];
 
   return (
