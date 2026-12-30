@@ -5,18 +5,20 @@ import {
   makeEventDraft,
   makeShow,
   makeTicket,
+  effectiveOrderLimit,
   ticketPalette,
   firstInvalidCreationStep,
   validateCreationStep,
 } from '../data/eventCreation.js';
 import { normalizeEventDraftRecord, readEventDraft, writeEventDraft } from '../services/eventDrafts.js';
 import { createEvent, canSyncDraftToServer } from '../services/eventCreation.js';
-import { ApiError } from '../services/api.js';
+import { ApiError, getJson } from '../services/api.js';
 import useAuthSession from './useAuthSession.js';
 
 export default function useEventCreation() {
   const { user } = useAuthSession();
   const ownerId = String(user?.accountId ?? 'anonymous');
+  const [orderLimit, setOrderLimit] = useState(null);
   const [draft, setDraft] = useState(makeEventDraft);
   const [searchParams, setSearchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,7 @@ export default function useEventCreation() {
   const stepId = searchParams.get('step');
   const creationSteps = creationStepsForDraft(draft);
   const requestedStep = creationSteps.findIndex(({ id }) => id === stepId);
-  const allowedStep = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft);
+  const allowedStep = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft, orderLimit);
   const step = Math.min(Math.max(requestedStep, 0), allowedStep);
   const uploading = pendingImages.length > 0;
   const setImageUploading = useCallback((id, busy) => {
@@ -56,9 +58,17 @@ export default function useEventCreation() {
   useEffect(() => {
     mounted.current = true;
     let cancelled = false;
-    readEventDraft()
-      .then((storedRecord) => {
+    const abort = new AbortController();
+    Promise.all([
+      readEventDraft(),
+      getJson('/api/platform-config', { signal: abort.signal })
+        .then(({ maxTicketsPerOrder }) => Number.isSafeInteger(maxTicketsPerOrder) && maxTicketsPerOrder > 0
+          ? maxTicketsPerOrder : null)
+        .catch(() => null),
+    ])
+      .then(([storedRecord, limit]) => {
         if (cancelled) return;
+        setOrderLimit(limit);
         const record = normalizeEventDraftRecord(storedRecord);
         if (record) {
           setDraft(record.draft);
@@ -67,7 +77,7 @@ export default function useEventCreation() {
           serverDraftId.current = record.serverEventId ?? null;
           if (record.eventStatus) setEventStatus(record.eventStatus);
           setStatus(record.migrationNotice || 'Đã khôi phục bản nháp trên trình duyệt này.');
-        }
+        } else if (limit) setDraft(makeEventDraft(limit));
       })
       .catch(() => {
         if (!cancelled) setStatus('Không thể đọc bản nháp đã lưu. Bạn vẫn có thể nhập thông tin sự kiện.');
@@ -77,6 +87,7 @@ export default function useEventCreation() {
       });
     return () => {
       cancelled = true;
+      abort.abort();
       mounted.current = false;
     };
   }, []);
@@ -141,7 +152,7 @@ export default function useEventCreation() {
           : show,
       ),
     }));
-  const addShow = () => changeDraft((current) => ({ ...current, shows: [...current.shows, makeShow()] }));
+  const addShow = () => changeDraft((current) => ({ ...current, shows: [...current.shows, makeShow(orderLimit ?? undefined)] }));
   const removeShow = (id) =>
     changeDraft((current) => ({
       ...current,
@@ -151,7 +162,7 @@ export default function useEventCreation() {
     changeDraft((current) => ({
       ...current,
       shows: current.shows.map((show) =>
-        show.id === showId ? { ...show, tickets: [...show.tickets, { ...makeTicket(), colorCode: ticketPalette[show.tickets.length % ticketPalette.length] }] } : show,
+        show.id === showId ? { ...show, tickets: [...show.tickets, { ...makeTicket(orderLimit ?? undefined), colorCode: ticketPalette[show.tickets.length % ticketPalette.length] }] } : show,
       ),
     }));
   const removeTicket = (showId, ticketId) =>
@@ -172,9 +183,9 @@ export default function useEventCreation() {
 
   function goToStep(target) {
     if (uploading || savingRef.current) return;
-    const invalid = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft);
+    const invalid = eventStatus === 'PENDING_REVIEW' ? creationSteps.length - 1 : firstInvalidCreationStep(draft, orderLimit);
     if (invalid < target) {
-      setErrors(validateCreationStep(draft, invalid));
+      setErrors(validateCreationStep(draft, invalid, orderLimit));
       setFocusVersion((value) => value + 1);
       setStatus('Vui lòng kiểm tra các thông tin được đánh dấu.');
       target = invalid;
@@ -189,8 +200,15 @@ export default function useEventCreation() {
 
   async function saveDraft(complete = completed && !dirty) {
     if (eventStatus === 'PENDING_REVIEW' || savingRef.current || loading || uploading) return;
+    if (orderLimit && draft.shows.some((show) => show.tickets.some(
+      (ticket) => Number(ticket.maxPerOrder) > effectiveOrderLimit(ticket.totalQuantity, orderLimit),
+    ))) {
+      goToStep(1);
+      setStatus('Vui lòng sửa số vé tối đa mỗi đơn trước khi lưu.');
+      return;
+    }
     if (complete) {
-      const invalid = firstInvalidCreationStep(draft);
+      const invalid = firstInvalidCreationStep(draft, orderLimit);
       if (invalid < creationSteps.length - 1) {
         goToStep(creationSteps.length - 1);
         return;
@@ -263,7 +281,7 @@ export default function useEventCreation() {
   async function submitForReview() {
     // Main Flow bước 5-6 [21]: Gửi kiểm duyệt → status = PENDING_REVIEW
     if (eventStatus !== 'DRAFT' || savingRef.current || loading || uploading) return;
-    const invalid = firstInvalidCreationStep(draft);
+    const invalid = firstInvalidCreationStep(draft, orderLimit);
     if (invalid < creationSteps.length - 1) {
       goToStep(invalid);
       return;
@@ -307,7 +325,7 @@ export default function useEventCreation() {
       saveDraft(true);
       return;
     }
-    const nextErrors = validateCreationStep(draft, step);
+    const nextErrors = validateCreationStep(draft, step, orderLimit);
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
       setFocusVersion((value) => value + 1);
@@ -316,6 +334,7 @@ export default function useEventCreation() {
   }
 
   return {
+    orderLimit,
     draft,
     creationSteps,
     step,

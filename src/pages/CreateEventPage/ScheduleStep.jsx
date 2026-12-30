@@ -2,9 +2,10 @@ import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import FormField from './FormField.jsx';
 import FormPanel from './FormPanel.jsx';
-import { ticketPalette } from '../../data/eventCreation.js';
+import { effectiveOrderLimit, orderLimitError, ticketPalette } from '../../data/eventCreation.js';
 
-function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket }) {
+function TicketEditor({ orderLimit, show, ticket, number, errors, updateTicket, removeTicket }) {
+  const max = effectiveOrderLimit(ticket.totalQuantity, orderLimit);
   const prefix = `shows.${show.id}.tickets.${ticket.id}`;
   const field = (key) => ({
     id: `${prefix}.${key}`,
@@ -87,11 +88,12 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
           label="Số vé tối đa / đơn"
           numericFormat
           min={1}
-          max={1000000}
+          max={max ?? undefined}
           step={1}
           required
-          placeholder="Ví dụ: 8"
+          hint={max ? `Tối đa ${max} vé mỗi đơn.` : undefined}
           {...field('maxPerOrder')}
+          error={errors[`${prefix}.maxPerOrder`] || orderLimitError(ticket, orderLimit)}
         />
         <FormField
           as="textarea"
@@ -128,6 +130,7 @@ function TicketEditor({ show, ticket, number, errors, updateTicket, removeTicket
 }
 
 export default function ScheduleStep({
+  orderLimit,
   draft,
   errors,
   updateShow,
@@ -189,6 +192,7 @@ export default function ScheduleStep({
             <div className="space-y-4 border-t border-[#EEEAE2] pt-5">
               {show.tickets.map((ticket, ticketIndex) => (
                 <TicketEditor
+                  orderLimit={orderLimit}
                   key={ticket.id}
                   show={show}
                   ticket={ticket}

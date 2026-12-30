@@ -13,28 +13,28 @@ export const eventCategories = categories.filter(({ id }) => id !== 'all');
 
 export const ticketPalette = ['#A93624', '#2459B4', '#087455', '#7041AC', '#A75B00', '#216D64', '#9B3C48', '#795E18'];
 
-export const makeTicket = () => ({
+export const makeTicket = (limit = 8) => ({
   id: crypto.randomUUID(),
   name: '',
   description: '',
   price: '',
   totalQuantity: '',
-  maxPerOrder: '8',
+  maxPerOrder: String(Math.min(8, limit)),
   saleStart: '',
   saleEnd: '',
   colorCode: ticketPalette[0],
   zones: [],
 });
 
-export const makeShow = () => ({
+export const makeShow = (limit) => ({
   id: crypto.randomUUID(),
   name: '',
   start: '',
   end: '',
-  tickets: [makeTicket()],
+  tickets: [makeTicket(limit)],
 });
 
-export const makeEventDraft = () => ({
+export const makeEventDraft = (limit) => ({
   name: '',
   category: '',
   description: null,
@@ -42,7 +42,7 @@ export const makeEventDraft = () => ({
   banner: null,
   seatingMap: null,
   venue: { name: '', city: '', address: '', capacity: '' },
-  shows: [makeShow()],
+  shows: [makeShow(limit)],
 });
 
 // Form values without an explicit offset represent Vietnam local time (UTC+7).
@@ -64,7 +64,30 @@ const integerInRange = (value, min, max) =>
   Number(value) >= min &&
   Number(value) <= max;
 
-export function validateCreationStep(draft, step) {
+export function effectiveOrderLimit(totalQuantity, limit) {
+  if (limit === null) return null;
+  return integerInRange(totalQuantity, 1, 1000000)
+    ? Math.min(Number(totalQuantity), limit ?? Infinity)
+    : limit;
+}
+
+export function orderLimitError({ maxPerOrder, totalQuantity }, limit) {
+  const max = effectiveOrderLimit(totalQuantity, limit);
+  if (max === null) return 'Chưa tải được giới hạn vé. Hãy lưu nháp và tải lại trang.';
+  if (!max || integerInRange(maxPerOrder, 1, max)) return '';
+  if (Number(maxPerOrder) > max) {
+    if (integerInRange(totalQuantity, 1, 1000000) && Number(totalQuantity) <= limit) {
+      return Number(maxPerOrder) > limit && Number(totalQuantity) < limit
+        ? `Chỉ được phép đặt tối đa ${max} vé mỗi đơn do tổng số vé phát hành là ${max} vé.`
+        : `Số vé tối đa mỗi đơn không được vượt quá tổng số vé phát hành (${max} vé).`;
+    }
+    return `Số vé tối đa mỗi đơn không được vượt quá ${limit} vé theo quy định của hệ thống.`;
+  }
+  if (max === 1) return 'Vui lòng nhập 1 vé.';
+  return `Vui lòng nhập số lượng từ 1 đến ${max} vé.`;
+}
+
+export function validateCreationStep(draft, step, limit) {
   const errors = {};
   const requireText = (key, value, message) => {
     if (!value.trim()) errors[key] = message;
@@ -112,8 +135,8 @@ export function validateCreationStep(draft, step) {
           errors[`${ticketKey}.price`] = 'Nhập giá vé nguyên từ 0 đến 1.000.000.000đ.';
         if (!integerInRange(ticket.totalQuantity, 1, 1000000))
           errors[`${ticketKey}.totalQuantity`] = 'Số lượng phải là số nguyên.';
-        if (!integerInRange(ticket.maxPerOrder, 1, Number(ticket.totalQuantity)))
-          errors[`${ticketKey}.maxPerOrder`] = 'Số vé tối đa phải từ 1 đến tổng số vé.';
+        const limitError = orderLimitError(ticket, limit);
+        if (limitError) errors[`${ticketKey}.maxPerOrder`] = limitError;
         if (!Number.isFinite(saleStart))
           errors[`${ticketKey}.saleStart`] = 'Vui lòng chọn thời gian mở bán.';
         if (!Number.isFinite(saleEnd) || saleEnd <= saleStart || saleEnd > start)
@@ -130,9 +153,9 @@ export function validateCreationStep(draft, step) {
   return errors;
 }
 
-export const firstInvalidCreationStep = (draft) => {
+export const firstInvalidCreationStep = (draft, limit) => {
   for (let index = 0; index < 2; index++)
-    if (Object.keys(validateCreationStep(draft, index)).length) return index;
+    if (Object.keys(validateCreationStep(draft, index, limit)).length) return index;
   return creationStepsForDraft(draft).length - 1;
 };
 export const EVENT_AUTHOR_ROLES = ['CUSTOMER', 'ORGANIZER'];
