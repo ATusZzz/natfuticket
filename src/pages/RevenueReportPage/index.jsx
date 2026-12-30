@@ -21,16 +21,9 @@ const presets = {
 export default function RevenueReportPage() {
   const [customDates, setDates] = useState(null);
   const [query, setQuery] = useState({});
-  const [source, setSource] = useState('all');
-  const resource = useAdminResource(
-    '/api/admin/revenue?' +
-      adminQuery({
-        ...query,
-        source: source === 'all' ? undefined : source,
-      }),
-  );
-  const unsupported = resource.data && (resource.data.source ?? 'all') !== source;
-  const report = unsupported ? null : resource.data;
+  const resource = useAdminResource('/api/admin/revenue?' + adminQuery(query));
+  const incomplete = resource.data && (resource.data.source ?? 'all') !== 'all';
+  const report = incomplete ? null : resource.data;
   const dates = customDates ?? { from: report?.from ?? '', to: report?.to ?? '' };
   const [period, setPeriod] = useState('day');
   const [preset, setPreset] = useState('current');
@@ -62,20 +55,16 @@ export default function RevenueReportPage() {
     >
       <RevenueFilters
         key={resource.loading ? 'loading' : 'ready'}
-        source={source}
-        onSource={setSource}
         dates={dates}
         setDates={setDates}
-        resource={unsupported ? { ...resource, data: null } : resource}
+        resource={incomplete ? { ...resource, data: null } : resource}
         onSubmit={() => {
           setPreset(null);
           setQuery({ ...dates });
           resource.reload();
         }}
       />
-      {unsupported && (
-        <p role="alert">Máy chủ chưa hỗ trợ lọc nguồn giao dịch. Hãy chọn Tất cả hoặc cập nhật máy chủ.</p>
-      )}
+      {incomplete && <p role="alert">Báo cáo chưa đầy đủ dữ liệu. Vui lòng tải lại trang.</p>}
       {resource.loading && (
         <div className="report-loading" aria-hidden="true">
           <div className="admin-grid admin-dashboard-metrics">
@@ -88,12 +77,6 @@ export default function RevenueReportPage() {
       )}
       {report && (
         <>
-          {source !== 'all' && (
-            <p className="admin-muted">
-              Phí ghi nhận và tiền đã trả chỉ tính cho sự kiện xác định được một nguồn. Chọn Tất cả để xem
-              phiếu có cả hai nguồn và chênh lệch trong kỳ.
-            </p>
-          )}
           <RevenueMetrics report={report} />
           {(report.pendingPayout < 0 ||
             report.eventReconciliations?.some((row) => row.pendingPayout < 0)) && (
