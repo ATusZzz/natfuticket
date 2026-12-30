@@ -17,7 +17,7 @@ export default function EventItemCard({ event, ...props }) {
         aria-label={`Xem chi tiết ${event.title}`}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C94932]"
       >
-        <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-[#F0EEE8]">
+        <div className="relative aspect-video shrink-0 overflow-hidden bg-[#F0EEE8]">
           {event.image ? (
             <img
               src={event.image}
