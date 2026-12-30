@@ -92,6 +92,32 @@ test('Home loads four API cards per section and opens details by slug', async ({
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sự kiện 1');
 });
 
+test('Event card images stay 16:9 on Home and search results', async ({ page }) => {
+  await page.route('https://res.cloudinary.com/demo/image/upload/sample.jpg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="navy"/></svg>',
+    }),
+  );
+  await page.goto('/home');
+
+  for (const name of ['Sự kiện nổi bật', 'Sự kiện sắp tới']) {
+    const region = page.getByRole('region', { name, exact: true });
+    const image = region.locator('article').first().locator('img');
+    await expect(image).toHaveCSS('object-fit', 'cover');
+    await expect(image).toHaveJSProperty('naturalWidth', 160);
+    await expect(image.locator('..')).toHaveCSS('aspect-ratio', '16 / 9');
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tim-kiem-su-kien');
+  const searchImage = page.getByTestId('event-result').first().locator('img');
+  await expect(searchImage).toBeVisible();
+  await expect(searchImage.locator('..')).toHaveCSS('aspect-ratio', '16 / 9');
+  const { width, height } = await searchImage.boundingBox();
+  expect(Math.abs(height - (width * 9) / 16)).toBeLessThan(1);
+});
+
 test('View all preserves upcoming through reload and pagination, then removes it on filtering', async ({ page }) => {
   // Kiểm tra: giữ upcoming khi tải lại hoặc phân trang và bỏ khi lọc.
   await page.goto('/home');
