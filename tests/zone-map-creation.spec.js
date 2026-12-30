@@ -11,6 +11,7 @@ test('vẽ nhiều vùng, lưu lại trong bản nháp và gửi tọa độ the
   const image = { name: 'map.png', mimeType: 'image/png', buffer: PNG.sync.write(png) };
   let body;
   let eventWrites = 0;
+  await page.route('**/api/platform-config', (route) => route.fulfill({ json: { maxTicketsPerOrder: 10 } }));
   await page.route('**/api/auth/me', (route) => route.fulfill({ json: { accountId: 2, userId: 2, email: 'organizer@example.test', role: 'ORGANIZER', fullName: 'BTC', phone: null, avatarUrl: null } }));
   await page.route('**/api/auth/csrf', (route) => route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=test; Path=/' } }));
   await page.route('**/api/categories', (route) => route.fulfill({ json: [{ categoryId: 1, slug: 'music', name: 'Âm nhạc' }] }));

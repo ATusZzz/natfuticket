@@ -35,6 +35,7 @@ const mockCategories = [
 // The creation routes are available to an authenticated organizer. Keep these
 // UI tests independent of a separately running Spring Boot server.
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/platform-config', (route) => route.fulfill({ json: { maxTicketsPerOrder: 10 } }));
   await page.route('**/api/auth/me', (route) =>
     route.fulfill({
       status: 200,
@@ -209,6 +210,44 @@ test('numeric fields show thousands separators while retaining raw values for va
   await expect(ticket.getByLabel(/^Số vé tối đa/)).toHaveValue('1.000');
 });
 
+test('giới hạn vé theo cấu hình admin khi tạo sự kiện', async ({ page }) => {
+  await mockEventCreationApis(page);
+  await page.route('**/api/platform-config', (route) => route.fulfill({ json: { maxTicketsPerOrder: 4 } }));
+  await page.goto(route);
+  await enterInformation(page);
+  await continueStep(page);
+  const input = page.getByLabel(/^Số vé tối đa/);
+  await expect(input).toHaveValue('4');
+  await enterShow(showPanel(page, 1));
+  await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
+  await expect(page.getByText('Vui lòng sửa số vé tối đa mỗi đơn trước khi lưu.')).toBeVisible();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await continueStep(page);
+  await expect(input).toBeFocused();
+  await expect(page.getByText('Số vé tối đa mỗi đơn không được vượt quá 4 vé theo quy định của hệ thống.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tối đa 4 vé mỗi đơn.', { exact: true })).toBeVisible();
+  const total = page.getByLabel(/^Tổng số vé/);
+  await total.fill('3');
+  await expect(page.getByText('Tối đa 3 vé mỗi đơn.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Chỉ được phép đặt tối đa 3 vé mỗi đơn do tổng số vé phát hành là 3 vé.', { exact: true })).toBeVisible();
+  await input.fill('4');
+  await expect(page.getByText('Số vé tối đa mỗi đơn không được vượt quá tổng số vé phát hành (3 vé).', { exact: true })).toBeVisible();
+  await expect(input).toHaveAttribute('max', '3');
+  await total.fill('1');
+  await input.fill('0');
+  await expect(page.getByText('Vui lòng nhập 1 vé.', { exact: true })).toBeVisible();
+  await total.fill('3');
+  await input.fill('0');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('3');
+  await expect(input).toHaveAttribute('aria-invalid', 'false');
+  await total.fill('100');
+  await expect(page.getByText('Tối đa 4 vé mỗi đơn.', { exact: true })).toBeVisible();
+  await input.fill('4');
+  await continueStep(page);
+  await expect(page).toHaveURL(/step=review/);
+});
+
 test('venue capacity error appears beside ticket quantity and clears after correction', async ({ page }) => {
   await mockEventCreationApis(page);
   await page.goto(route);
@@ -372,7 +411,7 @@ test('show and ticket type fields validate dates, quantities and duplicate names
   await enterShow(panel);
   await ticket.getByLabel(/^Tổng số vé/).fill('5');
   await continueStep(page);
-  await expect(page.getByText('Số vé tối đa phải từ 1 đến tổng số vé.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Số vé tối đa mỗi đơn không được vượt quá tổng số vé phát hành (5 vé).', { exact: true })).toBeVisible();
   await ticket.getByLabel(/^Số vé tối đa/).fill('5');
 
   await panel.getByRole('button', { name: '+ Thêm loại vé', exact: true }).click();
