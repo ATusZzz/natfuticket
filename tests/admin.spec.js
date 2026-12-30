@@ -546,32 +546,43 @@ test('revenue dates stay Vietnamese and both API exports use the applied period'
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('revenue source applies to presets and CSV and rejects unfiltered responses', async ({ page }) => {
+test('revenue shows all transactions without a source selector and exports the same scope', async ({ page }) => {
   const state = await mockAdmin(page);
-  await page.goto('/bao-cao-doanh-thu');
-  await page.getByRole('button', { name: 'Dữ liệu demo' }).click();
-  await expect(page.getByRole('alert')).toContainText('chưa hỗ trợ lọc nguồn');
-  await expect(page.locator('.revenue-kpis')).toHaveCount(0);
   Object.assign(state.report, {
-    source: 'live', estimatedPlatformFees: 93020000, pendingPayout: 500000,
+    source: 'all', estimatedPlatformFees: 93020000, pendingPayout: 500000,
     eventReconciliations: [{
       eventId: 10, eventName: 'Giao dịch hỗn hợp', organizerName: 'BTC', ticketsSold: 3,
       totalTickets: 10, netGmv: 500000, estimatedPlatformFee: 25000,
       platformRevenue: 0, paidToOrganizer: 0, pendingPayout: 500000, status: 'MIXED', mixedSources: true,
     }],
   });
-  await page.getByRole('button', { name: 'Không gắn DEMO' }).click();
+  const initial = page.waitForRequest(req => new URL(req.url()).pathname === '/api/admin/revenue');
+  await page.goto('/bao-cao-doanh-thu');
+  expect(new URL((await initial).url()).searchParams.has('source')).toBe(false);
+  await expect(page.getByRole('group', { name: 'Nguồn giao dịch' })).toHaveCount(0);
+  await expect(page.getByText(/Không gắn DEMO|Dữ liệu demo|Phân loại theo chữ DEMO/i)).toHaveCount(0);
   await expect(page.locator('.revenue-kpis')).toContainText('93.020.000');
   await expect(page.locator('.revenue-kpis .admin-metric').last()).toContainText('—');
   await expect(page.locator('.report-events td[data-label="Doanh thu nền tảng"]')).toHaveText('—');
-  const request = page.waitForRequest('**/api/admin/revenue?from=*&source=live');
+  const request = page.waitForRequest('**/api/admin/revenue?from=*');
   await page.getByRole('button', { name: '7 ngày qua' }).click();
   await request;
   await page.route('**/api/admin/revenue/export?*', route => route.fulfill({ contentType: 'text/csv', body: 'csv' }));
-  const csv = page.waitForRequest('**/api/admin/revenue/export?*source=live');
+  const csv = page.waitForRequest('**/api/admin/revenue/export?*');
   await page.getByRole('button', { name: 'Xuất báo cáo' }).click();
   await page.getByRole('button', { name: 'Tổng hợp theo sự kiện (.csv)' }).click();
-  await csv;
+  for (const response of [await request, await csv]) {
+    expect(new URL(response.url()).searchParams.has('source')).toBe(false);
+  }
+});
+
+test('revenue blocks partial data instead of showing it as the full report', async ({ page }) => {
+  const state = await mockAdmin(page);
+  state.report.source = 'live';
+  await page.goto('/bao-cao-doanh-thu');
+  await expect(page.getByRole('alert')).toContainText('chưa đầy đủ dữ liệu');
+  await expect(page.locator('.revenue-kpis')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Xuất báo cáo' })).toBeDisabled();
 });
 
 test('revenue displays fees, method shares and filters event reconciliation locally', async ({ page }) => {

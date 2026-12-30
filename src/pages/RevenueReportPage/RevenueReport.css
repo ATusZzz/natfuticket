@@ -447,30 +447,6 @@
   }
 }
 
-.report-source {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.report-source {
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.report-source small {
-  color: #616970;
-  font-size: 12px;
-}
-.admin-panel .report-source button {
-  font-size: 13px;
-  padding: 8px 12px;
-  border-radius: 20px;
-  background: var(--vv-canvas);
-  color: var(--vv-ink);
-}
-.admin-panel .report-source button[aria-pressed='true'] {
-  color: white;
-  background: #c84b31;
-}
 .report-ticket-count {
   white-space: nowrap;
 }
