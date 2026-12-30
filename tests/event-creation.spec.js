@@ -430,7 +430,7 @@ test('show and ticket type fields validate dates, quantities and duplicate names
   await enterShow(showPanel(page, 2), '21');
   await page.getByRole('button', { name: 'Xóa suất diễn 2', exact: true }).click();
   await expect(showPanel(page, 2)).toHaveCount(0);
-  await expect(panel.getByLabel(/^Bắt đầu suất diễn/)).toHaveValue(date('20', '19:00'));
+  await expect(panel.getByLabel(/^Bắt đầu suất diễn/)).toHaveValue(`20/05/${eventYear} 19:00`);
   await expect(panel.getByRole('button', { name: 'Xóa loại vé 1', exact: true })).toHaveCount(0);
   await continueStep(page);
   await expect(page).toHaveURL(/step=review$/);
@@ -461,7 +461,19 @@ for (const width of [1440, 390]) {
     await freeTicket.getByLabel(/^Mở bán lúc/).fill(date('01', '10:00'));
     await freeTicket.getByLabel(/^Đóng bán lúc/).fill(date('19', '18:00'));
     await page.getByRole('button', { name: '+ Thêm suất diễn', exact: true }).click();
-    await enterShow(showPanel(page, 2), '21');
+    const secondPanel = showPanel(page, 2);
+    const copy = secondPanel.getByRole('group', { name: 'Loại vé 2', exact: true });
+    await expect(copy.getByLabel(/^Tên loại vé/)).toHaveValue('Vé mời');
+    await expect(copy.getByLabel(/^Giá vé/)).toHaveValue('0');
+    await expect(copy.getByLabel(/^Tổng số vé/)).toHaveValue('20');
+    await expect(copy.getByLabel(/^Mở bán lúc/)).toHaveValue('');
+    await expect(copy.getByLabel(/^Đóng bán lúc/)).toHaveValue('');
+    await expect(secondPanel.getByLabel(/^Bắt đầu suất diễn/)).toHaveValue('');
+    await copy.getByLabel(/^Tên loại vé/).fill('Vé khách mời');
+    await expect(freeTicket.getByLabel(/^Tên loại vé/)).toHaveValue('Vé mời');
+    await copy.getByLabel(/^Mở bán lúc/).fill(`01/05/${eventYear} 10:00`);
+    await copy.getByLabel(/^Đóng bán lúc/).fill(`20/05/${eventYear} 19:00`);
+    await enterShow(secondPanel, '21');
     await assertNoOverflow(page);
     await captureStep(page, 'tickets', width);
     await continueStep(page);
@@ -489,7 +501,7 @@ for (const width of [1440, 390]) {
     await expect(page).toHaveURL(/step=map$/);
     await page.goBack();
     await expect(page).toHaveURL(/step=tickets$/);
-    await expect(showPanel(page, 2).getByLabel(/^Bắt đầu suất diễn/)).toHaveValue(date('21', '19:00'));
+    await expect(showPanel(page, 2).getByLabel(/^Bắt đầu suất diễn/)).toHaveValue(`21/05/${eventYear} 19:00`);
     await continueStep(page);
     await expect(page).toHaveURL(/step=map$/);
     await continueStep(page);
@@ -625,4 +637,69 @@ test('saving and changing steps wait for a selected replacement image to finish 
   await expect(page.getByText('slow-cover.png', { exact: true })).toBeVisible();
   await continueStep(page);
   await expect(page).toHaveURL(/step=tickets$/);
+});
+
+test('nhập ngày giờ, đồng bộ bộ chọn và giữ đúng giờ Việt Nam khi gửi', async ({ page }) => {
+  const calls = await mockEventCreationApis(page);
+  await page.goto(route);
+  await enterInformation(page);
+  await continueStep(page);
+  const panel = showPanel(page, 1);
+  await enterShow(panel);
+  const start = panel.getByLabel(/^Bắt đầu suất diễn/);
+  const calendar = panel.locator('input[type="datetime-local"]').first();
+  for (const invalid of ['31/04/' + eventYear + ' 19:00', '20/05/' + eventYear + ' 24:00']) {
+    await start.fill(invalid);
+    await start.blur();
+    await expect(panel.getByText('Nhập ngày giờ hợp lệ theo dạng dd/mm/yyyy HH:mm.')).toBeVisible();
+    await expect(calendar).toHaveValue('');
+  }
+  await start.clear();
+  await start.pressSequentially('2005' + eventYear + '1930');
+  await expect(start).toHaveValue('20/05/' + eventYear + ' 19:30');
+  await expect(calendar).toHaveValue(date('20', '19:30'));
+  await panel.getByRole('button', { name: 'Chọn ngày giờ: Bắt đầu suất diễn' }).click();
+  await page.keyboard.press('Escape');
+  await calendar.fill(date('20', '19:15'));
+  await expect(start).toHaveValue('20/05/' + eventYear + ' 19:15');
+  await panel.getByLabel(/^Kết thúc suất diễn/).fill('20/05/' + eventYear + ' 22:30');
+  await continueStep(page);
+  const range = page.getByText('Thời gian sự kiện', { exact: true }).locator('..');
+  await expect(range).toContainText('19:15');
+  await expect(range).toContainText('22:30');
+  await page.getByRole('button', { name: 'Gửi kiểm duyệt', exact: true }).click();
+  await expect(page.getByText('Đã gửi kiểm duyệt thành công')).toBeVisible();
+  expect(calls.find((call) => call.path === '/api/events').body.shows[0]).toMatchObject({
+    startTime: date('20', '12:15') + ':00.000Z',
+    endTime: date('20', '15:30') + ':00.000Z',
+  });
+});
+
+test('suất thứ ba vẫn lấy hạng vé từ suất đầu, không lấy từ suất vừa sửa', async ({ page }) => {
+  await mockEventCreationApis(page);
+  await page.goto(route);
+  await enterInformation(page);
+  await continueStep(page);
+  const first = showPanel(page, 1);
+  await enterShow(first);
+  await first.getByLabel(/^Mô tả loại vé/).fill('Khu A');
+  await first.getByRole('button', { name: 'Màu #2459B4' }).click();
+  const add = page.getByRole('button', { name: '+ Thêm suất diễn', exact: true });
+  await add.click();
+  await showPanel(page, 2).getByLabel(/^Tên loại vé/).fill('Vé riêng');
+  await add.click();
+  const third = showPanel(page, 3);
+  await expect(third.getByLabel(/^Tên loại vé/)).toHaveValue('Vé thường');
+  await expect(third.getByLabel(/^Mô tả loại vé/)).toHaveValue('Khu A');
+  await expect(third.getByRole('button', { name: 'Màu #2459B4' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(third.getByLabel(/^Số vé tối đa/)).toHaveValue('8');
+  await expect(third.getByLabel(/^Kết thúc suất diễn/)).toHaveValue('');
+  const start = third.getByLabel(/^Bắt đầu suất diễn/);
+  await start.fill('23/05/' + eventYear + ' 08:00');
+  await page.getByRole('button', { name: 'Lưu bản nháp', exact: true }).click();
+  await expect(page.getByText('Đã lưu bản nháp thành công.', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(start).toHaveValue('23/05/' + eventYear + ' 08:00');
+  await expect(third.getByLabel(/^Tên loại vé/)).toHaveValue('Vé thường');
+  await expect(showPanel(page, 2).getByLabel(/^Tên loại vé/)).toHaveValue('Vé riêng');
 });

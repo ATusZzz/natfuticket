@@ -1,6 +1,6 @@
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import { eventCategories, eventTimestamp, formatEventDate, formatEventMoney } from '../../data/eventCreation.js';
+import { eventCategories, formatEventDate, formatEventMoney } from '../../data/eventCreation.js';
 import FormPanel from './FormPanel.jsx';
 import ReviewMapPreview from './ReviewMapPreview.jsx';
 
@@ -14,11 +14,10 @@ function Detail({ label, children }) {
 }
 
 function dateRange(shows) {
-  const starts = shows.map(({ start }) => eventTimestamp(start)).filter(Number.isFinite);
-  const ends = shows.map(({ end }) => eventTimestamp(end)).filter(Number.isFinite);
+  // Validated local ISO strings sort chronologically. Keep them in Vietnam time.
   return {
-    start: new Date(Math.min(...starts)).toISOString().slice(0, 16),
-    end: new Date(Math.max(...ends)).toISOString().slice(0, 16),
+    start: shows.map(({ start }) => start).sort()[0],
+    end: shows.map(({ end }) => end).sort().at(-1),
   };
 }
 

@@ -1,5 +1,6 @@
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import DateTimeField from './DateTimeField.jsx';
 import FormField from './FormField.jsx';
 import FormPanel from './FormPanel.jsx';
 import { effectiveOrderLimit, orderLimitError, ticketPalette } from '../../data/eventCreation.js';
@@ -111,18 +112,8 @@ function TicketEditor({ orderLimit, show, ticket, number, errors, updateTicket, 
           Thời gian mở bán của loại vé
         </p>
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
-            label="Mở bán lúc"
-            type="datetime-local"
-            required
-            {...field('saleStart')}
-          />
-          <FormField
-            label="Đóng bán lúc"
-            type="datetime-local"
-            required
-            {...field('saleEnd')}
-          />
+          <DateTimeField label="Mở bán lúc" required {...field('saleStart')} />
+          <DateTimeField label="Đóng bán lúc" required {...field('saleEnd')} />
         </div>
       </div>
     </fieldset>
@@ -144,14 +135,13 @@ export default function ScheduleStep({
     <div className="space-y-5">
       <div className="flex items-start gap-3 rounded-2xl border border-[#DDD8CA] bg-[#F6F4EF] px-4 py-3.5 text-sm leading-6 text-[#4F5B60]">
         <Icon className="mt-0.5 shrink-0 text-[20px] text-[#A93624]" aria-hidden="true">info</Icon>
-        <p>Thời gian được nhập theo múi giờ Việt Nam (UTC+7). Mỗi suất diễn có ít nhất một loại vé; thời gian mở bán được thiết lập riêng cho từng loại vé.</p>
+        <p>Nhập ngày giờ theo dạng dd/mm/yyyy HH:mm hoặc nhấn biểu tượng lịch. Tất cả thời gian đều theo giờ Việt Nam (UTC+7).</p>
       </div>
 
       {draft.shows.map((show, index) => {
         const key = `shows.${show.id}`;
         const dateField = (field) => ({
           id: `${key}.${field}`,
-          type: 'datetime-local',
           required: true,
           value: show[field],
           error: errors[`${key}.${field}`],
@@ -185,8 +175,8 @@ export default function ScheduleStep({
               onChange={(event) => updateShow(show.id, 'name', event.target.value)}
             />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <FormField label="Bắt đầu suất diễn" {...dateField('start')} />
-              <FormField label="Kết thúc suất diễn" {...dateField('end')} />
+              <DateTimeField label="Bắt đầu suất diễn" {...dateField('start')} />
+              <DateTimeField label="Kết thúc suất diễn" {...dateField('end')} />
             </div>
             {errors[`${key}.tickets`] && <p className="text-xs text-[#A93624]" role="alert">{errors[`${key}.tickets`]}</p>}
             <div className="space-y-4 border-t border-[#EEEAE2] pt-5">
@@ -217,10 +207,14 @@ export default function ScheduleStep({
       <Button
         type="button"
         className="creation-secondary min-h-11 w-full"
+        aria-describedby="copy-show-note"
         onClick={addShow}
       >
         + Thêm suất diễn
       </Button>
+      <p id="copy-show-note" className="text-center text-xs text-[#4F5B60]">
+        Suất mới sao chép các hạng vé từ suất đầu tiên. Bạn có thể chỉnh sửa riêng từng suất và cần đặt lại lịch bán.
+      </p>
     </div>
   );
 }

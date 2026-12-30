@@ -152,7 +152,10 @@ export default function useEventCreation() {
           : show,
       ),
     }));
-  const addShow = () => changeDraft((current) => ({ ...current, shows: [...current.shows, makeShow(orderLimit ?? undefined)] }));
+  const addShow = () => changeDraft((current) => ({
+    ...current,
+    shows: [...current.shows, makeShow(orderLimit ?? undefined, current.shows[0]?.tickets)],
+  }));
   const removeShow = (id) =>
     changeDraft((current) => ({
       ...current,
